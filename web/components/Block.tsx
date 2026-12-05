@@ -8,6 +8,7 @@ import { useTheme } from "../lib/theme";
 import { displayName } from "../lib/names";
 import { motionFor } from "../lib/motion";
 import { retractionUnchecked } from "../lib/tally";
+import { READ_TOGETHER } from "../lib/readTogether";
 
 const CHAR_W = 7; // approximate glyph width at 12px
 const PAD = 8;
@@ -30,6 +31,8 @@ export interface BlockProps {
   highlighted: boolean;
   pinned?: boolean;
   pulled?: boolean;
+  /** Several sources, each covering part of the claim: shown for a person to read, scoring unchanged. */
+  shared?: boolean;
   onSelect(id: string): void;
   onPull(id: string): void;
   onHover(id: string | null): void;
@@ -44,6 +47,7 @@ export default function Block({
   highlighted,
   pinned = false,
   pulled = false,
+  shared = false,
   onSelect,
   onPull,
   onHover,
@@ -57,7 +61,7 @@ export default function Block({
   const unchecked = result.state === "stable" && retractionUnchecked(node);
   // Colour is never the only signal: fallen also tilts and is outlined, unresolved shows "?".
   const glyph = result.state === "fallen" ? "✕" : result.state === "unresolved" ? "?" : null;
-  const labelW = glyph ? w - GLYPH_RESERVE : w;
+  const labelW = glyph || shared ? w - GLYPH_RESERVE : w;
   // A source label too wide for its block goes on two lines, so the year is never what gets cut.
   const split = layer === "citation" && overflows(full, labelW) ? AUTHOR_YEAR.exec(full) : null;
   const cut = overflows(split ? split[1] : full, labelW);
@@ -85,7 +89,7 @@ export default function Block({
       data-highlight={highlighted ? "true" : undefined}
       role="button"
       tabIndex={0}
-      aria-label={`${full} — ${result.state}${unchecked ? ", not checked for retraction" : ""}${pinned ? ", pinned" : ""}`}
+      aria-label={`${full} — ${result.state}${shared ? ", read its sources together" : ""}${unchecked ? ", not checked for retraction" : ""}${pinned ? ", pinned" : ""}`}
       aria-pressed={selected}
       opacity={style.opacity * (dimmed ? 0.3 : 1)}
       className="block"
@@ -102,6 +106,7 @@ export default function Block({
       onFocus={() => onHover(id)}
       onBlur={() => onHover(null)}
     >
+      {shared && <title>{READ_TOGETHER}</title>}
       {/* Pivot on the block itself: a fill-box centre would include the full width of a clipped long label. */}
       <motion.g data-slide={m.slideY} initial={false} animate={animate} style={{ transformBox: "view-box", originX: `${x + w / 2}px`, originY: `${y + h / 2}px` }}>
       {highlighted && (
@@ -157,6 +162,12 @@ export default function Block({
         <text x={x + w - PAD} y={y + (ownData ? 19 : 27)} fontSize={14} fontWeight={700} textAnchor="end" fill={textFill} aria-hidden="true" data-glyph="true">
           {glyph}
         </text>
+      )}
+      {shared && (
+        <g aria-hidden="true" data-read-together="true" fill="none" stroke={textFill} strokeWidth={1.8} strokeLinecap="round">
+          <circle cx={x + w - PAD - 8} cy={y + 20} r={4.5} />
+          <path d={`M ${x + w - PAD - 4.7} ${y + 23.3} L ${x + w - PAD} ${y + 28}`} />
+        </g>
       )}
       {pinned && (
         <text x={x + w - 18} y={y + 16} fontSize={12} aria-hidden="true">

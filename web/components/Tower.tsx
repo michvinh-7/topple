@@ -8,6 +8,7 @@ import type { TowerState } from "../lib/towerState";
 import { useCompact } from "../lib/useCompact";
 import Block from "./Block";
 import ErrorBanner from "./ErrorBanner";
+import { readTogether } from "../lib/readTogether";
 
 const ROW_LABELS: [string, string][] = [
   ["conclusion", "conclusions"],
@@ -138,6 +139,7 @@ export default function Tower({ state, selected, highlight = [], onSelect, onPul
               highlighted={marked.has(box.id)}
               pinned={pinned.has(box.id)}
               pulled={pulledIds.has(box.id)}
+              shared={readTogether(state.graph, box.id, result)}
               onSelect={onSelect}
               onPull={onPull}
               onHover={setHover}

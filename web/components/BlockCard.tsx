@@ -10,6 +10,7 @@ import { Button } from "./ui/button";
 import { Sheet, SheetTitle } from "./ui/sheet";
 import { Hint } from "./ui/tooltip";
 import { retractionUnchecked } from "../lib/tally";
+import { READ_TOGETHER, readTogether } from "../lib/readTogether";
 
 export interface BlockCardProps {
   state: TowerState;
@@ -166,6 +167,9 @@ export default function BlockCard({ state, id, sinking, onPull, onRestore, onClo
         </Hint>
         <span className="text-sm tabular-nums text-muted">score {result?.score == null ? "—" : result.score.toFixed(2)}</span>
       </p>
+      {readTogether(state.graph, id, result) && (
+        <p role="note" className="m-0 mt-3 rounded-lg border border-dashed border-line bg-stage p-3 text-sm">{READ_TOGETHER}</p>
+      )}
       {node.doi && layer === "citation" && <p className="m-0 mt-2 break-all font-mono text-xs text-muted">DOI {node.doi}</p>}
 
       {incoming.length > 0 ? (

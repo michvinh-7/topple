@@ -4,6 +4,7 @@ export const LEGEND_STATES: { label: string; bg: string; dashed?: boolean }[] = 
   { label: "Holds", bg: "var(--block-holds)" },
   { label: "Dashed: retraction not checked", bg: "var(--block-holds)", dashed: true },
   { label: "Wobbling", bg: "var(--block-wobbling)" },
+  { label: "Magnifier: read the sources together", bg: "var(--block-wobbling)" },
   { label: "Fallen or retracted", bg: "var(--block-fallen)" },
   { label: "Not found", bg: hatch },
   { label: "The paper's own data", bg: "var(--block-own)" },
