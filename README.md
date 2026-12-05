@@ -50,7 +50,7 @@ You can step in when the machine is wrong: change a verdict, flip a source betwe
 | **UI redesign** | 🟡 In progress, Tasks 1–3 of 9 merged (Tailwind theme, block colours and contrast, home shell and stage). Phone layout, evidence sheet, pull moment, trust page, live/error states and polish remain. |
 | **Pipeline service** (`pipeline/`) | ✅ Done. Parse, hidden-text scan, extraction, lookups, retraction checks, grading, runner, API, DOI input, spend cap, rate limits, `topple` CLI. |
 | **Demo paper** | ⏳ Not yet. The site still shows a six-block sample tower. |
-| **Eval numbers** | ⏳ Harness built; labelled examples and the run are still to do. |
+| **Eval numbers** | ✅ Claim grading measured on SciFact and our own labelled set (Dec 5). See [Evaluation](#evaluation). |
 | **Deployment** | ⏳ Blueprint and settings ready (Render + Supabase for the API, Vercel for the web). Live URL coming. |
 | **Claude Skill** | ⏳ Not started (planned: the same checks inside Claude, producing a standalone `tower.html`). |
 
@@ -68,6 +68,28 @@ Test counts on `master`: core 95 · pipeline 731 (+3 live tests skipped without 
 | Dec 7 | Submit by noon. |
 
 If time runs short, cut in this order: Skill on claude.ai (demo it in Claude Code), PDF export, graph view, the large eval run.
+
+## Evaluation
+
+Topple is built to be cautious: a citation passes only when its source clearly supports the claim. Claim grading with `claude-sonnet-5-5`, run on 5 Dec 2026:
+
+| | [SciFact](https://github.com/allenai/scifact) dev set, 339 pairs ([report](eval/results-scifact.md)) | Our labelled set, 43 pairs ([report](eval/results-edges.md)) |
+|---|---|---|
+| Correctly separates "supported" from "needs review" | 84.4% (286/339) | 83.7% (36/43) |
+| Same measure if everything were flagged | 59.3% (201/339) | 60.5% (26/43) |
+| Not-supported claims wrongly passed | 1.0% (2/201) | 3.8% (1/26) |
+| "Supported" verdicts that matched the label | 97.8% (87/89) | 91.7% (11/12) |
+| Supported claims flagged for review anyway | 37.0% (51/138) | 35.3% (6/17) |
+| Exact verdict match | 72.6% (246/339) | 62.8% (27/43) |
+
+**The trade-off:** about a third of supported claims are also flagged for review.
+
+**Limits:**
+- Both sets are judged on abstracts only.
+- The SciFact run tests the grading step alone, without reference lookup. The dataset is public and from 2020, so the model may have seen it in training. It has no "partly supported" label, so that verdict always counts against the exact match.
+- Our set is small. We used its failures to find and fix bugs in how sources were looked up and read, and added the "needs review" measure after seeing its results.
+
+How to reproduce both: [`eval/README.md`](eval/README.md).
 
 ## Quick start
 
