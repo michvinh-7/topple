@@ -12,6 +12,7 @@ export default function Stage({
   tabs,
   adjust,
   caption,
+  headline,
   children,
 }: {
   state: TowerState;
@@ -21,15 +22,21 @@ export default function Stage({
   adjust?: ReactNode;
   /** Source line under the stage. */
   caption?: ReactNode;
+  /** The result in one sentence, in place of the counts until the reader changes the tower. */
+  headline?: string;
   /** The tower. */
   children: ReactNode;
 }) {
   const t = useMemo(() => tally(applyOverrides(state.graph).graph, state.results), [state.graph, state.results]);
+  // The sentence describes the check as it came out; after a pull or an edit only the live counts are true.
+  const untouched = (state.graph.overrides ?? []).length === 0 && (state.graph.pulled ?? []).length === 0;
+  const finding = untouched ? headline : undefined;
   return (
     <div className="stage-wrap flex flex-col">
+      {finding && <p className="m-0 pb-3 text-lg font-semibold leading-snug text-ink sm:text-xl">{finding}</p>}
       <div className={`flex flex-col-reverse gap-x-4 gap-y-1 sm:flex-row sm:items-end sm:justify-between ${tabs ? "" : "pb-2"}`}>
         {tabs ?? <span />}
-        <p className="m-0 text-[15px] tabular-nums text-muted sm:pb-2.5">{tallyCaption(t)}</p>
+        <p className={`m-0 text-[15px] tabular-nums text-muted sm:pb-2.5 ${finding ? "sm:hidden" : ""}`}>{tallyCaption(t)}</p>
       </div>
       <div className={`relative border border-solid border-line bg-stage ${tabs ? "rounded-b-lg rounded-tr-lg" : "rounded-lg"}`}>
         <div className="flex items-start justify-between gap-6 px-3.5 pt-3.5 md:px-5 md:pt-4">

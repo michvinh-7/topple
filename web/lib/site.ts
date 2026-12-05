@@ -16,5 +16,7 @@ export const DEMO_PAPER = {
   credit: "Zhou et al., J Transl Med 2023",
   license: { name: "CC BY 4.0", url: "https://creativecommons.org/licenses/by/4.0/" },
   note: "It relies on data from a study that was retracted after this paper was published.",
+  /** The one-sentence result shown above the tower. test/firstVisit.test.tsx holds it to demo.json. */
+  finding: "After this paper was published, a study it relies on was retracted. All 3 conclusions fall.",
   checked: "Checked 5 Dec 2026 with Claude Sonnet 5.5, from abstracts.",
 };

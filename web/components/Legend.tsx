@@ -19,9 +19,9 @@ export default function Legend({ className = "" }: { className?: string }) {
   return (
     <section aria-label="Legend" className={`min-w-0 flex-1 ${className}`}>
       <p className="m-0 mb-2 text-sm font-bold">Legend</p>
-      <ul tabIndex={0} aria-label="Legend states" className="m-0 flex list-none gap-x-4 gap-y-1.5 overflow-x-auto p-0 pb-1 text-[13.5px] sm:flex-wrap sm:overflow-visible sm:pb-0 focus-visible:outline-2 focus-visible:outline-accent">
+      <ul aria-label="Legend states" className="m-0 flex list-none flex-wrap gap-x-4 gap-y-1.5 p-0 text-[13.5px]">
         {LEGEND_STATES.map((s) => (
-          <li key={s.label} className="shrink-0 whitespace-nowrap">
+          <li key={s.label}>
             <Swatch bg={s.bg} dashed={s.dashed} />
             {s.label}
           </li>

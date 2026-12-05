@@ -180,6 +180,20 @@ export default function BlockCard({ state, id, sinking, onPull, onRestore, onClo
       )}
       {node.doi && layer === "citation" && <p className="m-0 mt-2 break-all font-mono text-xs text-muted">DOI {node.doi}</p>}
 
+      {showSunk && (
+        <Section title="What sank it">
+          {sinking.length > 0 ? (
+            <ul className="m-0 pl-5">
+              {sinking.map((s) => (
+                <li key={s}>{displayName(byId.get(s), s)}</li>
+              ))}
+            </ul>
+          ) : (
+            <p className="m-0">No single source identified</p>
+          )}
+        </Section>
+      )}
+
       {incoming.length > 0 ? (
         <Section title="Evidence">
           <ul className="card-edges m-0 flex list-none flex-col gap-4 p-0">
@@ -239,20 +253,6 @@ export default function BlockCard({ state, id, sinking, onPull, onRestore, onClo
       {layer === "citation" && evidenceText(node, "reference") && (
         <Section title="Reference as printed">
           <p className="m-0 [overflow-wrap:anywhere]">{evidenceText(node, "reference")}</p>
-        </Section>
-      )}
-
-      {showSunk && (
-        <Section title="What sank it">
-          {sinking.length > 0 ? (
-            <ul className="m-0 pl-5">
-              {sinking.map((s) => (
-                <li key={s}>{displayName(byId.get(s), s)}</li>
-              ))}
-            </ul>
-          ) : (
-            <p className="m-0">No single source identified</p>
-          )}
         </Section>
       )}
 
