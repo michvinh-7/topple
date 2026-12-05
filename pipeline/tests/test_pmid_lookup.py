@@ -57,7 +57,8 @@ async def test_pmid_match_with_a_wrong_year_is_not_accepted():
 
 async def test_unknown_pmid_falls_back_to_the_title():
     hit = httpx.Response(200, json={"results": [work().json()]})
-    net = Net([("api.openalex.org/works/pmid:", NF), ("idconv", not_in_pmc()), ("api.openalex.org/works?", hit)])
+    net = Net([("api.openalex.org/works/pmid:", NF), ("idconv", not_in_pmc()), ("api.openalex.org/works?", hit),
+               ("api.crossref.org", NF)])
     r = await resolve_reference(net.client, store(), furst())
     assert (r.found, r.doi) == ("found", DOI)
 
