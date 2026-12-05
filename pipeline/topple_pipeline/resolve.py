@@ -143,6 +143,16 @@ def _same_work_title(a: str | None, b: str | None) -> bool:
     return _similar(a, b) >= MATCH_THRESHOLD and sorted(re.findall(r"\d+", a)) == sorted(re.findall(r"\d+", b))
 
 
+# where a title may break into a main title and a subtitle
+_SUBTITLE_BREAK = re.compile(r":|\?|\u2013|\u2014|\s-\s|\.\s")
+
+
+def _adds_subtitle(title: str, full: str) -> bool:
+    """Whether `full` is `title` followed by a subtitle. Readers of a reference cannot always tell where
+    its title ends, so the extracted one may stop before the subtitle."""
+    return any(_work_title(full[: m.start()]) == _work_title(title) for m in _SUBTITLE_BREAK.finditer(full))
+
+
 # "<data file or supplement>. In: <work it belongs to>"
 _PART_OF = re.compile(r"[.\])]\s+in:\s+", re.IGNORECASE)
 
@@ -389,18 +399,43 @@ def _year_ok(ref: RefInput, y: int | None) -> bool:
 
 
 async def _by_title(client: httpx.AsyncClient, ref: RefInput, title: str) -> tuple[Resolved, bool]:
-    hit, errors = await _title_search(client, ref, title)
+    hit, errors, longer = await _title_search(client, ref, title)
     if hit is not None:
-        return hit, True
+        return hit, _cacheable_by_title(title, hit)
     if errors:
         return _plain(ref, "unresolved", reason=_registry_error(errors)), False
+    if longer:
+        return _plain(ref, "unresolved", reason=SUBTITLE_NOT_PRINTED), False
     found = "not_found" if ref.kind == "journal_article" and ref.title and ref.year and ref.venue else "unresolved"
     return _plain(ref, found, reason="No record matches the title"), False
 
 
-async def _title_search(client: httpx.AsyncClient, ref: RefInput, title: str) -> tuple[Resolved | None, list[str]]:
-    """(matching record or None, registry errors or shape surprises that got in the way)."""
+SUBTITLE_NOT_PRINTED = "A record has this title with a subtitle that the reference does not print"
+
+
+def _cacheable_by_title(title: str, hit: Resolved) -> bool:
+    """A match made on the printed subtitle belongs to that reference, not to everyone with this title."""
+    return bool(hit.title) and _similar(title, hit.title) >= MATCH_THRESHOLD
+
+
+async def _title_search(client: httpx.AsyncClient, ref: RefInput, title: str) -> tuple[Resolved | None, list[str], bool]:
+    """(matching record or None, registry errors or shape surprises that got in the way, whether a record
+    has this title plus a subtitle the reference does not print)."""
     errors: list[str] = []
+    longer = False
+
+    def matches(candidate: str, hit: Resolved) -> bool:
+        nonlocal longer
+        if not _year_ok(ref, hit.year):
+            return False
+        if _similar(title, candidate) >= MATCH_THRESHOLD:
+            return True
+        if not _adds_subtitle(title, candidate):
+            return False
+        printed = _work_title(candidate) in _norm_title(ref.raw)
+        longer = longer or not printed
+        return printed
+
     params: dict = {"search": title, "per_page": 5}
     if ref.year:
         params["filter"] = f"publication_year:{ref.year - 1}-{ref.year + 1}"
@@ -410,10 +445,10 @@ async def _title_search(client: httpx.AsyncClient, ref: RefInput, title: str) ->
         if not isinstance(results, list):
             raise UpstreamError("openalex search returned no result list")
         for w in results:
-            if isinstance(w, dict) and isinstance(w.get("title"), str) and _similar(title, w["title"]) >= MATCH_THRESHOLD:
+            if isinstance(w, dict) and isinstance(w.get("title"), str):
                 hit = _from_openalex(ref, w)
-                if _year_ok(ref, hit.year):
-                    return hit, []
+                if matches(w["title"], hit):
+                    return hit, [], False
     except UpstreamError as e:
         errors.append(str(e))
     try:
@@ -424,10 +459,10 @@ async def _title_search(client: httpx.AsyncClient, ref: RefInput, title: str) ->
             raise UpstreamError("crossref search returned no item list")
         for m in items:
             t = m.get("title") if isinstance(m, dict) else None
-            if isinstance(t, list) and t and isinstance(t[0], str) and _similar(title, t[0]) >= MATCH_THRESHOLD:
+            if isinstance(t, list) and t and isinstance(t[0], str):
                 hit = _from_crossref(ref, m)
-                if _year_ok(ref, hit.year):
-                    return hit, []
+                if matches(t[0], hit):
+                    return hit, [], False
         # Nothing has the whole title. If it names a part of a work, accept that work, but only
         # when the same first author wrote it: anyone can print "In:" before a real title.
         work = _containing_title(title)
@@ -437,10 +472,10 @@ async def _title_search(client: httpx.AsyncClient, ref: RefInput, title: str) ->
                     and _first_author_opens(ref.raw or "", m)):
                 hit = _from_crossref(ref, m)
                 if _year_ok(ref, hit.year):
-                    return hit, []
+                    return hit, [], False
     except UpstreamError as e:
         errors.append(str(e))
-    return None, errors
+    return None, errors, longer
 
 
 RAW_MIN_CHARS = 40
@@ -529,12 +564,15 @@ async def _title_fallback(client: httpx.AsyncClient, store: Store, ref: RefInput
     hit = _from_cache(store, key, ref)
     if hit is not None and hit.found == "found":
         return hit
-    found, errors = await _title_search(client, ref, ref.title or "")
+    found, errors, longer = await _title_search(client, ref, ref.title or "")
     if found is not None:
-        _remember(store, key, ref, found)
+        if _cacheable_by_title(ref.title or "", found):
+            _remember(store, key, ref, found)
         return found
     if errors:
         return _plain(ref, "unresolved", res.doi, _registry_error(errors))
+    if longer:
+        return _plain(ref, "unresolved", res.doi, SUBTITLE_NOT_PRINTED)
     if res.reason:
         res.reason += "; no record matches the title either"
     return res
