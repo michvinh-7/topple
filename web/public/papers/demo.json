@@ -586,29 +586,109 @@
     {
       "id": "clm_3",
       "layer": "claim",
-      "text": "The MAPS model of each patient was calculated by the linear combination of the OS-related microbes' abundance and multivariate cox regression coefficient.",
-      "page": 3,
+      "text": "Lung cancer ranks first in mortality and second in morbidity among malignant tumors worldwide.",
+      "page": 2,
       "kind": "cited",
       "excluded": false
     },
     {
       "id": "clm_4",
       "layer": "claim",
-      "text": "36 genera were significantly associated with OS by univariate Cox; 14 genera independently impacted OS by multivariate Cox and formed the MAPS model.",
-      "page": 4,
-      "kind": "own_data",
+      "text": "Despite novel advancements in therapeutic strategies, the 5 year overall survival (OS) rate for NSCLC patients remains at a low level (approximately 15%).",
+      "page": 2,
+      "kind": "cited",
       "excluded": false
     },
     {
       "id": "clm_5",
       "layer": "claim",
-      "text": "Patients with high circulating MAPS had shorter OS than those with low MAPS; AUCs for 1-, 3- and 5-year OS were 0.890, 0.920 and 0.878.",
+      "text": "Microbiota have recently emerged as novel tumorigenesis regulators and biomarkers in multiple types of cancers, including lung cancer.",
+      "page": 2,
+      "kind": "cited",
+      "excluded": false
+    },
+    {
+      "id": "clm_6",
+      "layer": "claim",
+      "text": "Microbiome dysbiosis contributes to cancer susceptibility and progression through complex mechanisms, including promoting inflammatory, producing toxins, causing DNA damage, activation of cancer-related pathways, etc.",
+      "page": 2,
+      "kind": "cited",
+      "excluded": false
+    },
+    {
+      "id": "clm_7",
+      "layer": "claim",
+      "text": "Besides, increasing evidence indicated that the enormous microbiome of host contributes to maintaining host-immune balance and shaping tumor microenvironment, thus to cancer progression and treatment response.",
+      "page": 2,
+      "kind": "cited",
+      "excluded": false
+    },
+    {
+      "id": "clm_8",
+      "layer": "claim",
+      "text": "Several studies have demonstrated the globe changes of lung microbiome between healthy participants and lung cancer patients, and between patients with different prognosis.",
+      "page": 2,
+      "kind": "cited",
+      "excluded": false
+    },
+    {
+      "id": "clm_9",
+      "layer": "claim",
+      "text": "After ruling out potential contaminations, researchers have identified circulating microbial DNA (cmDNA) from cancer patients' peripheral blood.",
+      "page": 2,
+      "kind": "cited",
+      "excluded": false
+    },
+    {
+      "id": "clm_10",
+      "layer": "claim",
+      "text": "In addition, cmDNA has great advantages for clinical application, including non-invasive operations, making it a promising biomarker for cancer diagnosis and progression.",
+      "page": 2,
+      "kind": "cited",
+      "excluded": false
+    },
+    {
+      "id": "clm_11",
+      "layer": "claim",
+      "text": "Emerging evidence has identified the characteristic composition patterns of cmDNA in various cancers, including early-onset breast cancer, prostate cancer, colorectal cancer, pancreatic cancer, and hepatocellular carcinoma.",
+      "page": 2,
+      "kind": "cited",
+      "excluded": false
+    },
+    {
+      "id": "clm_12",
+      "layer": "claim",
+      "text": "They found that 16S rDNA, the β-galactosidase gene of Escherichia coli, glutamine synthase gene of Bacteroides fragilis, and 5.8S rRNA of Candida albicans in peripheral blood were associated with the metastatic disease and shorter survival rates.",
+      "page": 2,
+      "kind": "cited",
+      "excluded": false
+    },
+    {
+      "id": "clm_13",
+      "layer": "claim",
+      "text": "The MAPS of each patient was calculated by the linear combination of OS-related microbes' abundance and multivariate cox regression coefficient.",
+      "page": 3,
+      "kind": "cited",
+      "excluded": false
+    },
+    {
+      "id": "clm_14",
+      "layer": "claim",
+      "text": "Univariate Cox analysis identified 36 genera significantly associated with OS; multivariate Cox identified 14 independent OS-related genera, forming the MAPS model.",
+      "page": 4,
+      "kind": "own_data",
+      "excluded": false
+    },
+    {
+      "id": "clm_15",
+      "layer": "claim",
+      "text": "Patients with high circulating MAPS had shorter OS than low MAPS; AUCs for 1-, 3- and 5-year OS were 0.890, 0.920, and 0.878.",
       "page": 6,
       "kind": "own_data",
       "excluded": false
     },
     {
-      "id": "clm_6",
+      "id": "clm_16",
       "layer": "claim",
       "text": "Circulating MAPS was an independent prognostic indicator (MAPS-low vs high HR=0.065, P<0.001); nomogram C-index rose from 0.760 to 0.884 with MAPS.",
       "page": 6,
@@ -616,23 +696,39 @@
       "excluded": false
     },
     {
-      "id": "clm_7",
+      "id": "clm_17",
       "layer": "claim",
-      "text": "Joint analysis found 405 DEGs and 65 immune-related DEGs between MAPS groups; plasma B cells and humoral immune pathways enriched in MAPS-low, CD4+ Th2 cells and proliferative pathways in MAPS-high; PD-L1 differed but not CTLA4.",
+      "text": "405 DEGs were found between MAPS-high and low groups; proliferative gene sets enriched in MAPS-high, immunoglobulin-related and metabolic pathways enriched in MAPS-low.",
       "page": 6,
       "kind": "own_data",
       "excluded": false
     },
     {
-      "id": "clm_8",
+      "id": "clm_18",
       "layer": "claim",
-      "text": "IC50 of three drugs was higher in the MAPS-high group and five drugs higher in MAPS-low group; TIDE scores showed no difference between groups.",
+      "text": "Tumors with low MAPS were infiltrated with more plasma B cells, while high MAPS tumors had more CD4+ Th2 cells; PD-L1 differed between groups but not CTLA4; 12 immune DEGs associated with OS.",
       "page": 9,
       "kind": "own_data",
       "excluded": false
     },
     {
-      "id": "clm_9",
+      "id": "clm_19",
+      "layer": "claim",
+      "text": "TIDE scores showed no difference between MAPS groups, while IC50 values of several drugs differed significantly between MAPS-high and MAPS-low groups.",
+      "page": 9,
+      "kind": "own_data",
+      "excluded": false
+    },
+    {
+      "id": "clm_20",
+      "layer": "claim",
+      "text": "Recent studies have shown the role of microbes in modulating the response to cancer treatment.",
+      "page": 9,
+      "kind": "cited",
+      "excluded": false
+    },
+    {
+      "id": "clm_21",
       "layer": "claim",
       "text": "Many studies have shown that patients with high PD-L1 or CTLA4 expression levels may benefit more from immunotherapy.",
       "page": 9,
@@ -640,7 +736,63 @@
       "excluded": false
     },
     {
-      "id": "clm_10",
+      "id": "clm_22",
+      "layer": "claim",
+      "text": "In recent years, the previously underestimated role of the microbiome in cancers has been highlighted for its promising potential in cancer development and treatment.",
+      "page": 9,
+      "kind": "cited",
+      "excluded": false
+    },
+    {
+      "id": "clm_23",
+      "layer": "claim",
+      "text": "Previous studies have confirmed the important role of lung microbiome in lung cancer progression and intervention.",
+      "page": 9,
+      "kind": "cited",
+      "excluded": false
+    },
+    {
+      "id": "clm_24",
+      "layer": "claim",
+      "text": "However, given the routine inaccessibility of lung tissues, other sources of microbial dysbiosis, such as in the gut, sputum and blood, may be also associated with lung cancer and are attracting more attention.",
+      "page": 9,
+      "kind": "cited",
+      "excluded": false
+    },
+    {
+      "id": "clm_25",
+      "layer": "claim",
+      "text": "For example, Zhang et al. analyzed the gut microbiome composition of lung cancer patients and healthy volunteers, and found higher levels of Bacteroides, Veillonella, and Fusobacterium in lung cancer patients.",
+      "page": 9,
+      "kind": "cited",
+      "excluded": false
+    },
+    {
+      "id": "clm_26",
+      "layer": "claim",
+      "text": "Hakozaki et al. and Qiu et al. reported that gut microbiome was associated with the response to immunotherapy and chemoradiotherapy in NSCLC patients.",
+      "page": 9,
+      "kind": "cited",
+      "excluded": false
+    },
+    {
+      "id": "clm_27",
+      "layer": "claim",
+      "text": "Only Poore et al. explored the clinical value of cmDNA in the diagnosis of lung cancer by mining TCGA data and training machine learning models.",
+      "page": 11,
+      "kind": "cited",
+      "excluded": false
+    },
+    {
+      "id": "clm_28",
+      "layer": "claim",
+      "text": "Oral Parascardovia was found to be relevant to betel nut chewing, an independent predictor of oral premalignant lesions.",
+      "page": 11,
+      "kind": "cited",
+      "excluded": false
+    },
+    {
+      "id": "clm_29",
       "layer": "claim",
       "text": "Previous studies have found that B cells and plasma cells in NSCLC are associated with better outcomes.",
       "page": 12,
@@ -648,7 +800,7 @@
       "excluded": false
     },
     {
-      "id": "clm_11",
+      "id": "clm_30",
       "layer": "claim",
       "text": "Th2 cells contribute to cancer progression and metastasis by secreting IL-4, IL-5, IL-10 and IL-13.",
       "page": 12,
@@ -656,23 +808,127 @@
       "excluded": false
     },
     {
-      "id": "clm_12",
+      "id": "clm_31",
       "layer": "claim",
-      "text": "Poore et al. explored the clinical value of cmDNA in the diagnosis of lung cancer by mining TCGA data and training machine learning models.",
-      "page": 11,
+      "text": "The enormous microbiome of the human body plays a significant role in shaping the host immune characteristics.",
+      "page": 12,
+      "kind": "cited",
+      "excluded": false
+    },
+    {
+      "id": "clm_32",
+      "layer": "claim",
+      "text": "The mutual adaptation process between human microbiome and immune can affect the response of immune system to malignant cells and thus impact the effectiveness of anti-tumor immune response.",
+      "page": 12,
+      "kind": "cited",
+      "excluded": false
+    },
+    {
+      "id": "clm_33",
+      "layer": "claim",
+      "text": "Previous studies have demonstrated a link between the intratumor microbiome and immune characteristics.",
+      "page": 12,
+      "kind": "cited",
+      "excluded": false
+    },
+    {
+      "id": "clm_34",
+      "layer": "claim",
+      "text": "On the one hand, the intratumor microbiome may contribute to cancer development by promoting a pro-carcinogenic inflammatory cascade, shaping an immunosuppressive tumor microenvironment or T cell dysfunction.",
+      "page": 12,
+      "kind": "cited",
+      "excluded": false
+    },
+    {
+      "id": "clm_35",
+      "layer": "claim",
+      "text": "On the other hand, the intratumor microbiome can also play an active role in anti-tumor immune response by tumor neoantigen mimicry by microbes, T and NK cell activation, and regulating other immune cells.",
+      "page": 12,
+      "kind": "cited",
+      "excluded": false
+    },
+    {
+      "id": "clm_36",
+      "layer": "claim",
+      "text": "In recent years, researchers have shown that B cells and plasma cells infiltrated in tumors can play a significant role in shaping anti-tumor immune responses.",
+      "page": 12,
+      "kind": "cited",
+      "excluded": false
+    },
+    {
+      "id": "clm_37",
+      "layer": "claim",
+      "text": "Plasma cells may produce large amounts of cytokines and tumor-antigen-specific antibodies, leading to antibodydependent cellular cytotoxicity (ADCC) and complement activation.",
+      "page": 12,
+      "kind": "cited",
+      "excluded": false
+    },
+    {
+      "id": "clm_38",
+      "layer": "claim",
+      "text": "Besides, B cells can act as antigen-presenting cells (APCs) to present specific antigens to CD4 and CD8 T cells, and thereby maintain and expand longterm antitumor immunity within the tumor microenvironment.",
+      "page": 12,
+      "kind": "cited",
+      "excluded": false
+    },
+    {
+      "id": "clm_39",
+      "layer": "claim",
+      "text": "The tumor neoantigen mimicry by microbes reported previously may explain one of the mechanisms by which the circulating microbiome participate in the antitumor immune response described above.",
+      "page": 12,
+      "kind": "cited",
+      "excluded": false
+    },
+    {
+      "id": "clm_40",
+      "layer": "claim",
+      "text": "Besides, we found that DDK1 was associated with poor prognosis of NSCLC patients and positively correlated to circulating MAPS in this study, which have been reported to promote tumor progression and negatively regulate antitumor immunity.",
+      "page": 12,
+      "kind": "cited",
+      "excluded": false
+    },
+    {
+      "id": "clm_41",
+      "layer": "claim",
+      "text": "In addition, it's interesting that linoleic acid metabolism and steroid hormone biosynthesis pathways were enriched in circulating MAPS-low group, which may help alleviate the pathological features and improve the anti-tumor ability of patients.",
+      "page": 12,
+      "kind": "cited",
+      "excluded": false
+    },
+    {
+      "id": "clm_42",
+      "layer": "claim",
+      "text": "In recent years, studies have reported that microbes play an important role in regulating response to antitumor treatments.",
+      "page": 12,
+      "kind": "cited",
+      "excluded": false
+    },
+    {
+      "id": "clm_43",
+      "layer": "claim",
+      "text": "For example, Fusobacterium nucleatum were found to promote chemotherapy resistance by modulating autophagy.",
+      "page": 12,
+      "kind": "cited",
+      "excluded": false
+    },
+    {
+      "id": "clm_44",
+      "layer": "claim",
+      "text": "Recently, the gut microbiome has been reported as promising predictive biomarkers of chemotherapy and immunotherapy sensitivity in cancer patients.",
+      "page": 12,
       "kind": "cited",
       "excluded": false
     },
     {
       "id": "con_1",
       "layer": "conclusion",
-      "text": "A circulating MAPS model of 14 OS-related circulating microbes was constructed and showed independent prognostic value for NSCLC.",
+      "text": "A circulating MAPS model of 14 circulating microbes was constructed and has independent prognostic value for NSCLC.",
       "excluded": false
     },
     {
       "id": "con_2",
       "layer": "conclusion",
-      "text": "Joint analysis revealed potential interactions between circulating microbiome signatures and tumor immune microenvironment, especially humoral immune response.",
+      "text": "Joint analysis revealed potential interactions between circulating microbiome and tumor immune microenvironment, especially humoral immune response.",
       "excluded": false
     },
     {
@@ -689,28 +945,23 @@
       "role": "central"
     },
     {
+      "from": "clm_14",
+      "to": "con_1",
+      "role": "central"
+    },
+    {
+      "from": "clm_15",
+      "to": "con_1",
+      "role": "central"
+    },
+    {
+      "from": "clm_16",
+      "to": "con_1",
+      "role": "central"
+    },
+    {
       "from": "clm_2",
       "to": "con_1",
-      "role": "context"
-    },
-    {
-      "from": "clm_4",
-      "to": "con_1",
-      "role": "central"
-    },
-    {
-      "from": "clm_5",
-      "to": "con_1",
-      "role": "central"
-    },
-    {
-      "from": "clm_6",
-      "to": "con_1",
-      "role": "central"
-    },
-    {
-      "from": "clm_7",
-      "to": "con_2",
       "role": "central"
     },
     {
@@ -719,7 +970,32 @@
       "role": "central"
     },
     {
-      "from": "clm_8",
+      "from": "clm_17",
+      "to": "con_2",
+      "role": "central"
+    },
+    {
+      "from": "clm_18",
+      "to": "con_2",
+      "role": "central"
+    },
+    {
+      "from": "clm_1",
+      "to": "con_2",
+      "role": "central"
+    },
+    {
+      "from": "clm_19",
+      "to": "con_3",
+      "role": "central"
+    },
+    {
+      "from": "clm_1",
+      "to": "con_3",
+      "role": "central"
+    },
+    {
+      "from": "clm_2",
       "to": "con_3",
       "role": "central"
     },
@@ -742,19 +1018,266 @@
       }
     },
     {
-      "from": "cit_21",
+      "from": "cit_1",
       "to": "clm_3",
+      "role": "context",
+      "verdict": "supported",
+      "evidence": {
+        "quote": "Female breast cancer has surpassed lung cancer as the most commonly diagnosed cancer, with an estimated 2.3 million new cases (11.7%), followed by lung (11.4%)",
+        "source": "abstract",
+        "reason": "The source ranks lung cancer second in incidence and says it remained the leading cause of cancer death, which matches the claim."
+      }
+    },
+    {
+      "from": "cit_2",
+      "to": "clm_4",
+      "role": "context",
+      "verdict": "cant_verify",
+      "evidence": {
+        "reason": "The abstract covers molecular and immune profiling of Chinese NSCLC patients and says nothing about the 5-year overall survival rate."
+      }
+    },
+    {
+      "from": "cit_3",
+      "to": "clm_5",
+      "role": "context",
+      "verdict": "partly",
+      "evidence": {
+        "quote": "Emerging evidence has suggested that dysbiosis of the microbiota may also play vital roles in carcinogenesis at multiple levels",
+        "source": "abstract",
+        "reason": "The source supports microbiota as emerging regulators of carcinogenesis, including in lung cancer. It doesn't describe them as biomarkers across multiple cancers, and it says few studies have looked at lung cancer."
+      }
+    },
+    {
+      "from": "cit_3",
+      "to": "clm_6",
+      "role": "context",
+      "verdict": "partly",
+      "evidence": {
+        "quote": "Emerging evidence has suggested that dysbiosis of the microbiota may also play vital roles in carcinogenesis at multiple levels, e.g., by affecting metabolic, inflammatory, or immune pathways.",
+        "source": "abstract",
+        "reason": "The source supports dysbiosis contributing to carcinogenesis via inflammatory pathways, with hedged wording. It does not mention toxins, DNA damage or cancer-pathway activation."
+      }
+    },
+    {
+      "from": "cit_4",
+      "to": "clm_6",
+      "role": "context",
+      "verdict": "partly",
+      "evidence": {
+        "quote": "It has been hypothesized that this process may lead to cancer by modulating the inflammatory response of the host, by the production of carcinogenic metabolic products or by the production of toxins, which disrupt the cell cycle.",
+        "source": "abstract",
+        "reason": "The source supports inflammation and toxin mechanisms only as hypotheses. It does not mention DNA damage or activation of cancer pathways, and it says more studies are needed to firmly establish the role of the microbiota."
+      }
+    },
+    {
+      "from": "cit_5",
+      "to": "clm_6",
+      "role": "context",
+      "verdict": "cant_verify",
+      "evidence": {
+        "reason": "The source reports bronchial colonisation prevalence and its link to survival in lung cancer patients, but it says nothing about dysbiosis mechanisms such as inflammation, toxins, DNA damage or pathway activation."
+      }
+    },
+    {
+      "from": "cit_6",
+      "to": "clm_6",
+      "role": "context",
+      "verdict": "partly",
+      "evidence": {
+        "quote": "In addition, some factors such as microbiota dysbiosis, affect production of bacteriotoxins, genotoxicity and virulence effect, therefore, they play a key role in cancer progression.",
+        "source": "abstract",
+        "reason": "The source backs dysbiosis, toxins, genotoxicity, inflammation and metabolic pathways in lung cancer progression. It does not cover cancer generally, and it does not mention DNA damage or activation of cancer pathways in those terms."
+      }
+    },
+    {
+      "from": "cit_7",
+      "to": "clm_6",
+      "role": "context",
+      "verdict": "cant_verify",
+      "evidence": {
+        "reason": "The source reports associations of intratumoral microbes with MSI, survival and immune genes. It says nothing about dysbiosis promoting inflammation, producing toxins, causing DNA damage or activating cancer pathways."
+      }
+    },
+    {
+      "from": "cit_8",
+      "to": "clm_7",
+      "role": "context",
+      "verdict": "partly",
+      "evidence": {
+        "quote": "The microbiome affects tumor initiation and progression through direct effects on the tumor cells and indirectly through manipulation of the immune system. It can also determine response to cancer therapies and predict disease progression and survival.",
+        "source": "abstract",
+        "reason": "The source supports microbiome effects on cancer progression, immune manipulation and treatment response, but it never mentions maintaining host-immune balance or shaping the tumor microenvironment."
+      }
+    },
+    {
+      "from": "cit_9",
+      "to": "clm_7",
+      "role": "context",
+      "verdict": "partly",
+      "evidence": {
+        "quote": "These data suggest that endogenous microbiota promote the crippling immune-suppression characteristic of PDA and that the microbiome has potential as a therapeutic target in the modulation of disease progression.",
+        "source": "abstract",
+        "reason": "The source shows this for pancreatic cancer only: the microbiome shapes the tumor microenvironment, progression and immunotherapy response. It doesn't address host immune balance in general or cancer broadly."
+      }
+    },
+    {
+      "from": "cit_10",
+      "to": "clm_8",
+      "role": "context",
+      "verdict": "partly",
+      "evidence": {
+        "quote": "Collectively, lung cancer-associated microbiota profile is distinct from that found in healthy controls, and the altered cancer-associated microbiota is not restricted to tumor tissue.",
+        "source": "abstract",
+        "reason": "The study shows microbiome differences between healthy controls and lung cancer patients, but it doesn't address differences between patients with different prognosis."
+      }
+    },
+    {
+      "from": "cit_11",
+      "to": "clm_8",
+      "role": "context",
+      "verdict": "partly",
+      "evidence": {
+        "quote": "Compared with non-RM, the bacterial community of RM had a lower richness in LUSC.",
+        "source": "abstract",
+        "reason": "The source shows microbiome differences between patients with recurrence/metastasis and those without (a prognosis-related comparison) in lung cancer tissue, but it doesn't compare healthy participants with cancer patients and isn't a review of several studies."
+      }
+    },
+    {
+      "from": "cit_12",
+      "to": "clm_9",
+      "role": "context",
+      "verdict": "supported",
+      "evidence": {
+        "quote": "we could discriminate among samples from healthy, cancer-free individuals (n = 69) and those from patients with multiple types of cancer (prostate, lung, and melanoma; 100 samples in total) solely using plasma-derived, cell-free microbial nucleic acids.",
+        "source": "abstract",
+        "reason": "The source detected microbial nucleic acids in cancer patients' blood/plasma after stringent decontamination, which matches the claim."
+      }
+    },
+    {
+      "from": "cit_13",
+      "to": "clm_9",
+      "role": "context",
+      "verdict": "partly",
+      "evidence": {
+        "quote": "The identification of intra-tumoral microbes and cancer-related circulating microbial DNA (cmDNA) has promoted novel research in the cancer-microbiome area.",
+        "source": "abstract",
+        "reason": "The source says cancer-related cmDNA has been identified, but it doesn't mention peripheral blood from patients or ruling out contamination."
+      }
+    },
+    {
+      "from": "cit_13",
+      "to": "clm_10",
+      "role": "context",
+      "verdict": "partly",
+      "evidence": {
+        "quote": "emphasize the potential value of cmDNA as a promising biomarker in cancer liquid biopsy",
+        "source": "abstract",
+        "reason": "The source calls cmDNA a promising cancer liquid-biopsy biomarker, but it doesn't mention non-invasiveness as an advantage or say anything specific about diagnosis versus progression."
+      }
+    },
+    {
+      "from": "cit_12",
+      "to": "clm_11",
+      "role": "context",
+      "verdict": "partly",
+      "evidence": {
+        "quote": "found unique microbial signatures in tissue and blood within and between most major types of cancer",
+        "source": "abstract",
+        "reason": "The source shows microbial signatures across many cancer types, and it names prostate cancer specifically. It doesn't mention early-onset breast, colorectal, pancreatic or hepatocellular cancers, and it doesn't use the term cmDNA composition patterns."
+      }
+    },
+    {
+      "from": "cit_14",
+      "to": "clm_11",
+      "role": "context",
+      "verdict": "partly",
+      "evidence": {
+        "quote": "We have developed a stringent method to identify microbial species via microbial cfDNA in the blood plasma of early-onset breast cancer (EOBC) patients and healthy females.",
+        "source": "abstract",
+        "reason": "The source covers only early-onset breast cancer (three patients, preliminary data), not prostate, colorectal, pancreatic or hepatocellular cancers."
+      }
+    },
+    {
+      "from": "cit_15",
+      "to": "clm_11",
+      "role": "context",
+      "verdict": "partly",
+      "evidence": {
+        "quote": "In conclusion, this study demonstrated alterations of circulating bacterial DNA in colorectal neoplasia patients, which had the potential to become non-invasive biomarkers for colorectal neoplasia screening and early diagnosis.",
+        "source": "abstract",
+        "reason": "The source covers only colorectal neoplasia, so it supports just the colorectal cancer part of a claim that also names breast, prostate, pancreatic and hepatocellular cancers."
+      }
+    },
+    {
+      "from": "cit_16",
+      "to": "clm_11",
+      "role": "context",
+      "verdict": "partly",
+      "evidence": {
+        "quote": "We aimed to discover candidate biomarkers by identifying compositional differences of microbiome between patients with PC (n = 38) and healthy controls (n = 52), using microbial extracellular vesicles (EVs) acquired from blood samples.",
+        "source": "abstract",
+        "reason": "The source covers only pancreatic cancer, so it supports one cancer in the claim's list and says nothing about the others (early-onset breast, prostate, colorectal, hepatocellular)."
+      }
+    },
+    {
+      "from": "cit_17",
+      "to": "clm_11",
+      "role": "context",
+      "verdict": "partly",
+      "evidence": {
+        "quote": "thus defining a specific blood microbiome-derived metagenomic signature of HCC.",
+        "source": "abstract",
+        "reason": "The source covers only hepatocellular carcinoma, not the other cancers in the claim (breast, prostate, colorectal, pancreatic)."
+      }
+    },
+    {
+      "from": "cit_18",
+      "to": "clm_12",
+      "role": "context",
+      "verdict": "supported",
+      "evidence": {
+        "quote": "such detection of all four microbial fragments was also significantly associated with the metastatic disease (p < 0.001), leading to shorter survival rates (p < 0.001).",
+        "source": "abstract",
+        "reason": "The source reports that detecting all four microbial DNA fragments in peripheral blood was associated with metastatic disease and shorter survival, which matches the claim."
+      }
+    },
+    {
+      "from": "cit_21",
+      "to": "clm_13",
       "role": "context",
       "verdict": "partly",
       "evidence": {
         "quote": "Univariate and multivariate Cox regression analyses were used to examine association of microbial abundance with overall survival (OS) and to identify a microbial signature for creating a prognostic scoring model.",
         "source": "abstract",
-        "reason": "The abstract says Cox regression was used to build the MAPS scoring model, but it never states that the score is a linear combination of abundance and multivariate Cox coefficients."
+        "reason": "The source says Cox regression was used to build the MAPS scoring model, but it never states that the score is a linear combination of abundance and coefficients."
+      }
+    },
+    {
+      "from": "cit_13",
+      "to": "clm_20",
+      "role": "context",
+      "verdict": "supported",
+      "evidence": {
+        "quote": "Microbes can affect oncogenesis, progression, and treatment response through various mechanisms, including direct regulation and indirect impacts.",
+        "source": "abstract",
+        "reason": "The review states microbes can affect cancer treatment response, which matches the claim. It doesn't specifically say the studies are recent, but the match is close."
+      }
+    },
+    {
+      "from": "cit_22",
+      "to": "clm_20",
+      "role": "context",
+      "verdict": "supported",
+      "evidence": {
+        "quote": "This impact of bacteria on therapeutics is wide and includes modulation of chemotherapeutic and immunotherapeutic agents’ efficacy and toxicity via metabolic and immune-mediated mechanisms.",
+        "source": "abstract",
+        "reason": "The source states that bacteria modulate the efficacy and toxicity of cancer therapies, and it cites recent checkpoint-blockade studies that show this."
       }
     },
     {
       "from": "cit_23",
-      "to": "clm_9",
+      "to": "clm_21",
       "role": "context",
       "verdict": "partly",
       "evidence": {
@@ -765,7 +1288,7 @@
     },
     {
       "from": "cit_24",
-      "to": "clm_9",
+      "to": "clm_21",
       "role": "context",
       "verdict": "cant_verify",
       "evidence": {
@@ -773,8 +1296,136 @@
       }
     },
     {
+      "from": "cit_13",
+      "to": "clm_22",
+      "role": "context",
+      "verdict": "partly",
+      "evidence": {
+        "quote": "Microbes can affect oncogenesis, progression, and treatment response through various mechanisms, including direct regulation and indirect impacts.",
+        "source": "abstract",
+        "reason": "The source supports the microbiome's role in cancer development and treatment, but it never says the role was previously underestimated or that it has been highlighted recently."
+      }
+    },
+    {
+      "from": "cit_10",
+      "to": "clm_23",
+      "role": "context",
+      "verdict": "partly",
+      "evidence": {
+        "quote": "However, the role of respiratory microbiome in lung carcinogenesis is mostly unknown.",
+        "source": "abstract",
+        "reason": "The source shows microbiota differences associated with lung cancer but says the role in carcinogenesis is mostly unknown, and it doesn't address intervention or confirm a causal role."
+      }
+    },
+    {
+      "from": "cit_11",
+      "to": "clm_23",
+      "role": "context",
+      "verdict": "partly",
+      "evidence": {
+        "quote": "Besides, the microbes in tumor tissue could be used to predict the RM risk of LUSC, and the predicted risk score is associated with patients' survival.",
+        "source": "abstract",
+        "reason": "The source gives its own findings linking tissue microbes to recurrence, metastasis and survival, but it doesn't review previous studies or address intervention."
+      }
+    },
+    {
+      "from": "cit_25",
+      "to": "clm_24",
+      "role": "context",
+      "verdict": "partly",
+      "evidence": {
+        "quote": "Our findings demonstrated an altered bacterial community in patients with lung cancer, providing a significant step in understanding the relationship between gut bacteria and lung cancer.",
+        "source": "abstract",
+        "reason": "The source shows gut dysbiosis is associated with lung cancer, but it says nothing about sputum, blood, lung tissue inaccessibility, or growing attention."
+      }
+    },
+    {
+      "from": "cit_26",
+      "to": "clm_24",
+      "role": "context",
+      "verdict": "partly",
+      "evidence": {
+        "quote": "We found significant perturbations of gut and sputum microbiota in patients with NSCLC and DM.",
+        "source": "abstract",
+        "reason": "The source shows gut and sputum dysbiosis is associated with lung cancer, but it says nothing about blood or about lung tissue being inaccessible or about growing attention."
+      }
+    },
+    {
+      "from": "cit_27",
+      "to": "clm_24",
+      "role": "context",
+      "verdict": "cant_verify",
+      "evidence": {
+        "reason": "The source studies gut microbiome and ICI response in NSCLC. It says nothing about lung tissue inaccessibility, sputum, blood, or growing attention to non-lung sources of dysbiosis in lung cancer."
+      }
+    },
+    {
+      "from": "cit_28",
+      "to": "clm_24",
+      "role": "context",
+      "verdict": "partly",
+      "evidence": {
+        "quote": "Gut microbiota composition and functionality at 2 weeks after the initiation of CCRT were associated with PFS in NSCLC.",
+        "source": "abstract",
+        "reason": "The source links gut microbiota to NSCLC outcomes (PFS), which supports only the gut part of the claim. It says nothing about sputum, blood, lung tissue inaccessibility, or growing attention."
+      }
+    },
+    {
+      "from": "cit_25",
+      "to": "clm_25",
+      "role": "context",
+      "verdict": "supported",
+      "evidence": {
+        "quote": "The lung cancer group had higher levels of Bacteroides, Veillonella, and Fusobacterium but lower levels of Escherichia-Shigella, Kluyvera, Fecalibacterium, Enterobacter, and Dialister than the healthy control group (P < 0.05).",
+        "source": "abstract",
+        "reason": "The source reports fecal 16S sequencing in lung cancer patients and healthy volunteers, with higher Bacteroides, Veillonella and Fusobacterium in the lung cancer group, as the claim says."
+      }
+    },
+    {
+      "from": "cit_27",
+      "to": "clm_26",
+      "role": "context",
+      "verdict": "partly",
+      "evidence": {
+        "quote": "Ruminococcaceae UCG 13 and Agathobacter were enriched in patients with favorable ORR and PFS >6 months.",
+        "source": "abstract",
+        "reason": "The source (Hakozaki) links gut microbiome to immunotherapy response in NSCLC, but it says nothing about chemoradiotherapy or Qiu et al."
+      }
+    },
+    {
+      "from": "cit_28",
+      "to": "clm_26",
+      "role": "context",
+      "verdict": "partly",
+      "evidence": {
+        "quote": "Gut microbiota composition and functionality at 2 weeks after the initiation of CCRT were associated with PFS in NSCLC.",
+        "source": "abstract",
+        "reason": "The source covers only gut microbiota and chemoradiotherapy outcome (PFS) in NSCLC, not immunotherapy response, and it is a single study, so it supports only part of the claim."
+      }
+    },
+    {
+      "from": "cit_12",
+      "to": "clm_27",
+      "role": "context",
+      "verdict": "cant_verify",
+      "evidence": {
+        "reason": "The source describes Poore et al.'s own work (TCGA microbial signatures across 33 cancer types) but says nothing about whether other studies exist, so the \"only\" claim and the lung-cancer focus can't be checked."
+      }
+    },
+    {
+      "from": "cit_29",
+      "to": "clm_28",
+      "role": "context",
+      "verdict": "partly",
+      "evidence": {
+        "quote": "Long-term chewers had reduced levels of Parascardovia and Streptococcus.",
+        "source": "abstract",
+        "reason": "Parascardovia was linked to betel chewing (reduced in long-term chewers), and chewing was the only predictor of lesions, but Parascardovia itself was not shown to be a predictor or tied to lesions."
+      }
+    },
+    {
       "from": "cit_39",
-      "to": "clm_10",
+      "to": "clm_29",
       "role": "context",
       "verdict": "partly",
       "evidence": {
@@ -785,7 +1436,7 @@
     },
     {
       "from": "cit_40",
-      "to": "clm_10",
+      "to": "clm_29",
       "role": "context",
       "verdict": "partly",
       "evidence": {
@@ -796,7 +1447,7 @@
     },
     {
       "from": "cit_41",
-      "to": "clm_10",
+      "to": "clm_29",
       "role": "context",
       "verdict": "partly",
       "evidence": {
@@ -807,7 +1458,7 @@
     },
     {
       "from": "cit_47",
-      "to": "clm_11",
+      "to": "clm_30",
       "role": "context",
       "verdict": "partly",
       "evidence": {
@@ -818,7 +1469,7 @@
     },
     {
       "from": "cit_48",
-      "to": "clm_11",
+      "to": "clm_30",
       "role": "context",
       "verdict": "partly",
       "evidence": {
@@ -828,14 +1479,358 @@
       }
     },
     {
-      "from": "cit_12",
-      "to": "clm_12",
+      "from": "cit_30",
+      "to": "clm_31",
+      "role": "context",
+      "verdict": "supported",
+      "evidence": {
+        "quote": "The microbiota plays a fundamental role on the induction, training, and function of the host immune system.",
+        "source": "abstract",
+        "reason": "The source states the microbiota has a fundamental role in inducing, training and operating the host immune system, which entails the claim. It does not mention the microbiome's size (\"enormous\"), but that detail is minor."
+      }
+    },
+    {
+      "from": "cit_31",
+      "to": "clm_31",
       "role": "context",
       "verdict": "partly",
       "evidence": {
-        "quote": "we re-examined whole-genome and whole-transcriptome sequencing studies in The Cancer Genome Atlas 11 (TCGA) of 33 types of cancer from treatment-naive patients (a total of 18,116 samples) for microbial reads",
+        "quote": "The intestinal microbial community delivers various types of small molecules that can potentially augment the functional capabilities of the host immune system.",
         "source": "abstract",
-        "reason": "The source supports mining TCGA for microbial signatures with diagnostic potential across many cancers (including lung), but it does not focus on lung cancer. It also does not mention machine learning models explicitly."
+        "reason": "The source supports gut microbiota influencing host immunity, but with hedged wording (\"can potentially\") and focused on the gut and anti-tumor immunity. It says nothing about the \"enormous\" microbiome of the whole body."
+      }
+    },
+    {
+      "from": "cit_32",
+      "to": "clm_31",
+      "role": "context",
+      "verdict": "supported",
+      "evidence": {
+        "quote": "Composition and diversity of the microbiota change according to development and aging and contribute to humans' health and fitness by modulating the immune system response and inflammaging and vice versa.",
+        "source": "abstract",
+        "reason": "The source states the microbiota modulates the host immune response, which matches the claim that it shapes immune characteristics."
+      }
+    },
+    {
+      "from": "cit_8",
+      "to": "clm_32",
+      "role": "context",
+      "verdict": "partly",
+      "evidence": {
+        "quote": "The microbiome affects tumor initiation and progression through direct effects on the tumor cells and indirectly through manipulation of the immune system.",
+        "source": "abstract",
+        "reason": "The source supports that the microbiome affects tumor immunity and anti-tumor responses, but it never mentions a \"mutual adaptation\" process between the microbiome and the immune system."
+      }
+    },
+    {
+      "from": "cit_9",
+      "to": "clm_33",
+      "role": "context",
+      "verdict": "supported",
+      "evidence": {
+        "quote": "Bacterial ablation was associated with immunogenic reprogramming of the PDA tumor microenvironment, including a reduction in myeloid-derived suppressor cells and an increase in M1 macrophage differentiation, promoting TH1 differentiation of CD4+ T cells and CD8+ T-cell activation.",
+        "source": "abstract",
+        "reason": "The study shows the tumor microbiome is linked to the immune features of the tumor microenvironment in pancreatic cancer, which fits the general claim."
+      }
+    },
+    {
+      "from": "cit_26",
+      "to": "clm_33",
+      "role": "context",
+      "verdict": "cant_verify",
+      "evidence": {
+        "reason": "The source studies gut and sputum microbiota in NSCLC and metastasis; it does not address intratumor microbiome or immune characteristics."
+      }
+    },
+    {
+      "from": "cit_33",
+      "to": "clm_34",
+      "role": "context",
+      "verdict": "partly",
+      "evidence": {
+        "quote": "we show that the Bacteroides fragilis toxin (BFT) triggers a pro-carcinogenic, multi-step inflammatory cascade requiring IL-17R, NF-κB, and Stat3 signaling in colonic epithelial cells (CECs).",
+        "source": "abstract",
+        "reason": "The source supports a bacterial pro-carcinogenic inflammatory cascade in mouse colon, but it says nothing about an immunosuppressive microenvironment or T cell dysfunction. It also doesn't address the intratumor microbiome generally."
+      }
+    },
+    {
+      "from": "cit_34",
+      "to": "clm_34",
+      "role": "context",
+      "verdict": "partly",
+      "evidence": {
+        "quote": "A high abundance of intratumoral Lactobacillus and bacterial alpha-diversity was associated with the formation of the immunosuppressive TME and predicted poor long-term survival in ESCC patients.",
+        "source": "abstract",
+        "reason": "The source supports an association between intratumoral microbiota and an immunosuppressive TME in ESCC, but not the inflammatory cascade or T cell dysfunction, and it shows association rather than causation."
+      }
+    },
+    {
+      "from": "cit_35",
+      "to": "clm_34",
+      "role": "context",
+      "verdict": "partly",
+      "evidence": {
+        "quote": "Finally, we verified that Methylobacterium can decrease TGFβ expression and CD8+ TRM cells in the tumor by establishing a mouse model of primary gastric cancer.",
+        "source": "abstract",
+        "reason": "The source supports a microbiome role in immune dysregulation and carcinogenesis via reduced CD8+ TRM cells, but not the pro-carcinogenic inflammatory cascade or a general immunosuppressive TME claim."
+      }
+    },
+    {
+      "from": "cit_36",
+      "to": "clm_35",
+      "role": "context",
+      "verdict": "partly",
+      "evidence": {
+        "quote": "gut and extra-gut microbial species can independently produce epitopes that resemble tumour neoantigens as part of their natural gene expression programmes.",
+        "source": "abstract",
+        "reason": "The source supports microbial neoantigen mimicry influencing anti-tumor immunity, but it doesn't address intratumor microbiome specifically, T/NK cell activation, or regulation of other immune cells."
+      }
+    },
+    {
+      "from": "cit_37",
+      "to": "clm_35",
+      "role": "context",
+      "verdict": "partly",
+      "evidence": {
+        "quote": "Intratumour-residing gut microbiota could modulate chemokine levels and affect CD8+ T-cell infiltration, consequently influencing patient survival in cutaneous melanoma.",
+        "source": "abstract",
+        "reason": "The source supports intratumour bacteria affecting CD8+ T-cell infiltration, but it doesn't address neoantigen mimicry or NK cell activation. It also reports no correlation with NK, B or CD4+ T cells."
+      }
+    },
+    {
+      "from": "cit_38",
+      "to": "clm_35",
+      "role": "context",
+      "verdict": "partly",
+      "evidence": {
+        "quote": "Local delivery of Bifidobacterium potently stimulates STING signaling and increases cross-priming of dendritic cells after anti-CD47 treatment.",
+        "source": "abstract",
+        "reason": "The source shows intratumoral Bifidobacterium aids anti-tumor immunity by activating STING signaling and dendritic cells. It does not mention neoantigen mimicry or T and NK cell activation."
+      }
+    },
+    {
+      "from": "cit_40",
+      "to": "clm_36",
+      "role": "context",
+      "verdict": "supported",
+      "evidence": {
+        "quote": "Our results suggest an important contribution of B and plasma cells to the efficacy of PD-L1 blockade in NSCLC.",
+        "source": "abstract",
+        "reason": "The source finds B and plasma cell signatures in NSCLC tumors linked to survival with PD-L1 blockade, which supports a significant role in anti-tumor immunity. The setting is narrower than the claim, since it covers NSCLC under checkpoint therapy."
+      }
+    },
+    {
+      "from": "cit_42",
+      "to": "clm_36",
+      "role": "context",
+      "verdict": "supported",
+      "evidence": {
+        "quote": "Recent data show that B cells and plasma cells located in tumours or in tumour-draining lymph nodes can have important roles in shaping antitumour immune responses.",
+        "source": "abstract",
+        "reason": "The source states almost the same claim; it also covers tumour-draining lymph nodes, which the claim doesn't mention."
+      }
+    },
+    {
+      "from": "cit_42",
+      "to": "clm_37",
+      "role": "context",
+      "verdict": "partly",
+      "evidence": {
+        "quote": "the isotype and specificity of the antibodies produced by plasma cells can drive distinct immune responses.",
+        "source": "abstract",
+        "reason": "The source says plasma-cell antibodies shape immune responses, but it never mentions cytokine production, ADCC or complement activation."
+      }
+    },
+    {
+      "from": "cit_43",
+      "to": "clm_37",
+      "role": "context",
+      "verdict": "cant_verify",
+      "evidence": {
+        "reason": "The source covers cetuximab-mediated ADCC against lung cancer cells. It says nothing about plasma cells, cytokine production, tumor-antigen-specific antibodies from plasma cells, or complement activation."
+      }
+    },
+    {
+      "from": "cit_44",
+      "to": "clm_38",
+      "role": "context",
+      "verdict": "partly",
+      "evidence": {
+        "quote": "we demonstrated that TIL-Bs can efficiently present antigen to CD4+ TILs and alter the CD4+ TIL phenotype using an in vitro antigen-presentation assay.",
+        "source": "abstract",
+        "reason": "The source shows B cells presenting antigen to CD4+ TILs in vitro, but it says nothing about CD8 T cells or about maintaining and expanding long-term antitumor immunity."
+      }
+    },
+    {
+      "from": "cit_45",
+      "to": "clm_38",
+      "role": "context",
+      "verdict": "partly",
+      "evidence": {
+        "quote": "B lymphocytes may display a pro-tumoral role but can also be modulated to function as antigen presenting cells to T lymphocytes, capable of triggering anti-cancer immune responses.",
+        "source": "abstract",
+        "reason": "The source supports B cells acting as APCs to trigger anti-tumor T cell responses, but only after modulation. It does not mention CD8 T cells specifically or maintaining and expanding long-term immunity."
+      }
+    },
+    {
+      "from": "cit_36",
+      "to": "clm_39",
+      "role": "context",
+      "verdict": "partly",
+      "evidence": {
+        "quote": "gut and extra-gut microbial species can independently produce epitopes that resemble tumour neoantigens as part of their natural gene expression programmes.",
+        "source": "abstract",
+        "reason": "The source supports microbial neoantigen mimicry influencing anti-tumor immunity, but it doesn't mention the \"circulating microbiome\" specifically, so the link is only partly supported."
+      }
+    },
+    {
+      "from": "cit_46",
+      "to": "clm_39",
+      "role": "context",
+      "verdict": "partly",
+      "evidence": {
+        "quote": "In addition, microbial antigens can elicit specific T lymphocyte responses that are cross-reactive with respect to tumor-associated antigens, hence inducing specific antitumor immune responses.",
+        "source": "abstract",
+        "reason": "The source supports microbial antigen cross-reactivity (mimicry) driving antitumor immunity, but it concerns the gut microbiota, not the circulating microbiome, so the claim is only partly supported."
+      }
+    },
+    {
+      "from": "cit_49",
+      "to": "clm_40",
+      "role": "central",
+      "verdict": "partly",
+      "evidence": {
+        "quote": "Dickkopf-1 (DKK1) is associated with tumor progression and has been shown to negatively regulate antitumor immunity",
+        "source": "abstract",
+        "reason": "The source backs only the background statement that DKK1 promotes tumor progression and negatively regulates antitumor immunity. It reports gastric cancer, not NSCLC, and says nothing about circulating MAPS."
+      }
+    },
+    {
+      "from": "cit_50",
+      "to": "clm_41",
+      "role": "central",
+      "verdict": "cant_verify",
+      "evidence": {
+        "reason": "The source is about FZXZP in rat HCC; it doesn't mention MAPS-low groups or circulating enrichment in patients, though it does link linoleic acid and steroid hormone pathways to improvement."
+      }
+    },
+    {
+      "from": "cit_51",
+      "to": "clm_41",
+      "role": "central",
+      "verdict": "partly",
+      "evidence": {
+        "quote": "Here, we show that linoleic acid (LA) is a major positive regulator of CTL activity by improving metabolic fitness, preventing exhaustion, and stimulating a memory-like phenotype with superior effector functions.",
+        "source": "abstract",
+        "reason": "The source supports a beneficial role of linoleic acid for anti-tumor CD8 T cell activity, but it says nothing about MAPS-low enrichment, steroid hormone biosynthesis, or patients."
+      }
+    },
+    {
+      "from": "cit_52",
+      "to": "clm_41",
+      "role": "central",
+      "verdict": "cant_verify",
+      "evidence": {
+        "reason": "The source covers gut bacterial linoleic acid isomers and intraepithelial lymphocytes in mice. It says nothing about MAPS-low patient groups, steroid hormone biosynthesis, or improved anti-tumor ability."
+      }
+    },
+    {
+      "from": "cit_22",
+      "to": "clm_42",
+      "role": "context",
+      "verdict": "supported",
+      "evidence": {
+        "quote": "This impact of bacteria on therapeutics is wide and includes modulation of chemotherapeutic and immunotherapeutic agents’ efficacy and toxicity via metabolic and immune-mediated mechanisms.",
+        "source": "abstract",
+        "reason": "The source states that recent studies show intestinal microbiota strongly affects cancer patients' responses to therapy, including checkpoint blockade and chemotherapy."
+      }
+    },
+    {
+      "from": "cit_53",
+      "to": "clm_42",
+      "role": "context",
+      "verdict": "supported",
+      "evidence": {
+        "quote": "An ever-growing body of evidence has linked the gut microbiome with both the effectiveness and the toxicity of cancer therapies.",
+        "source": "abstract",
+        "reason": "The source says a growing body of evidence links the gut microbiome to the effectiveness and toxicity of cancer therapies, which fits the claim that microbes help regulate treatment response."
+      }
+    },
+    {
+      "from": "cit_54",
+      "to": "clm_42",
+      "role": "context",
+      "verdict": "supported",
+      "evidence": {
+        "quote": "These data suggest a predictable impact of specific constituents of the microbiota on tumor growth and cancer treatment outcomes with implications for both prognosis and therapy.",
+        "source": "abstract",
+        "reason": "The source reports that gut microbiota composition influences cancer treatment response, which matches the claim that microbes help regulate response to antitumor treatments."
+      }
+    },
+    {
+      "from": "cit_55",
+      "to": "clm_42",
+      "role": "context",
+      "verdict": "supported",
+      "evidence": {
+        "quote": "Our data unravel the role of intestinal microbiota-mediated nucleotide biosynthesis in the response of rectal tumors to nCRT",
+        "source": "abstract",
+        "reason": "The study reports that gut microbiota influence response to chemoradiotherapy, consistent with the general claim, though it covers only one cancer and treatment type."
+      }
+    },
+    {
+      "from": "cit_56",
+      "to": "clm_42",
+      "role": "context",
+      "verdict": "partly",
+      "evidence": {
+        "quote": "The immune system and the gut microbiota are involved in their complex mechanisms of action.",
+        "source": "abstract",
+        "reason": "The source says the gut microbiota is involved in how ICIs work, and the review covers the microbiota's role in ICI efficacy. It doesn't clearly say microbes regulate response to antitumor treatments in general, and it doesn't mention recent studies."
+      }
+    },
+    {
+      "from": "cit_57",
+      "to": "clm_43",
+      "role": "context",
+      "verdict": "supported",
+      "evidence": {
+        "quote": "F. nucleatum targeted TLR4 and MYD88 innate immune signaling and specific microRNAs to activate the autophagy pathway and alter colorectal cancer chemotherapeutic response.",
+        "source": "abstract",
+        "reason": "The source states that F. nucleatum promoted chemoresistance by activating the autophagy pathway."
+      }
+    },
+    {
+      "from": "cit_58",
+      "to": "clm_44",
+      "role": "context",
+      "verdict": "partly",
+      "evidence": {
+        "quote": "longitudinal variations in specific gut taxa, associated host immune cells, and immunomodulatory proteins before and during nCCRT could be useful for early predictions of the efficacy of nCCRT",
+        "source": "abstract",
+        "reason": "The source supports gut microbiome as a predictor of chemoradiotherapy response in rectal cancer, but it says nothing about immunotherapy and covers only one cancer type."
+      }
+    },
+    {
+      "from": "cit_59",
+      "to": "clm_44",
+      "role": "context",
+      "verdict": "partly",
+      "evidence": {
+        "quote": "These studies consistently reported that the gut microbiome profile prior to administering immune checkpoint inhibitors (ICIs) was related to clinical response as measured by progression-free survival (PFS) and overall survival (OS).",
+        "source": "abstract",
+        "reason": "The source supports microbiome as a predictor of immunotherapy response, but it says nothing about chemotherapy sensitivity."
+      }
+    },
+    {
+      "from": "cit_60",
+      "to": "clm_44",
+      "role": "context",
+      "verdict": "partly",
+      "evidence": {
+        "quote": "These findings might be useful in identifying biomarkers to predict ICI response.",
+        "source": "abstract",
+        "reason": "The source supports gut microbiome as a potential predictive biomarker for immunotherapy in NSCLC, but says nothing about chemotherapy sensitivity or cancer patients in general."
       }
     }
   ],
@@ -905,18 +1900,50 @@
     "cit_60": 1.0,
     "clm_1": 0.0,
     "clm_2": null,
-    "clm_3": 0.6,
-    "clm_4": 1.0,
-    "clm_5": 1.0,
-    "clm_6": 1.0,
-    "clm_7": 1.0,
-    "clm_8": 1.0,
-    "clm_9": 0.6,
+    "clm_3": 1.0,
+    "clm_4": null,
+    "clm_5": 0.6,
+    "clm_6": 0.6,
+    "clm_7": 0.51,
+    "clm_8": 0.6,
+    "clm_9": 0.3,
     "clm_10": 0.6,
-    "clm_11": 0.6,
-    "clm_12": 0.0,
+    "clm_11": 0.48,
+    "clm_12": 1.0,
+    "clm_13": 0.6,
+    "clm_14": 1.0,
+    "clm_15": 1.0,
+    "clm_16": 1.0,
+    "clm_17": 1.0,
+    "clm_18": 1.0,
+    "clm_19": 1.0,
+    "clm_20": 1.0,
+    "clm_21": 0.6,
+    "clm_22": 0.6,
+    "clm_23": 0.6,
+    "clm_24": 0.6,
+    "clm_25": 1.0,
+    "clm_26": 0.6,
+    "clm_27": 0.0,
+    "clm_28": 0.6,
+    "clm_29": 0.6,
+    "clm_30": 0.6,
+    "clm_31": 0.8666666666666667,
+    "clm_32": 0.6,
+    "clm_33": 0.7,
+    "clm_34": 0.5399999999999999,
+    "clm_35": 0.6,
+    "clm_36": 1.0,
+    "clm_37": 0.6,
+    "clm_38": 0.6,
+    "clm_39": 0.6,
+    "clm_40": 0.6,
+    "clm_41": 0.6,
+    "clm_42": 0.9199999999999999,
+    "clm_43": 1.0,
+    "clm_44": 0.6,
     "con_1": 0.0,
-    "con_2": 1.0,
-    "con_3": 1.0
+    "con_2": 0.0,
+    "con_3": 0.0
   }
 }
