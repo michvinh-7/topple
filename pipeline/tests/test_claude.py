@@ -297,6 +297,22 @@ async def test_fallback_iterations_metered_per_model(store):
     assert store.spend_on(today()) == pytest.approx(2.0 + 5.0 + 25.0)
 
 
+@pytest.mark.parametrize("extra", [{}, {"type": "message"}, {"type": "message", "model": None}])
+async def test_unnamed_iteration_is_priced_as_the_requested_model(store, caplog, extra):
+    iters = [{**extra, "input_tokens": 1_000_000, "output_tokens": 1_000_000}]
+    cc, _ = make(store, lambda r: fb_response(iters))
+    await cc.call_tool("claude-sonnet-5-5", "s", "u", TOOL, 10)
+    assert store.spend_on(today()) == pytest.approx(2.0 + 10.0)
+    assert "unknown model" not in caplog.text
+
+
+async def test_unnamed_fallback_iteration_is_never_priced_as_the_requested_model(store):
+    iters = [{"type": "fallback_message", "input_tokens": 1_000_000, "output_tokens": 0}]
+    cc, _ = make(store, lambda r: fb_response(iters))
+    await cc.call_tool("claude-sonnet-5-5", "s", "u", TOOL, 10)
+    assert store.spend_on(today()) == pytest.approx(5.0)  # some other model served it: stay strict
+
+
 @pytest.mark.parametrize("iters", [None, []])
 async def test_no_iterations_uses_top_level(store, iters):
     cc, _ = make(store, lambda r: fb_response(iters, top=(1_000_000, 0)))

@@ -18,7 +18,8 @@ log = logging.getLogger(__name__)
 
 API_URL = "https://api.anthropic.com/v1/messages"
 
-# USD per million input/output tokens. Verified 2026-11-28.
+# USD per million input/output tokens. Claude prices verified 2026-12-05 against
+# https://platform.claude.com/docs/en/about-claude/pricing#model-pricing
 PRICES: dict[str, tuple[float, float]] = {
     "claude-sonnet-5-5": (2.0, 10.0),
     "claude-opus-5-5": (4.0, 20.0),
@@ -143,7 +144,7 @@ class ClaudeClient:
         if not isinstance(data, dict):
             raise ClaudeError("Claude returned an unreadable response")
 
-        self._meter_usage(model, data.get("usage"))
+        self._meter_usage(model, data.get("usage"), data.get("model"))
 
         stop = data.get("stop_reason")
         if stop == "refusal":
@@ -157,7 +158,7 @@ class ClaudeClient:
                     return inp
         raise ClaudeError(f"Claude did not call the {name} tool")
 
-    def _meter_usage(self, model: str, usage: object) -> None:
+    def _meter_usage(self, model: str, usage: object, data_model: object = None) -> None:
         """Record spend for every attempt; never raises (the money is already spent).
 
         With server-side fallback, `usage.iterations` lists each attempt with its
@@ -173,7 +174,14 @@ class ClaudeClient:
             return
         iterations = usage.get("iterations")
         if isinstance(iterations, list) and iterations:
-            entries = [(e.get("model"), e) if isinstance(e, dict) else (None, e) for e in iterations]
+            # An unnamed attempt ran on the requested model. An unnamed fallback did not, so it takes the
+            # response's model, or stays unknown and is priced at the strict maximum.
+            served = data_model if isinstance(data_model, str) else None
+            entries = [
+                (e.get("model") or (served if e.get("type") == "fallback_message" else model), e)
+                if isinstance(e, dict) else (None, e)
+                for e in iterations
+            ]
             if self._record_all(entries):
                 return
             # every iteration was malformed: the top-level usage beats recording nothing
