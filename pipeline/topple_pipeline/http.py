@@ -47,11 +47,13 @@ def retry_delay(resp: httpx.Response | None) -> float:
 
 
 class _Lane:
-    """A queue: at most `at_once` requests open, their starts at least 1/per_second apart."""
+    """A queue: at most `at_once` requests open, their starts at least 1/per_second apart. Lanes given
+    the same `gate` also take turns with each other: only a request holding it is open."""
 
-    def __init__(self, per_second: int, at_once: int):
+    def __init__(self, per_second: int, at_once: int, gate: asyncio.Semaphore | None = None):
         self.interval = 1.0 / per_second
         self.slots = asyncio.Semaphore(at_once)
+        self.gate = gate
         self.next_start = 0.0
 
     async def __aenter__(self) -> None:
@@ -62,16 +64,24 @@ class _Lane:
             self.next_start = start + self.interval
             if start > now:
                 await pace_sleep(start - now)
+            if self.gate is not None:  # taken after the wait, so a paced lane does not hold up the other
+                await self.gate.acquire()
+                self.next_start = max(self.next_start, clock() + self.interval)
         except BaseException:
             self.slots.release()
             raise
 
     async def __aexit__(self, *exc: object) -> None:
+        if self.gate is not None:
+            self.gate.release()
         self.slots.release()
 
 
 # Per client, so every run sharing the server's client shares the queue.
 _lanes: weakref.WeakKeyDictionary[httpx.AsyncClient, dict[tuple[str, str], _Lane]] = weakref.WeakKeyDictionary()
+# Without a contact email, searches and single lookups must not be open together: Crossref publishes
+# separate limits for them, but refused requests when the two overlapped.
+_public_gates: weakref.WeakKeyDictionary[httpx.AsyncClient, asyncio.Semaphore] = weakref.WeakKeyDictionary()
 
 
 def _turn(client: httpx.AsyncClient, url: httpx.URL):
@@ -85,7 +95,8 @@ def _turn(client: httpx.AsyncClient, url: httpx.URL):
         return contextlib.nullcontext()
     lanes = _lanes.setdefault(client, {})
     if key not in lanes:
-        lanes[key] = _Lane(*limit)
+        gate = _public_gates.setdefault(client, asyncio.Semaphore(1)) if key[0] == "public" else None
+        lanes[key] = _Lane(*limit, gate)
     return lanes[key]
 
 
