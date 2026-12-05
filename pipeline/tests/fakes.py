@@ -154,6 +154,13 @@ class World:
     async def _claude(self, request: httpx.Request) -> httpx.Response:
         body = json.loads(request.content)
         name = body["tools"][0]["name"]
+        second_looks = {"record_cited_sentences": {"claims": []}, "record_data_dependence": {"links": []}}
+        if name in second_looks and not self.claude_status:  # extraction's follow-ups: nothing to add
+            return httpx.Response(200, json={
+                "stop_reason": "tool_use",
+                "content": [{"type": "tool_use", "id": "t", "name": name, "input": second_looks[name]}],
+                "usage": {"input_tokens": 0, "output_tokens": 0},
+            })
         kind = "extract" if name == "record_structure" else "grade"
         await self._track(kind)
         try:
