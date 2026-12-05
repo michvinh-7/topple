@@ -29,6 +29,9 @@ CROSSREF_LIMITS = {
     ("public", "list"): (1, 1), ("public", "single"): (5, 1),
     ("polite", "list"): (3, 3), ("polite", "single"): (10, 3),
 }
+# NCBI allows three E-utilities requests a second without an API key.
+EUTILS_HOST = "eutils.ncbi.nlm.nih.gov"
+EUTILS_LIMIT = (3, 3)
 
 
 def retry_delay(resp: httpx.Response | None) -> float:
@@ -72,13 +75,17 @@ _lanes: weakref.WeakKeyDictionary[httpx.AsyncClient, dict[tuple[str, str], _Lane
 
 
 def _turn(client: httpx.AsyncClient, url: httpx.URL):
-    if url.host != CROSSREF_HOST:
+    if url.host == CROSSREF_HOST:
+        key = ("polite" if contact_email() else "public",
+               "list" if url.path.rstrip("/") == "/works" else "single")
+        limit = CROSSREF_LIMITS[key]
+    elif url.host == EUTILS_HOST:
+        key, limit = ("eutils", "any"), EUTILS_LIMIT
+    else:
         return contextlib.nullcontext()
-    key = ("polite" if contact_email() else "public",
-           "list" if url.path.rstrip("/") == "/works" else "single")
     lanes = _lanes.setdefault(client, {})
     if key not in lanes:
-        lanes[key] = _Lane(*CROSSREF_LIMITS[key])
+        lanes[key] = _Lane(*limit)
     return lanes[key]
 
 
@@ -113,6 +120,34 @@ def openalex_params(params: dict | None = None) -> dict:
 async def get_json(client: httpx.AsyncClient, url: str, params: dict | None = None, *,
                    json_404: bool = False) -> dict | None:
     """None on 404. With json_404, a 404 whose body is not JSON (a proxy page) is an UpstreamError instead."""
+    resp = await _get(client, url, params)
+    host = httpx.URL(url).host
+    if resp.status_code == 404:
+        if json_404:
+            try:
+                resp.json()
+            except ValueError:
+                raise UpstreamError(f"{host} answered a non-JSON 404") from None
+        return None
+    try:
+        data = resp.json()
+    except ValueError:
+        raise UpstreamError(f"{host} returned a non-JSON response") from None
+    if not isinstance(data, dict):
+        raise UpstreamError(f"{host} returned an unexpected JSON shape")
+    return data
+
+
+async def get_bytes(client: httpx.AsyncClient, url: str, params: dict | None = None) -> bytes:
+    """The body of a 200, for registries that do not answer in JSON; a 404 is an UpstreamError."""
+    resp = await _get(client, url, params)
+    if resp.status_code == 404:
+        raise UpstreamError(f"{httpx.URL(url).host} answered HTTP 404")
+    return resp.content
+
+
+async def _get(client: httpx.AsyncClient, url: str, params: dict | None) -> httpx.Response:
+    """A 200 or 404 response, retrying what is worth retrying; anything else is an UpstreamError."""
     # Messages name only the host: the URL may carry query secrets.
     target = httpx.URL(url)
     host = target.host
@@ -136,21 +171,8 @@ async def get_json(client: httpx.AsyncClient, url: str, params: dict | None = No
             delay = RETRY_DELAY
             continue
         status = resp.status_code
-        if status == 200:
-            try:
-                data = resp.json()
-            except ValueError:
-                raise UpstreamError(f"{host} returned a non-JSON response") from None
-            if not isinstance(data, dict):
-                raise UpstreamError(f"{host} returned an unexpected JSON shape")
-            return data
-        if status == 404:
-            if json_404:
-                try:
-                    resp.json()
-                except ValueError:
-                    raise UpstreamError(f"{host} answered a non-JSON 404") from None
-            return None
+        if status in (200, 404):
+            return resp
         if status == 429 or status >= 500:
             reason = f"{host} answered HTTP {status}"
             delay = retry_delay(resp)

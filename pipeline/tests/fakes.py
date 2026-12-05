@@ -44,6 +44,16 @@ def abstract_for(doi: str) -> str:
     return f"This study of {doi} found that the treatment clearly improved outcomes in adults."
 
 
+def pubmed_article(doi: str, abstract: str) -> str:
+    return (f"<PubmedArticle><MedlineCitation><Article><Abstract><AbstractText>{abstract}</AbstractText>"
+            f"</Abstract></Article></MedlineCitation><PubmedData><ArticleIdList>"
+            f'<ArticleId IdType="doi">{doi}</ArticleId></ArticleIdList></PubmedData></PubmedArticle>')
+
+
+def pubmed_xml(*records: tuple[str, str]) -> str:
+    return "<PubmedArticleSet>" + "".join(pubmed_article(*r) for r in records) + "</PubmedArticleSet>"
+
+
 class World:
     """Answers Claude tool calls and registry requests from plain dicts."""
 
@@ -55,6 +65,7 @@ class World:
         self.broken: set[str] = set()         # DOIs whose registries answer 503
         self.no_abstract: set[str] = set()
         self.europepmc: dict[str, str] = {}   # DOI -> abstract Europe PMC holds
+        self.pubmed: dict[str, str] = {}      # DOI -> abstract PubMed holds
         self.claude_status: int | None = None  # force an HTTP status on every Claude call
         self.delay = 0.0
         self.calls: list[str] = []
@@ -86,9 +97,20 @@ class World:
             query = request.url.params.get("query", "")
             hits = [{"doi": d, "abstractText": t} for d, t in self.europepmc.items() if f'DOI:"{d}"' in query]
             return httpx.Response(200, json={"resultList": {"result": hits}})
+        if host == "eutils.ncbi.nlm.nih.gov":
+            return self._pubmed(request)
         if host == "doi.org":
             return httpx.Response(404)
         return httpx.Response(404)
+
+    def _pubmed(self, request: httpx.Request) -> httpx.Response:
+        dois = list(self.pubmed)
+        if request.url.path.endswith("esearch.fcgi"):
+            term = request.url.params["term"]
+            ids = [str(i + 1) for i, d in enumerate(dois) if f'"{d}"[AID]' in term]
+            return httpx.Response(200, json={"esearchresult": {"idlist": ids}})
+        asked = [dois[int(i) - 1] for i in request.url.params["id"].split(",")]
+        return httpx.Response(200, text=pubmed_xml(*((d, self.pubmed[d]) for d in asked)))
 
     async def _guard(self, kind: str, fn):
         await self._track(kind)

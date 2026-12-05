@@ -16,12 +16,13 @@ from dataclasses import asdict, dataclass
 from difflib import SequenceMatcher
 from typing import Literal
 from urllib.parse import quote, unquote
+from xml.etree import ElementTree
 
 import httpx
 
 from topple_pipeline.config import contact_email
 from topple_pipeline.extract import RefInput
-from topple_pipeline.http import UpstreamError, get_json, openalex_params, polite_params
+from topple_pipeline.http import UpstreamError, get_bytes, get_json, openalex_params, polite_params
 from topple_pipeline.store import Store
 
 log = logging.getLogger(__name__)
@@ -548,26 +549,31 @@ async def _resolve(client: httpx.AsyncClient, store: Store, ref: RefInput) -> Re
 # ---- abstracts -----------------------------------------------------------
 
 EUROPEPMC = "https://www.ebi.ac.uk/europepmc/webservices/rest/search"
-ABSTRACT_BATCH = 25  # DOIs per Europe PMC query
-ABSTRACT_BUDGET = 20.0  # seconds for all of them; read at call time
+EUTILS = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils"
+ABSTRACT_BATCH = 25  # DOIs per abstract query
+ABSTRACT_BUDGET = 20.0  # seconds for all of them, per service; read at call time
 
 
 async def add_abstracts(client: httpx.AsyncClient, resolved: list[Resolved]) -> bool:
     """OpenAlex and Crossref lack many publishers' abstracts, and a source without one cannot be
-    graded. Europe PMC holds many biomedical ones. Best effort: it never raises. False means the
-    lookup failed, so a source still without an abstract may have one after all."""
+    graded. Europe PMC holds many biomedical ones; PubMed is asked for whatever is still missing.
+    Best effort: it never raises. False means a lookup failed, so a source still without an
+    abstract may have one after all."""
     wanted: dict[str, list[Resolved]] = {}
     for r in resolved:
         if r.found == "found" and r.doi and not r.abstract and not re.search(r'["\\]', r.doi):
             wanted.setdefault(r.doi.lower(), []).append(r)
-    if not wanted:
-        return True
-    try:
-        await asyncio.wait_for(_from_europepmc(client, wanted), ABSTRACT_BUDGET)
-    except Exception as e:  # never raise to the caller; log the type only
-        log.warning("abstract lookup failed: %s", type(e).__name__)
-        return False
-    return True
+    ok = True
+    for lookup in (_from_europepmc, _from_pubmed):
+        missing = {d: rs for d, rs in wanted.items() if not rs[0].abstract}
+        if not missing:
+            break
+        try:
+            await asyncio.wait_for(lookup(client, missing), ABSTRACT_BUDGET)
+        except Exception as e:  # never raise to the caller; log the type only
+            log.warning("abstract lookup failed: %s", type(e).__name__)
+            ok = False
+    return ok
 
 
 async def _from_europepmc(client: httpx.AsyncClient, wanted: dict[str, list[Resolved]]) -> None:
@@ -585,3 +591,55 @@ async def _from_europepmc(client: httpx.AsyncClient, wanted: dict[str, list[Reso
             text = _jats_abstract(rec.get("abstractText")) if isinstance(doi, str) else None
             for r in wanted.get(doi.lower(), []) if text else []:
                 r.abstract = text
+
+
+def _ncbi_params(**params: object) -> dict:
+    """E-utilities params; NCBI asks callers to name their tool and, when one is set, a contact email."""
+    out = {"db": "pubmed", "tool": "topple", **params}
+    email = contact_email()
+    if email:
+        out["email"] = email
+    return out
+
+
+async def _from_pubmed(client: httpx.AsyncClient, wanted: dict[str, list[Resolved]]) -> None:
+    dois = list(wanted)
+    for i in range(0, len(dois), ABSTRACT_BATCH):
+        term = " OR ".join(f'"{d}"[AID]' for d in dois[i:i + ABSTRACT_BATCH])
+        data = await get_json(client, f"{EUTILS}/esearch.fcgi", _ncbi_params(term=term, retmode="json", retmax=100))
+        found = data.get("esearchresult") if data else None
+        ids = found.get("idlist") if isinstance(found, dict) else None
+        if not isinstance(ids, list):
+            raise UpstreamError("pubmed search returned no id list")
+        if not ids:
+            continue
+        body = await get_bytes(client, f"{EUTILS}/efetch.fcgi",
+                               _ncbi_params(id=",".join(map(str, ids)), retmode="xml"))
+        try:
+            root = ElementTree.fromstring(body)
+        except ElementTree.ParseError:
+            raise UpstreamError("pubmed returned unreadable XML") from None
+        if root.tag != "PubmedArticleSet":
+            raise UpstreamError("pubmed returned no article set")
+        for article in root.findall("PubmedArticle"):
+            text = _pubmed_abstract(article)
+            for doi in _pubmed_dois(article) if text else ():
+                for r in wanted.get(doi, []):
+                    r.abstract = text
+
+
+def _pubmed_dois(article: ElementTree.Element) -> set[str]:
+    """The article's own DOIs. Its reference list carries other papers' DOIs, so paths are exact."""
+    found = (article.findall("PubmedData/ArticleIdList/ArticleId[@IdType='doi']")
+             + article.findall("MedlineCitation/Article/ELocationID[@EIdType='doi']"))
+    return {e.text.strip().lower() for e in found if e.text}
+
+
+def _pubmed_abstract(article: ElementTree.Element) -> str | None:
+    parts = []
+    for e in article.findall("MedlineCitation/Article/Abstract/AbstractText"):
+        text = " ".join("".join(e.itertext()).split())
+        if text:
+            label = e.get("Label")
+            parts.append(f"{label}: {text}" if label else text)
+    return _clean(" ".join(parts), MAX_ABSTRACT)
