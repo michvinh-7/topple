@@ -671,3 +671,38 @@ def test_the_eval_sees_the_abstracts_the_product_sees(tmp_path):
     world.europepmc["10.1001/e1"] = "Europe PMC reports that the treatment improved outcomes."
     code, text = run(tmp_path, world, edges=[edge("10.1001/e1", "supported")])
     assert code == 0 and "Edge accuracy: 1/1 = 100.0%" in text
+
+
+class NoEuropePmc(World):
+    """Europe PMC is down; OpenAlex and Crossref answer as usual."""
+
+    async def handle(self, request):
+        if request.url.host == "www.ebi.ac.uk":
+            return httpx.Response(503)
+        return await super().handle(request)
+
+
+def test_abstract_lookup_outage_is_listed_and_strictly_scored(tmp_path):
+    w = NoEuropePmc()
+    w.no_abstract |= {"10.1001/gap1", "10.1001/gap2"}
+    edges = [edge("10.1001/gap1", "cant_verify"), edge("10.1001/gap2", "supported"), edge("10.1001/ok", "supported")]
+    code, text = run(tmp_path, w, edges=edges)
+    assert code == 0
+    assert "Edge accuracy: 2/3 = 66.7% (strict: 1/3 = 33.3%)" in text
+    assert "abstract lookup unavailable: 2" in text
+    assert "predicted cant_verify [abstract lookup unavailable]" in text
+    sec = text.split("### Outage-dependent items", 1)[1]
+    assert "Count: 2" in sec and "cause: abstract lookup unavailable" in sec
+    assert "10.1001/gap1" in sec and "10.1001/gap2" in sec and "10.1001/ok" not in sec
+
+
+def test_a_europe_pmc_outage_does_not_touch_edges_that_have_an_abstract(tmp_path):
+    code, text = run(tmp_path, NoEuropePmc(), edges=[edge("10.1001/ok", "supported")])
+    assert "abstract lookup unavailable: 0" in text and "Count: 0" in text
+
+
+def test_a_source_that_truly_has_no_abstract_is_not_outage_dependent(tmp_path):
+    w = World()
+    w.no_abstract.add("10.1001/gap")
+    code, text = run(tmp_path, w, edges=[edge("10.1001/gap", "supported")])
+    assert "abstract lookup unavailable: 0" in text and "Count: 0" in text

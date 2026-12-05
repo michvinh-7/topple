@@ -143,7 +143,7 @@ items of that population that crashed unexpectedly.
 | Metric | Headline figure (num/den) | Strict figure |
 |---|---|---|
 | Edge accuracy | predicted verdict equals label / evaluated edges | (correct edges that are not outage items) / (evaluated + errors) |
-| False-Supported rate | labelled not supported but graded supported / labelled not supported | (failures + labelled-not-supported edges with grading unavailable or an unresolvable DOI that are not already failures + errors) / (labelled not supported + errors) |
+| False-Supported rate | labelled not supported but graded supported / labelled not supported | (failures + labelled-not-supported outage-dependent edges that are not already failures + errors) / (labelled not supported + errors) |
 | Confusion matrix | rows are your label, columns the predicted verdict | none |
 | Retraction recall | labelled retracted and predicted `retracted` / labelled retracted | (hits that are not outage items) / (labelled retracted + errors) |
 | Clean-flagged-retracted rate | labelled ok but predicted `retracted` / labelled ok | (failures + labelled-ok outage items that are not already failures + errors) / (labelled ok + errors) |
@@ -178,22 +178,24 @@ Count: 1
 
 Everything is scored as a user would see it, including situations that depend on an outage:
 
-- An edge whose DOI cannot be resolved (for example a DataCite DOI) or whose grading failed (refusal, outage,
-  malformed answer) is shown to users as `cant_verify`, so it is scored as `cant_verify`: a miss unless you labelled
-  it `cant_verify`. The line "grading unavailable: k; DOI not resolvable: j" says how many, and the Failures rows are annotated.
+- An edge whose DOI cannot be resolved (for example a DataCite DOI), whose grading failed (refusal, outage,
+  malformed answer), or that has no abstract because the Europe PMC lookup failed is shown to users as
+  `cant_verify`, so it is scored as `cant_verify`: a miss unless you labelled it `cant_verify`. The line
+  "grading unavailable: k; DOI not resolvable: j; abstract lookup unavailable: m" says how many, and the Failures
+  rows are annotated.
 - A found citation whose retraction check could not complete (Crossref down or a truncated answer) is shown as `ok`,
   so a labelled-retracted one counts as a missed retraction. "Notice check unavailable: k" counts them. An OpenAlex
   retraction flag still counts as retracted when Crossref is down.
 - `Errors` is only for unexpected crashes (bugs, a broken cache, an unreadable PDF). Those items are left out of
   the headline denominator, and are counted as misses in the strict figure.
-- Outage-dependent items: an edge with grading unavailable or an unresolvable DOI; a citation whose notice check was
-  unavailable, or a DOI-bearing citation the registries left `unresolved`. Each section has an "Outage-dependent
+- Outage-dependent items: an edge with grading unavailable, an unresolvable DOI or a failed abstract lookup; a
+  citation whose notice check was unavailable, or a DOI-bearing citation the registries left `unresolved`. Each section has an "Outage-dependent
   items" list with every such item, whether or not it matched its label. An outage can make a wrong answer match
   a label by coincidence (an outage on a `cant_verify` edge looks correct), so the headline success rates can be
   inflated (and failure rates understated). The strict figure is the worst case for both.
 
 **Publish the strict figure** unless the outage-dependent count is 0 after reruns. Rerun until it is 0: failed
-grades, incomplete notice checks and registry results that failed transiently are not cached, so a rerun retries
+grades, failed abstract lookups, incomplete notice checks and registry results that failed transiently are not cached, so a rerun retries
 them. A DOI that is permanently unresolvable (for example one no registry holds) stays on the list; that is a real
 pipeline miss, so keep it and report it. Every wrong item is listed under "Failures" with label and prediction.
 Read them: a wrong label of yours is common, and each is a chance to fix the set (then rerun for free).
