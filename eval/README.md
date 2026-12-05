@@ -97,6 +97,22 @@ licensed) in `hidden/clean/`. Include a few with unusual but innocent formatting
 in figures) because those are the false alarms. **Do not commit PDFs of paywalled papers.** Use your own writing,
 open-access or openly licensed material, or generated documents. The repo does not commit any PDFs here.
 
+## SciFact benchmark (optional)
+
+`python -m topple_pipeline.scifact` grades a fixed random sample of [SciFact](https://github.com/allenai/scifact)
+claim/abstract pairs and writes `eval/results-scifact.md`. It measures grading only (no reference lookup), and
+SciFact has no `partly` label. The data is downloaded, not committed; check its terms before reusing it.
+
+```
+mkdir eval/scifact-data
+curl -o eval/scifact-data/data.tar.gz https://scifact.s3-us-west-2.amazonaws.com/release/latest/data.tar.gz
+tar -xzf eval/scifact-data/data.tar.gz -C eval/scifact-data
+python -m topple_pipeline.scifact --model claude-sonnet-5-5 --n 150 --seed 0 --dry-run
+```
+
+Pick `--n` and `--seed` before the first real run and report that run. To run for real, replace `--dry-run`
+with `--yes`.
+
 ## 4. Run it
 
 From the repo root, with the pipeline venv active (`pip install -e core -e "pipeline[dev]"`) and `ANTHROPIC_API_KEY`

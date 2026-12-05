@@ -12,6 +12,9 @@ pipeline/uploads/
 # eval harness cache and results
 eval/.cache.db
 eval/.cache.db-*
+eval/.cache.fresh.db*
+# downloaded benchmark data, under its own terms
+eval/scifact-data/
 
 # local only: never commit (the repo is public)
 topple.db
