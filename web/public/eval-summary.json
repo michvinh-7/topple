@@ -1,39 +1,126 @@
 {
-  "date": "2026-12-02",
+  "date": "2026-12-05",
   "measures": [
     {
       "id": "retraction_recall",
       "label": "Retractions caught",
       "numerator": 197,
       "denominator": 197,
-      "how": "197 retracted papers, labelled from Crossref's own retraction records. It shows the pipeline reads those records end to end, not that Topple finds retractions nobody has recorded."
+      "how": "197 retracted papers, labelled from Crossref's own retraction records. It shows the pipeline reads those records end to end, not that Topple finds retractions nobody has recorded.",
+      "group": "Retraction and fabrication checks (435 references)"
     },
     {
       "id": "clean_flagged",
       "label": "Clean papers wrongly flagged as retracted",
       "numerator": 0,
       "denominator": 228,
-      "how": "228 papers with no retraction, matched to the retracted ones by field and year."
+      "how": "228 papers with no retraction, matched to the retracted ones by field and year.",
+      "group": "Retraction and fabrication checks (435 references)"
     },
     {
       "id": "fabrication_caught",
       "label": "Made-up references caught",
       "numerator": 10,
       "denominator": 10,
-      "how": "Only 10 fabricated references, taken from a fixed list, so read this as a sanity check, not a rate."
+      "how": "Only 10 fabricated references, taken from a fixed list, so read this as a sanity check, not a rate.",
+      "group": "Retraction and fabrication checks (435 references)"
     },
     {
       "id": "real_not_found",
       "label": "Real references wrongly called not found",
       "numerator": 0,
       "denominator": 425,
-      "how": "425 real references (retracted and clean)."
+      "how": "425 real references (retracted and clean).",
+      "group": "Retraction and fabrication checks (435 references)"
+    },
+    {
+      "id": "scifact_two_way",
+      "group": "Claim grading: SciFact dev set (339 claim and abstract pairs)",
+      "label": "Correctly separated \"supported\" from \"needs review\"",
+      "numerator": 286,
+      "denominator": 339,
+      "how": "A public set of scientific claims paired with abstracts (Wadden et al., 2020), each given straight to the grader, Claude Sonnet 5.5, with no reference lookup."
+    },
+    {
+      "id": "scifact_baseline",
+      "group": "Claim grading: SciFact dev set (339 claim and abstract pairs)",
+      "label": "The same measure if everything were flagged",
+      "numerator": 201,
+      "denominator": 339,
+      "how": "The score for flagging every citation without reading it, for comparison."
+    },
+    {
+      "id": "scifact_false_supported",
+      "group": "Claim grading: SciFact dev set (339 claim and abstract pairs)",
+      "label": "Not-supported claims wrongly passed",
+      "numerator": 2,
+      "denominator": 201,
+      "how": "Claims labelled anything other than supported that Claude graded \"supported\"."
+    },
+    {
+      "id": "scifact_supported_flagged",
+      "group": "Claim grading: SciFact dev set (339 claim and abstract pairs)",
+      "label": "Supported claims flagged for review anyway",
+      "numerator": 51,
+      "denominator": 138,
+      "how": "The cost of caution: good citations a reader is still asked to check."
+    },
+    {
+      "id": "scifact_exact",
+      "group": "Claim grading: SciFact dev set (339 claim and abstract pairs)",
+      "label": "Exact verdict match",
+      "numerator": 246,
+      "denominator": 339,
+      "how": "The verdict is the same as the label. SciFact has no \"partly supported\" label, so that verdict never matches."
+    },
+    {
+      "id": "own_two_way",
+      "group": "Claim grading: our labelled set (43 claim and source pairs)",
+      "label": "Correctly separated \"supported\" from \"needs review\"",
+      "numerator": 36,
+      "denominator": 43,
+      "how": "Our own labelled claims, each looked up by DOI and graded against the abstract by Claude Sonnet 5.5."
+    },
+    {
+      "id": "own_baseline",
+      "group": "Claim grading: our labelled set (43 claim and source pairs)",
+      "label": "The same measure if everything were flagged",
+      "numerator": 26,
+      "denominator": 43,
+      "how": "The score for flagging every citation without reading it, for comparison."
+    },
+    {
+      "id": "own_false_supported",
+      "group": "Claim grading: our labelled set (43 claim and source pairs)",
+      "label": "Not-supported claims wrongly passed",
+      "numerator": 1,
+      "denominator": 26,
+      "how": "Claims labelled anything other than supported that Claude graded \"supported\"."
+    },
+    {
+      "id": "own_supported_flagged",
+      "group": "Claim grading: our labelled set (43 claim and source pairs)",
+      "label": "Supported claims flagged for review anyway",
+      "numerator": 6,
+      "denominator": 17,
+      "how": "The cost of caution: good citations a reader is still asked to check."
+    },
+    {
+      "id": "own_exact",
+      "group": "Claim grading: our labelled set (43 claim and source pairs)",
+      "label": "Exact verdict match",
+      "numerator": 27,
+      "denominator": 43,
+      "how": "The verdict is the same as the label."
     }
   ],
   "limits": [
-    "Checked against Crossref's retraction records, which Topple also reads.",
+    "Retraction labels come from Crossref's retraction records, which Topple also reads.",
     "Only 10 fabricated references. The count is shown next to the rate.",
-    "About 24 rows were checked by hand, not all 435.",
-    "Claim grading and hidden-text detection are not measured yet, so no figures are shown for them."
+    "About 24 of the 435 reference rows were checked by hand.",
+    "Claim grading is judged on abstracts only.",
+    "SciFact is public and dates from 2020, so the model may have seen it in training. Its run tests grading alone.",
+    "Our claim set is small. We used its failures to find and fix lookup bugs, and added the \"needs review\" measure after seeing its results.",
+    "Hidden-text detection is not measured yet, so no figures are shown for it."
   ]
 }

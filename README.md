@@ -4,6 +4,8 @@
 
 **Pull a bad source. Watch what falls.**
 
+**Live site:** [topple-topaz.vercel.app](https://topple-topaz.vercel.app) · [what you can and can't trust](https://topple-topaz.vercel.app/trust)
+
 Topple turns a research paper into a tower: its cited sources at the bottom, the claims that cite them in the middle, and the paper's conclusions on top. It checks every source (does it exist, has it been retracted or corrected, does it actually say what the claim says it does) and passes the damage upward. Pull out a weak source and you see exactly which conclusions wobble or fall.
 
 Scores test the paper's **sources**, not its own experiments.
@@ -41,33 +43,20 @@ Built for SlayHacks 2026 (submissions due Mon 7 Dec 2026, 5:00 pm EST).
 
 You can step in when the machine is wrong: change a verdict, flip a source between central and context, pin a score with a reason, reclassify a claim, or type an instruction and let **Ask Claude to adjust** propose a change you preview before accepting. Every change is logged in the report.
 
-## Status (29 Nov 2026)
+## Status (5 Dec 2026)
 
 | Part | State |
 |---|---|
 | **Core engine** (`core/`, `core-ts/`) | ✅ Done. Graph contract, weakest-link scoring, overrides, Markdown report. Python and TypeScript parity-tested on shared fixture towers. |
-| **Web tower** (`web/`) | ✅ Works end to end: tower, evidence cards, pull/restore, built-in overrides, Ask Claude to adjust, live mode, upload, wobble and fall animation. |
-| **UI redesign** | 🟡 In progress, Tasks 1–3 of 9 merged (Tailwind theme, block colours and contrast, home shell and stage). Phone layout, evidence sheet, pull moment, trust page, live/error states and polish remain. |
-| **Pipeline service** (`pipeline/`) | ✅ Done. Parse, hidden-text scan, extraction, lookups, retraction checks, grading, runner, API, DOI input, spend cap, rate limits, `topple` CLI. |
-| **Demo paper** | ⏳ Not yet. The site still shows a six-block sample tower. |
-| **Eval numbers** | ✅ Retraction and fabrication checks, and claim grading, measured (Dec 5). See [Evaluation](#evaluation). |
-| **Deployment** | ⏳ Blueprint and settings ready (Render + Supabase for the API, Vercel for the web). Live URL coming. |
-| **Claude Skill** | ⏳ Not started (planned: the same checks inside Claude, producing a standalone `tower.html`). |
+| **Web app** (`web/`) | ✅ Done. Tower, evidence cards, pull/restore, overrides, Ask Claude to adjust, upload, live progress, phone layout, bring-your-own-key settings, history, searchable library and trust page. |
+| **Pipeline service** (`pipeline/`) | ✅ Done. Parse, hidden-text scan, extraction, lookups (OpenAlex, Crossref, PubMed, Europe PMC), retraction checks, grading, runner, API, DOI input, spend cap, rate limits, `topple` CLI. |
+| **Topple Live** (`extension/`) | ✅ Chrome extension for checking claims in text you select. Load it unpacked; see [`extension/README.md`](extension/README.md). |
+| **Demo paper** | ✅ The home page shows a real Topple run (checked 3 Dec). |
+| **Eval numbers** | ✅ Retraction and fabrication checks, and claim grading. See [Evaluation](#evaluation). Hidden-text detection is not measured. |
+| **Deployment** | ✅ Web on Vercel, API on Render. |
+| **Claude Skill** | ⏳ Not built. |
 
-Test counts on `master`: core 95 · pipeline 731 (+3 live tests skipped without a deployed API) · core-ts 45 · web 202.
-
-### Plan to 7 December
-
-| Days | Work |
-|---|---|
-| Nov 30 – Dec 3 | Finish the UI redesign (Tasks 4–9). Deploy the API and web app. |
-| Dec 2 – Dec 3 | Run the real demo paper with `topple precompute`. Package the Claude Skill. |
-| Dec 4 | Label the eval set and run `topple eval`; put real numbers on the trust page. |
-| Dec 5 | Fixes, README, Devpost write-up. |
-| Dec 6 | Feature freeze. Record the demo and a backup video. |
-| Dec 7 | Submit by noon. |
-
-If time runs short, cut in this order: Skill on claude.ai (demo it in Claude Code), PDF export, graph view, the large eval run.
+Tests passing on 5 Dec: core 97 · pipeline 973 (4 skipped) · core-ts 45 · web 305 · extension 77.
 
 ## Evaluation
 

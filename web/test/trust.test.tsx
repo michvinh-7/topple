@@ -70,3 +70,37 @@ test("trust page without a summary shows no results table and no numbers", () =>
   expect(screen.queryByText(/Measured results/)).toBeNull();
   expect(screen.getByText(/What Claude does, and never does/)).toBeInTheDocument();
 });
+
+test("a measure may name its group; a blank or non-text group rejects the file", () => {
+  const grouped = { ...valid, measures: [{ ...valid.measures[0], group: "Citation checks" }] };
+  expect(parseEvalSummary(grouped)?.measures[0].group).toBe("Citation checks");
+  expect(parseEvalSummary(valid)?.measures[0].group).toBeUndefined();
+  expect(parseEvalSummary({ ...valid, measures: [{ ...valid.measures[0], group: " " }] })).toBeNull();
+  expect(parseEvalSummary({ ...valid, measures: [{ ...valid.measures[0], group: 3 }] })).toBeNull();
+});
+
+test("trust page: one table per group, under the group's name, in file order", () => {
+  const [a, b] = valid.measures;
+  const summary = parseEvalSummary({ ...valid, measures: [{ ...a, group: "First set" }, { ...b, group: "Second set" }] });
+  render(<TrustView summary={summary} />);
+  expect(screen.getAllByRole("heading", { level: 3 }).map((h) => h.textContent)).toEqual(["First set", "Second set"]);
+  expect(screen.getAllByRole("table")).toHaveLength(2);
+  expect(screen.queryByText(/reference and retraction checks only/)).toBeNull();
+});
+
+test("the shipped summary carries the reported figures, with the baseline and the cost of caution", () => {
+  const measures = loadEvalSummary()!.measures;
+  const figure = (id: string) => {
+    const m = measures.find((x) => x.id === id);
+    return m && `${m.numerator}/${m.denominator}`;
+  };
+  expect(["retraction_recall", "clean_flagged", "fabrication_caught", "real_not_found"].map(figure))
+    .toEqual(["197/197", "0/228", "10/10", "0/425"]);
+  const claim = ["two_way", "baseline", "false_supported", "supported_flagged", "exact"];
+  expect(claim.map((k) => figure(`scifact_${k}`))).toEqual(["286/339", "201/339", "2/201", "51/138", "246/339"]);
+  expect(claim.map((k) => figure(`own_${k}`))).toEqual(["36/43", "26/43", "1/26", "6/17", "27/43"]);
+  const limits = loadEvalSummary()!.limits.join(" ");
+  expect(limits).toMatch(/abstract/);
+  expect(limits).toMatch(/training/);
+  expect(limits).not.toMatch(/Claim grading[^.]*not measured/);
+});

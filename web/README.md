@@ -57,7 +57,7 @@ The home page's number tiles and the table on `/trust` read `public/eval-summary
 }
 ```
 
-Tiles show only measures with the ids `retraction_recall`, `clean_flagged` and `fabrication_caught`. Build the file from `eval/results.md` after each run, keep the limits from `eval/HANDOFF.md`, and do not add a measure that was not run.
+Tiles show only measures with the ids `retraction_recall`, `clean_flagged` and `fabrication_caught`. Build the file from the reports in `eval/` (`results.md`, `results-edges.md`, `results-scifact.md`) after each run, keep the limits from `eval/HANDOFF.md`, and do not add a measure that was not run. A measure may name a `group`; `/trust` shows one table per group.
 
 ## Checking the UI
 
