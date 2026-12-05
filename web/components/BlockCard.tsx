@@ -154,7 +154,8 @@ export default function BlockCard({ state, id, sinking, onPull, onRestore, onClo
   const pulled = (state.graph.pulled ?? []).includes(id);
   const layer = node.layer;
   const own = (state.graph.overrides ?? []).filter((o) => o.node === id || (o.edge?.includes(id) ?? false));
-  const showSunk = result?.state === "wobbling" || result?.state === "fallen";
+  // A source is never sunk by another source: its own status says what is wrong with it.
+  const showSunk = layer !== "citation" && (result?.state === "wobbling" || result?.state === "fallen");
   const ownUrl = layer === "citation" ? noticeUrl(node) : null;
   // "stable" would read as a clean bill of health, which nobody gave this source.
   const unchecked = result?.state === "stable" && retractionUnchecked(node);
@@ -207,8 +208,10 @@ export default function BlockCard({ state, id, sinking, onPull, onRestore, onClo
                     <span className="text-sm text-muted">({e.role})</span>
                   </div>
                   <EdgeEvidence edge={e} source={src} pasted={passageQuote(state.graph, [e.from, e.to])} />
-                  <EdgeOverrides edge={e} source={src} onApply={onApply} />
-                  {apiUrl && claimText && canPaste(e, src) && <PassageCheck apiUrl={apiUrl} claim={claimText} edge={e} onApply={onApply} />}
+                  <div className="mt-2 flex flex-wrap items-start gap-2">
+                    {apiUrl && claimText && canPaste(e, src) && <PassageCheck apiUrl={apiUrl} claim={claimText} edge={e} onApply={onApply} />}
+                    <EdgeOverrides edge={e} source={src} onApply={onApply} />
+                  </div>
                 </li>
               );
             })}

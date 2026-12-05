@@ -9,6 +9,7 @@ import { PAGE, RULED, RULED_ITEM, SECTION_TITLE, SPLIT } from "../lib/styles";
 import HomeUpload from "../components/HomeUpload";
 import PaperView from "../components/PaperView";
 import SiteHeader from "../components/SiteHeader";
+import TowerGuide from "../components/TowerGuide";
 
 const graph = demoJson as Graph;
 
@@ -19,18 +20,6 @@ const STEPS = [
     title: "Make Claude show its evidence",
     body: "A verdict only stands if its quote appears word for word in the source. Otherwise it says \"can't verify\".",
   },
-];
-
-const IN_THE_TOWER = [
-  { name: "Hover", body: "See what a block holds up and what it rests on." },
-  { name: "Click", body: "Read the verdicts and the quotes behind them. A magnifier means read that claim's sources together." },
-  { name: "Pull", body: "Double-click a source or claim to take it out and watch what falls. Restore it from its details." },
-  { name: "+ more", body: "Open the list of sources that don't fit in the tower." },
-  { name: "Check a passage", body: "Paste text from a source and have Claude check that link again." },
-  { name: "Correct it", body: "Change a verdict or link, reclassify a claim, or pin or exclude a block." },
-  { name: "Ask Claude to adjust", body: "Describe a change in plain words, then accept or reject what Claude proposes." },
-  { name: "Undo", body: "Your edits are logged under the tower, and you can undo them." },
-  { name: "Report", body: "For your own paper, download the results as a Markdown file." },
 ];
 
 export default async function Home() {
@@ -84,15 +73,9 @@ export default async function Home() {
           </ol>
           <details className="mt-10">
             <summary className="min-h-11 cursor-pointer text-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
-              <h3 id="in-tower" className="m-0 inline text-lg">What you can do in the tower</h3>
+              <h3 className="m-0 inline text-lg">What you can do in the tower</h3>
             </summary>
-            <ul aria-labelledby="in-tower" className="m-0 mt-3 flex max-w-[36em] list-none flex-col gap-2 p-0 font-serif leading-relaxed text-muted">
-              {IN_THE_TOWER.map((f) => (
-                <li key={f.name}>
-                  <strong className="font-sans text-ink">{f.name}</strong>{": "}{f.body}
-                </li>
-              ))}
-            </ul>
+            <TowerGuide />
           </details>
         </div>
       </section>

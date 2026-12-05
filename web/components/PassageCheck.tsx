@@ -51,13 +51,13 @@ export default function PassageCheck({ apiUrl, claim, edge, onApply }: PassageCh
 
   if (!open) {
     return (
-      <div className="mt-2">
+      <div>
         <Button onClick={() => setOpen(true)}>Check a passage</Button>
       </div>
     );
   }
   return (
-    <div className="mt-2 flex flex-col gap-2 rounded-lg border border-solid border-line bg-stage p-3 text-sm">
+    <div className="flex basis-full flex-col gap-2 rounded-lg border border-solid border-line bg-stage p-3 text-sm">
       <label htmlFor={field} className="font-semibold">Paste a passage from this source</label>
       <textarea
         id={field}
@@ -68,7 +68,7 @@ export default function PassageCheck({ apiUrl, claim, edge, onApply }: PassageCh
           setPassage(e.target.value);
           setResult(null);
         }}
-        className="w-full rounded-md border border-solid border-line bg-panel p-2 text-ink"
+        className="box-border w-full rounded-md border border-solid border-line bg-panel p-2 text-ink"
       />
       <p className="m-0 text-muted">The claim and your passage are sent to the AI model. Topple can&apos;t confirm the text comes from this source.</p>
       <div className="flex flex-wrap gap-2">
