@@ -39,6 +39,9 @@ def mock_graph() -> Graph:
     return g
 
 
+# Tests that edit the database directly go through `store._begin()`, never `store.engine`: the in-memory
+# database is one shared connection, so without the store's lock a read on a worker thread rolls back the
+# edit before it commits.
 def old_time(**delta):
     return datetime.now(timezone.utc).replace(tzinfo=None) - timedelta(**delta)
 
@@ -592,7 +595,7 @@ async def test_fourth_upload_429_other_ip_ok(fake_runner, rig):
 async def test_old_papers_do_not_count(fake_runner, rig):
     for _ in range(3):
         await post_text(rig, ip="5.5.5.5")
-    with rig.store.engine.begin() as c:
+    with rig.store._begin() as c:
         c.execute(update(papers).where(papers.c.client_ip == "5.5.5.5").values(created_at=old_time(hours=2)))
     assert (await post_text(rig, ip="5.5.5.5")).status_code == 200
 
@@ -926,7 +929,7 @@ async def test_startup_fails_leftovers_and_removes_expired(tmp_path):
     (up / f"{old}.pdf").write_bytes(b"%PDF-")
     (up / f"{done}.pdf").write_bytes(b"%PDF-")
     demo = r.seed("done", paper_id=DEMO_ID)
-    with r.store.engine.begin() as c:
+    with r.store._begin() as c:
         c.execute(update(papers).where(papers.c.id.in_([old, demo])).values(created_at=old_time(days=30)))
     async with r.app.router.lifespan_context(r.app):
         for pid in (run, queued):
@@ -944,7 +947,7 @@ async def test_cleanup_drops_registry_cache_rows_older_than_a_day_but_keeps_grad
     for kind in ("resolve", "notices", "grade"):
         r.store.cache_put(kind, "old", {"v": 1})
         r.store.cache_put(kind, "new", {"v": 2})
-    with r.store.engine.begin() as c:
+    with r.store._begin() as c:
         c.execute(update(cache).where(cache.c.key == "old").values(created_at=old_time(hours=25)))
     async with r.app.router.lifespan_context(r.app):
         for kind in ("resolve", "notices"):
@@ -957,7 +960,7 @@ async def test_cleanup_repeats(tmp_path, monkeypatch):
     r = Rig(tmp_path)
     async with r.app.router.lifespan_context(r.app):
         pid = r.seed("done")
-        with r.store.engine.begin() as c:
+        with r.store._begin() as c:
             c.execute(update(papers).where(papers.c.id == pid).values(created_at=old_time(days=30)))
         await wait_for(lambda: r.store.get_paper(pid) is None)
 
