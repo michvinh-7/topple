@@ -50,7 +50,7 @@ You can step in when the machine is wrong: change a verdict, flip a source betwe
 | **UI redesign** | 🟡 In progress, Tasks 1–3 of 9 merged (Tailwind theme, block colours and contrast, home shell and stage). Phone layout, evidence sheet, pull moment, trust page, live/error states and polish remain. |
 | **Pipeline service** (`pipeline/`) | ✅ Done. Parse, hidden-text scan, extraction, lookups, retraction checks, grading, runner, API, DOI input, spend cap, rate limits, `topple` CLI. |
 | **Demo paper** | ⏳ Not yet. The site still shows a six-block sample tower. |
-| **Eval numbers** | ✅ Claim grading measured on SciFact and our own labelled set (Dec 5). See [Evaluation](#evaluation). |
+| **Eval numbers** | ✅ Retraction and fabrication checks, and claim grading, measured (Dec 5). See [Evaluation](#evaluation). |
 | **Deployment** | ⏳ Blueprint and settings ready (Render + Supabase for the API, Vercel for the web). Live URL coming. |
 | **Claude Skill** | ⏳ Not started (planned: the same checks inside Claude, producing a standalone `tower.html`). |
 
@@ -71,6 +71,25 @@ If time runs short, cut in this order: Skill on claude.ai (demo it in Claude Cod
 
 ## Evaluation
 
+### Retraction and fabrication checks
+
+435 references, run on 5 Dec 2026 ([report](eval/results.md)). These checks look records up in registries and use no model.
+
+| Check | Result |
+|---|---|
+| Retracted papers caught | 197/197 |
+| Clean control papers wrongly flagged as retracted | 0/228 |
+| Fabricated references caught (reported not found) | 10/10 |
+| Real references wrongly reported not found | 0/425 |
+
+**Limits:**
+- The retracted labels come from Crossref's retraction records, which Topple also reads. This shows the check works end to end against those records, not that it finds retractions nobody recorded.
+- Only 10 fabricated references were tested, from a fixed list.
+- About 24 of the 435 rows were checked by hand.
+- At 95% confidence: at least 98% of retractions caught, at most 1.7% of clean papers falsely flagged, and at most 0.9% of real references wrongly reported not found.
+
+### Claim grading
+
 Topple is built to be cautious: a citation passes only when its source clearly supports the claim. Claim grading with `claude-sonnet-5-5`, run on 5 Dec 2026:
 
 | | [SciFact](https://github.com/allenai/scifact) dev set, 339 pairs ([report](eval/results-scifact.md)) | Our labelled set, 43 pairs ([report](eval/results-edges.md)) |
@@ -89,7 +108,7 @@ Topple is built to be cautious: a citation passes only when its source clearly s
 - The SciFact run tests the grading step alone, without reference lookup. The dataset is public and from 2020, so the model may have seen it in training. It has no "partly supported" label, so that verdict always counts against the exact match.
 - Our set is small. We used its failures to find and fix bugs in how sources were looked up and read, and added the "needs review" measure after seeing its results.
 
-How to reproduce both: [`eval/README.md`](eval/README.md).
+How to reproduce these: [`eval/README.md`](eval/README.md).
 
 ## Quick start
 

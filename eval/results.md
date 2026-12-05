@@ -1,6 +1,6 @@
 # Topple eval results
 
-- Date: 2026-12-02 03:44 UTC
+- Date: 2026-12-05 20:42 UTC
 - Model (edge grading): claude-opus-5-5
 - Inputs: 0 edges, 435 citations, 0 planted PDFs, 0 clean PDFs
 - Spend (USD): $0.0000 (metered this run; cached items cost nothing)
@@ -9,7 +9,7 @@
 - Items are scored as a user would see them, outage-dependent ones included; only unexpected crashes are 'errors', and a headline figure shows a 'strict' value (errors and outage-dependent items as misses) beside it when there are any.
 
 Skipped inputs:
-- edges: eval/edges.jsonl not found, skipped
+- edges: eval/none.jsonl not found, skipped
 - hidden/planted: eval/hidden/planted not found, skipped
 - hidden/clean: eval/hidden/clean not found, skipped
 
