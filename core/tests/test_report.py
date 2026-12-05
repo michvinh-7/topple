@@ -243,3 +243,20 @@ def test_sources_with_problems_says_none_when_every_source_is_clean():
         if n.layer == "citation":
             n.status = "ok"
     assert section(render_markdown(g), "Sources with problems").strip() == "- None"
+
+
+def test_an_abstract_quote_never_stands_beside_a_verdict_from_a_pasted_passage():
+    g = load_graph(FIX / "mock_tower.json")
+    results = compute_stability(g)
+    conclusion = next(n.id for n in g.nodes if results[n.id].state == "fallen")
+    edge = next(e for e in g.edges if e.from_ == "ref3")
+    edge.evidence = {"quote": "Words from the abstract.", "source": "abstract"}
+    for n in g.nodes:
+        if n.id == "ref3":
+            n.status = "ok"
+    g.overrides = [Override(op="set_verdict", by="claude", edge=(edge.from_, edge.to), verdict="contradicted",
+                            reason="From a passage you pasted: “Words from the reader.”")]
+    assert compute_stability(g)[conclusion].state != "unscored"
+    md = render_markdown(g)
+    assert "Words from the abstract" not in md
+    assert "Words from the reader" in section(md, "Overrides")

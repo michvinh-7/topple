@@ -5,12 +5,14 @@ import { displayName } from "../lib/names";
 import EdgeOverrides from "./EdgeOverrides";
 import OverrideLog from "./OverrideLog";
 import OverrideMenu from "./OverrideMenu";
+import PassageCheck from "./PassageCheck";
 import { Badge, type BadgeTone } from "./ui/badge";
 import { Button } from "./ui/button";
 import { Sheet, SheetTitle } from "./ui/sheet";
 import { Hint } from "./ui/tooltip";
 import { retractionUnchecked } from "../lib/tally";
 import { READ_TOGETHER, readTogether } from "../lib/readTogether";
+import { passageQuote } from "../lib/passage";
 
 export interface BlockCardProps {
   state: TowerState;
@@ -98,8 +100,8 @@ function CantVerifyPanel() {
   );
 }
 
-function EdgeEvidence({ edge, source }: { edge: Edge; source: GraphNode | undefined }) {
-  const quote = edge.evidence?.quote;
+function EdgeEvidence({ edge, source, pasted }: { edge: Edge; source: GraphNode | undefined; pasted: string | null }) {
+  const quote = pasted ?? edge.evidence?.quote;
   const url = noticeUrl(source);
   const retracted = source?.status === "retracted";
   const hasQuote = typeof quote === "string" && quote !== "";
@@ -109,6 +111,7 @@ function EdgeEvidence({ edge, source }: { edge: Edge; source: GraphNode | undefi
       {hasQuote && (
         <blockquote className="card-quote m-0 mt-2 border-0 border-l-2 border-solid border-accent bg-stage px-3 py-2 font-serif text-[15px] italic leading-relaxed">{`“${quote}”`}</blockquote>
       )}
+      {pasted && <p className="m-0 mt-1 text-sm text-muted">From a passage you pasted. Topple can&apos;t confirm it comes from this source.</p>}
       {retracted ? (
         <RetractedPanel url={url} />
       ) : (
@@ -140,6 +143,11 @@ export default function BlockCard({ state, id, sinking, onPull, onRestore, onClo
   const byId = new Map(applied.nodes.map((n) => [n.id, n]));
   const node = byId.get(id);
   if (!node) return null;
+  const apiUrl = process.env.NEXT_PUBLIC_API_URL;
+  const claimText = node.layer === "claim" && node.kind !== "own_data" ? node.text : null;
+  // A retracted or missing source stays sunk whatever a passage says, so there is nothing to ask.
+  const canPaste = (e: Edge, src: GraphNode | undefined) =>
+    src?.layer === "citation" && src.status !== "retracted" && src.status !== "not_found" && e.verdict !== "supported";
   const result = state.results[id];
   const incoming = applied.edges.filter((e) => e.to === id);
   const above = applied.edges.filter((e) => e.from === id).map((e) => displayName(byId.get(e.to), e.to));
@@ -184,8 +192,9 @@ export default function BlockCard({ state, id, sinking, onPull, onRestore, onClo
                     <strong>{displayName(src, e.from)}</strong>
                     <span className="text-sm text-muted">({e.role})</span>
                   </div>
-                  <EdgeEvidence edge={e} source={src} />
+                  <EdgeEvidence edge={e} source={src} pasted={passageQuote(state.graph, [e.from, e.to])} />
                   <EdgeOverrides edge={e} source={src} onApply={onApply} />
+                  {apiUrl && claimText && canPaste(e, src) && <PassageCheck apiUrl={apiUrl} claim={claimText} edge={e} onApply={onApply} />}
                 </li>
               );
             })}

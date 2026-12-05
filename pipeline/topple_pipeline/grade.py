@@ -171,9 +171,10 @@ GRADE_VERSION = _grade_version()
 # Words by which a quoted sentence denies something outright, whatever figures it also gives.
 _DENIES = re.compile(r"\b(?:no|not|neither|nor)\b", re.IGNORECASE)
 OTHER_FIGURE = "Only the abstract was read. It gives a different figure, which may measure something else: "
+EXCERPT_FIGURE = "Only an excerpt was read. It gives a different figure, which may measure something else: "
 
 
-def _cautious(claim_text: str, abstract: str, g: GradeResult) -> GradeResult:
+def _cautious(claim_text: str, abstract: str, g: GradeResult, note: str = OTHER_FIGURE) -> GradeResult:
     """An abstract's other percentage is not proof against a claim's: the full text may report the claim's
     own, for another group or measure. The model is told this and does not always follow it. Applied to
     cached verdicts too."""
@@ -183,7 +184,7 @@ def _cautious(claim_text: str, abstract: str, g: GradeResult) -> GradeResult:
     missing = any(f.percent and not any(_same(f, o) for o in in_abstract) for f in figures(claim_text))
     if not missing or not any(f.percent for f in figures(g.quote, claim=False)):
         return g
-    return GradeResult("cant_verify", None, None, (OTHER_FIGURE + g.quote)[:MAX_REASON])
+    return GradeResult("cant_verify", None, None, (note + g.quote)[:MAX_REASON])
 
 
 def cache_key(model: str, claim_text: str, doi: str | None, abstract: str) -> str:
@@ -213,6 +214,38 @@ def _from_dict(d: object) -> GradeResult | None:
     return GradeResult(d["verdict"], quote, source, reason)
 
 
+async def _ask(claude: ClaudeClient, model: str, claim_text: str, text: str) -> GradeResult:
+    """One uncached grading call on `text`, with the quote checked against it."""
+    user = (
+        f"<claim>\n{escape_tags(_clean(claim_text)[:MAX_CLAIM], 'claim', 'source')}\n</claim>\n\n"
+        f"<source>\n{escape_tags(text, 'claim', 'source')}\n</source>"
+    )
+    try:
+        out = await claude.call_tool(model, SYSTEM, user, TOOL, max_tokens=2000, effort="low", timeout=90.0)
+    except ClaudeError:
+        return _UNAVAILABLE
+
+    verdict = out.get("verdict")
+    quote = out.get("quote", "")
+    reason = out.get("reason", "")
+    if verdict not in VERDICTS or not isinstance(quote, str) or not isinstance(reason, str):
+        return _UNAVAILABLE
+    reason = _strip_control(reason).strip()[:MAX_REASON] or None
+
+    if verdict == "cant_verify":
+        return GradeResult("cant_verify", None, None, reason)
+    problem, verified = _verify(quote, text)
+    if problem or not verified:
+        return GradeResult("cant_verify", None, None, problem or "Quote not found in source")
+    return GradeResult(verdict, verified, "abstract", reason)
+
+
+async def grade_passage(claude: ClaudeClient, model: str, claim_text: str, passage: str) -> GradeResult:
+    """Grade against text a reader pasted. It is their material: nothing is read from or written to the cache."""
+    text = _clean(passage.strip())[:MAX_ABSTRACT]
+    return _cautious(claim_text, text, await _ask(claude, model, claim_text, text), EXCERPT_FIGURE)
+
+
 async def grade_edge(
     claude: ClaudeClient, store: Store, model: str, claim_text: str, resolved: Resolved,
     *, gate: Callable[[], str | None] | None = None, cautious: bool = True,
@@ -240,30 +273,9 @@ async def grade_edge(
         if skip:
             return GradeResult("cant_verify", None, None, skip)
 
-    user = (
-        f"<claim>\n{escape_tags(_clean(claim_text)[:MAX_CLAIM], 'claim', 'source')}\n</claim>\n\n"
-        f"<source>\n{escape_tags(abstract, 'claim', 'source')}\n</source>"
-    )
-    try:
-        out = await claude.call_tool(model, SYSTEM, user, TOOL, max_tokens=2000, effort="low", timeout=90.0)
-    except ClaudeError:
-        return _UNAVAILABLE
-
-    verdict = out.get("verdict")
-    quote = out.get("quote", "")
-    reason = out.get("reason", "")
-    if verdict not in VERDICTS or not isinstance(quote, str) or not isinstance(reason, str):
-        return _UNAVAILABLE
-    reason = _strip_control(reason).strip()[:MAX_REASON] or None
-
-    if verdict == "cant_verify":
-        result = GradeResult("cant_verify", None, None, reason)
-    else:
-        problem, verified = _verify(quote, abstract)
-        if problem or not verified:
-            result = GradeResult("cant_verify", None, None, problem or "Quote not found in source")
-        else:
-            result = GradeResult(verdict, verified, "abstract", reason)
+    result = await _ask(claude, model, claim_text, abstract)
+    if result.unavailable:
+        return result
     try:
         store.cache_put("grade", key, _to_dict(result))
     except Exception as e:  # noqa: BLE001 - failing to cache must not fail grading

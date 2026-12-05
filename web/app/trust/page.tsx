@@ -90,7 +90,7 @@ export function TrustView({ summary }: { summary: EvalSummary | null }) {
       <section className="mt-12" aria-labelledby="limits">
         <h2 id="limits" className={H2}>Known limits</h2>
         <ul className={RULED}>
-          <Item title="Abstracts only">Grading uses the abstract, never the full text. A source whose abstract is behind a paywall comes out &quot;can&apos;t verify&quot;.</Item>
+          <Item title="Abstracts only">Grading uses the abstract, never the full text. A source whose abstract is behind a paywall comes out &quot;can&apos;t verify&quot;. If you have the source, you can paste a passage from it and ask again; Topple checks the quote is in your text, but can&apos;t confirm the text comes from that source.</Item>
           <Item title="Can't verify is left out, not counted against anyone">
             Those links are shown hatched grey and excluded from the score, so missing evidence never props a block up or knocks it down.
           </Item>
