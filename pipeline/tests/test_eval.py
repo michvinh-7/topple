@@ -715,3 +715,35 @@ def test_an_edge_pubmed_rescues_during_a_europe_pmc_outage_is_graded_normally(tm
     code, text = run(tmp_path, w, edges=[edge("10.1001/gap", "supported")])
     assert "Edge accuracy: 1/1 = 100.0%" in text
     assert "abstract lookup unavailable: 0" in text and "Count: 0" in text
+
+
+def two_way_edges() -> tuple[World, list[dict]]:
+    """The fake grader says supported when there is an abstract and cant_verify when there is none."""
+    w = World()
+    w.no_abstract.add("10.1001/e3")
+    return w, [edge("10.1001/e1", "supported"), edge("10.1001/e2", "supported"),
+               edge("10.1001/e3", "partly"), edge("10.1001/e4", "contradicted")]
+
+
+def test_two_way_measure_separates_supported_from_needs_review(tmp_path):
+    w, edges = two_way_edges()
+    code, text = run(tmp_path, w, edges=edges)
+    assert code == 0
+    assert "Edge accuracy: 2/4 = 50.0%" in text  # partly read as cant_verify is a miss four-way
+    sec = text.split("### Supported or needs review", 1)[1].split("###", 1)[0]
+    assert "- Two-way accuracy: 3/4 = 75.0%" in sec  # and a hit two-way: both mean "look at this"
+    assert "- Not fully supported, and flagged: 1/2 = 50.0%" in sec
+    assert '- Graded supported, and labelled supported: 2/3 = 66.7%' in sec
+    assert "- Labelled supported, but flagged anyway: 0/2 = 0.0%" in sec
+    assert "- Baseline, flagging everything: 2/4 = 50.0%" in sec
+
+
+def test_two_way_measure_has_strict_figures_during_an_outage(tmp_path):
+    w = World()
+    w.claude_status = 500
+    code, text = run(tmp_path, w, edges=[edge("10.1001/e1", "partly"), edge("10.1001/e2", "supported")])
+    sec = text.split("### Supported or needs review", 1)[1].split("###", 1)[0]
+    assert "- Two-way accuracy: 1/2 = 50.0% (strict: 0/2 = 0.0%)" in sec
+    assert "- Not fully supported, and flagged: 1/1 = 100.0% (strict: 0/1 = 0.0%)" in sec
+    assert "- Graded supported, and labelled supported: n/a (0 items)" in sec
+    assert "- Labelled supported, but flagged anyway: 1/1 = 100.0% (strict: 1/1 = 100.0%)" in sec

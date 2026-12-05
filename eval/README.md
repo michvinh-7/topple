@@ -145,6 +145,11 @@ items of that population that crashed unexpectedly.
 | Edge accuracy | predicted verdict equals label / evaluated edges | (correct edges that are not outage items) / (evaluated + errors) |
 | False-Supported rate | labelled not supported but graded supported / labelled not supported | (failures + labelled-not-supported outage-dependent edges that are not already failures + errors) / (labelled not supported + errors) |
 | Confusion matrix | rows are your label, columns the predicted verdict | none |
+| Two-way accuracy | edges where "predicted `supported`" matches "labelled `supported`" / evaluated edges | (such edges that are not outage items) / (evaluated + errors) |
+| Not fully supported, and flagged | labelled not supported and not predicted `supported` / labelled not supported | (such edges that are not outage items) / (labelled not supported + errors) |
+| Graded supported, and labelled supported | labelled and predicted `supported` / predicted `supported` | as headline / (predicted `supported` + errors labelled not supported) |
+| Labelled supported, but flagged anyway | labelled `supported`, predicted otherwise / labelled `supported` | (failures + labelled-supported outage items that are not already failures + errors) / (labelled `supported` + errors) |
+| Baseline, flagging everything | labelled not supported / evaluated edges | none |
 | Retraction recall | labelled retracted and predicted `retracted` / labelled retracted | (hits that are not outage items) / (labelled retracted + errors) |
 | Clean-flagged-retracted rate | labelled ok but predicted `retracted` / labelled ok | (failures + labelled-ok outage items that are not already failures + errors) / (labelled ok + errors) |
 | Clean flagged corrected/concern | labelled ok but predicted `corrected` or `concern` / labelled ok (also under Failures) | same construction as the row above |
