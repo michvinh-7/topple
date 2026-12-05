@@ -165,10 +165,19 @@ def _inverted_abstract(idx: object) -> str | None:
     return _clean(" ".join(slots[p] for p in sorted(slots)), MAX_ABSTRACT)
 
 
+# Registries send abstracts with a bare "<" in them ("p < .001"), so only a well-formed tag counts as
+# markup: a name, then nothing but quoted attributes. Matching any "<...>" deletes whole results sections.
+_MARKUP = re.compile(
+    r"""<!--.*?-->|<[!?][A-Za-z][^<>]*>"""
+    r"""|</?[A-Za-z][\w:.-]*(?:\s+[\w:.-]+\s*=\s*(?:"[^"]*"|'[^']*'))*\s*/?>""",
+    re.S,
+)
+
+
 def _jats_abstract(raw: object) -> str | None:
     if not isinstance(raw, str):
         return None
-    return _clean(html.unescape(re.sub(r"<[^>]+>", " ", raw)), MAX_ABSTRACT)
+    return _clean(html.unescape(_MARKUP.sub(" ", raw)), MAX_ABSTRACT)
 
 
 def _surname(name: object) -> str | None:
