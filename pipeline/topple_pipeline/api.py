@@ -36,6 +36,7 @@ from topple_pipeline.claude import ClaudeClient, ClaudeError, SpendMeter, run_sc
 from topple_pipeline.config import Settings, set_contact_override
 from topple_pipeline.gemini import GeminiClient
 from topple_pipeline.doi_input import FETCH_FAILED, DoiInputError, fetch_open_pdf
+from topple_pipeline.grade import MAX_ABSTRACT, MAX_CLAIM, grade_passage
 from topple_pipeline.http import make_client
 from topple_pipeline.resolve import CACHE_TTL, normalise_doi
 from topple_pipeline.runner import EventBus, Runner
@@ -66,6 +67,7 @@ CLAIMS_RATE_LIMIT = 30  # short-text checks per IP per hour (Topple Live); separ
 CLAIMS_CONCURRENCY = 3
 CLAIMS_RUN_BUDGET_USD = 0.50
 CLAIMS_TIMEOUT_S = 120.0
+PASSAGE_RATE_LIMIT = 20  # pasted-passage re-checks per IP per hour (one grading call each)
 
 ID_RE = re.compile(r"(?:p_[A-Za-z0-9_-]{12}|demo)")
 TERMINAL = ("graph", "error")
@@ -569,6 +571,56 @@ def create_app(settings: Settings, store: Store | None = None, client: httpx.Asy
                 result["usage"] = {"seconds": round(time.monotonic() - started, 2),
                                    "cost_usd": round(llm.meter.run_spent(), 4)}
                 return result
+
+    # ---- one claim against a passage the reader pasted --------------------------
+    passage_hits: dict[str, list[float]] = {}
+
+    @app.post("/claims/passage")
+    async def check_passage(request: Request):
+        """Grade one claim against pasted text. Stateless: the web app applies the verdict as an override."""
+        cfg = read_run_config(request, settings)
+        if cfg is None and not settings.anthropic_api_key:
+            raise HTTPException(503, "Checking isn't available right now")
+        if cfg is None and await asyncio.to_thread(meter.cap_reached):
+            raise HTTPException(503, SPEND_FULL)
+        ctype = request.headers.get("content-type", "").split(";")[0].strip().lower()
+        if ctype != "application/json":
+            raise HTTPException(415, "Send JSON: {\"claim\": \"...\", \"passage\": \"...\"}")
+        try:
+            body = json.loads(await request.body())
+        except (ValueError, UnicodeDecodeError):
+            raise HTTPException(400, JSON_INVALID) from None
+        claim, passage = (body.get(k) if isinstance(body, dict) else None for k in ("claim", "passage"))
+        if not all(isinstance(v, str) and v.strip() for v in (claim, passage)):
+            raise HTTPException(400, "Send the claim and the passage")
+        if len(claim) > MAX_CLAIM:
+            raise HTTPException(413, "That claim is too long")
+        if len(passage) > MAX_ABSTRACT:
+            raise HTTPException(413, f"Paste at most {MAX_ABSTRACT} characters")
+        ip = _client_ip(request, settings.trusted_proxy_hops)
+        now = time.monotonic()
+        hits = [t for t in passage_hits.get(ip, []) if now - t < 3600]
+        if len(hits) >= PASSAGE_RATE_LIMIT:
+            raise HTTPException(429, f"You've re-checked {PASSAGE_RATE_LIMIT} passages this hour — try again later")
+        passage_hits[ip] = [*hits, now]
+        if len(passage_hits) > 5000:  # bounded: drop the oldest visitors
+            for k in sorted(passage_hits, key=lambda k: passage_hits[k][-1])[:1000]:
+                passage_hits.pop(k, None)
+
+        if cfg is None:
+            llm, model = claude, settings.grade_model_public
+        else:
+            own_meter = SpendMeter(store, settings.daily_spend_cap_usd, to_store=False)
+            llm = (GeminiClient if cfg.provider == "gemini" else ClaudeClient)(client, cfg.api_key, own_meter)
+            model = cfg.grade_model or settings.grade_model_public
+        if claim_slots.locked():
+            raise HTTPException(503, BUSY)
+        async with claim_slots:
+            with run_scope():
+                result = await grade_passage(llm, model, claim.strip(), passage)
+        if result.unavailable:
+            raise HTTPException(502, "Claude couldn't check that passage — try again")
+        return {"verdict": result.verdict, "quote": result.quote, "reason": result.reason}
 
     # ---- library: finished DOI papers anyone can search and open -----------------
 

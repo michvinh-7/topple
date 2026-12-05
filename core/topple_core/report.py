@@ -39,6 +39,9 @@ def _named(eg: Graph, nid: str) -> str:
     return f"{_label(node) if node else _safe(nid)} ({_safe(nid)})"
 
 
+_PASTED = "From a passage you pasted: "
+
+
 def _quote_or_notice(evidence: dict | None, notice: dict | None) -> str | None:
     if evidence and evidence.get("quote"):
         return f'"{_safe(evidence["quote"])}"'
@@ -47,7 +50,7 @@ def _quote_or_notice(evidence: dict | None, notice: dict | None) -> str | None:
     return None
 
 
-def _source_line(eg: Graph, pins: dict[str, float], cid: str, edges: list) -> str:
+def _source_line(eg: Graph, pins: dict[str, float], cid: str, edges: list, pasted: set) -> str:
     """One line per cause, using the edge(s) on the chain that sank the conclusion."""
     node = next(n for n in eg.nodes if n.id == cid)
     graded = [e for e in edges if e is not None and e.verdict is not None]
@@ -66,8 +69,16 @@ def _source_line(eg: Graph, pins: dict[str, float], cid: str, edges: list) -> st
     else:
         desc = worst.verdict if worst else "weak"
     line = f"  - {_named(eg, cid)} — {desc}"
-    extra = _quote_or_notice(worst.evidence if worst else None, node.evidence)
+    # a verdict taken from a reader's pasted passage must not sit beside the abstract's quote
+    shown = None if worst is None or (worst.from_, worst.to) in pasted else worst.evidence
+    extra = _quote_or_notice(shown, node.evidence)
     return f"{line}, {extra}" if extra else line
+
+
+def _pasted_links(g: Graph) -> set:
+    """Links whose current verdict came from a passage a reader pasted (web/lib/passage.ts writes the reason)."""
+    last = {tuple(o.edge): o for o in g.overrides if o.op == "set_verdict" and o.edge}
+    return {edge for edge, o in last.items() if o.by == "claude" and (o.reason or "").startswith(_PASTED)}
 
 
 def _override_line(o: Override) -> str:
@@ -90,6 +101,7 @@ def _integrity_flag(integrity: dict) -> str | None:
 def render_markdown(g: Graph) -> str:
     results = compute_stability(g)
     eg, pins = apply_overrides(g)
+    pasted = _pasted_links(g)
     conclusions = [n for n in eg.nodes if n.layer == "conclusion"]
 
     lines = [f"# {_safe(g.paper.get('title') or 'Untitled paper')}", ""]
@@ -117,7 +129,7 @@ def render_markdown(g: Graph) -> str:
                     by_cause: dict[str, list] = {}
                     for cid, e in sinking_edges(g, results, n.id):
                         by_cause.setdefault(cid, []).append(e)
-                    lines.extend(_source_line(eg, pins, c, es) for c, es in by_cause.items())
+                    lines.extend(_source_line(eg, pins, c, es, pasted) for c, es in by_cause.items())
                     if not by_cause:
                         lines.append("  - No single source identified")
             if not hits:

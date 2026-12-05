@@ -4,13 +4,17 @@ FastAPI service that turns an uploaded paper (PDF, pasted text or a DOI) into a 
 
 ## Endpoints
 
-`GET /healthz`, `POST /claims/check` (below), `POST /papers`, `GET /papers/{id}/events` (server-sent events), `GET /papers/{id}/graph`, `GET /papers/{id}/report`, `POST /papers/{id}/pull`, `POST /papers/{id}/override`, `PUT /papers/{id}/overrides`, `GET /library` and `POST /library/{id}/open` (below). Request and event shapes are defined in [`contract/events.md`](../contract/events.md).
+`GET /healthz`, `POST /claims/check` and `POST /claims/passage` (below), `POST /papers`, `GET /papers/{id}/events` (server-sent events), `GET /papers/{id}/graph`, `GET /papers/{id}/report`, `POST /papers/{id}/pull`, `POST /papers/{id}/override`, `PUT /papers/{id}/overrides`, `GET /library` and `POST /library/{id}/open` (below). Request and event shapes are defined in [`contract/events.md`](../contract/events.md).
 
 ## Library (search finished papers)
 
 `GET /library?q=&limit=` lists finished papers (summaries only: title, DOI, counts, retractions; newest first, `limit` 1–100, `q` words must all appear in the title or DOI). Only papers checked **by DOI**, plus the demo, are listed: uploaded PDFs and pasted text are someone's own material and never are. `POST /library/{id}/open` gives the caller a **copy** (source kind `copy`, no overrides or pulls, no client IP so it doesn't use up their new-paper allowance) and returns its id, so one visitor's edits never change the shared paper; the demo is returned as itself (read-only). 30 opens per IP per hour. Copies are not listed again and expire with the usual retention.
 
 **Owner view.** Set `ADMIN_TOKEN` (16+ characters; shorter or unset = off) and send it as the `X-Topple-Admin` header: `GET /library` then also lists uploaded PDFs and pasted text (each row has `source`: `doi`, `pdf` or `text`), and `/library/{id}/open` can copy them. A wrong token is a 403 (never a silent fallback to the visitor view), and 10 wrong guesses per IP per hour are answered with 429. The web app sends it only to the library endpoints, from Settings → Owner access.
+
+## Re-check against a pasted passage
+
+`POST /claims/passage` with `{"claim": "...", "passage": "..."}` (claim up to 2,000 characters, passage up to 6,000) grades that one claim against the pasted text, with the same prompt and word-for-word quote check as abstracts, and answers `{"verdict", "quote", "reason"}`. Nothing is cached or stored. The web app applies an accepted verdict as a `set_verdict` override. Limits: 20 per IP per hour, the daily spend cap on the site's key, and the visitor's own key headers work.
 
 ## Claim checks for short text (Topple Live)
 
