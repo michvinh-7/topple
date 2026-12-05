@@ -18,6 +18,10 @@ def paper(count, mark="{n}.", heading="References", tail=""):
     return ParsedDoc(text=text, pages=[text])
 
 
+def extractions(seen):
+    return [body for body in seen if body["tools"][0]["name"] == "record_structure"]
+
+
 def listing(count):
     return answer(references=[{"key": f"R{n}", "raw": f"Author{n} A. 2001.", "kind": "journal_article"}
                               for n in range(1, count + 1)])
@@ -50,7 +54,8 @@ def test_a_few_entries_are_too_little_to_judge():
 
 
 async def test_a_short_answer_is_asked_again_with_the_count():
-    s, seen = await run([listing(5), listing(24)], doc=paper(24))
+    s, calls = await run([listing(5), listing(24)], doc=paper(24))
+    seen = extractions(calls)
     assert len(s.references) == 24 and len(seen) == 2
     again = seen[1]["messages"][0]["content"]
     assert "24 entries" in str(again) and "24 entries" not in str(seen[0]["messages"][0]["content"])
@@ -69,4 +74,4 @@ async def test_a_list_past_the_limit_says_so():
 @pytest.mark.parametrize("got", [24, 23, 22])
 async def test_a_nearly_complete_answer_is_accepted(got):
     s, seen = await run([listing(got)], doc=paper(24))
-    assert len(s.references) == got and len(seen) == 1
+    assert len(s.references) == got and len(extractions(seen)) == 1

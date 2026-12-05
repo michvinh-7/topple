@@ -358,8 +358,17 @@ async def extract_structure(claude: ClaudeClient, model: str, doc: ParsedDoc) ->
             request = (f"{user}\n\nThe paper's reference list is numbered up to {listed}. "
                        f"Record all {listed} entries, including those no claim cites.")
             continue
+        await _look_again(claude, model, doc, s, listed)
         return s
     raise ExtractError(failure)
+
+
+async def _look_again(claude: ClaudeClient, model: str, doc: ParsedDoc, s: Structure, listed: int | None) -> None:
+    from topple_pipeline.coverage import add_missing_claims, trace_borrowed_data  # it builds on this module
+
+    if listed:
+        await add_missing_claims(claude, model, doc, s, listed)
+    await trace_borrowed_data(claude, model, doc, s)
 
 
 def _merge(links: dict[str, str], key: str, role: str) -> None:
