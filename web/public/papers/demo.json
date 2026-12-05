@@ -13,7 +13,7 @@
       "id": "cit_1",
       "layer": "citation",
       "label": "Sung 2021",
-      "doi": "10.3322/caac.70090",
+      "doi": "10.3322/caac.21660",
       "status": "ok",
       "excluded": false,
       "health": 1.0
@@ -194,6 +194,12 @@
       "layer": "citation",
       "label": "UCSC Xena. http://xena.ucsc.edu. Accesse",
       "status": "unresolved",
+      "evidence": {
+        "lookup_reason": "No Crossref title appears in the printed reference",
+        "reference": "UCSC Xena. http://xena.ucsc.edu. Accessed 26 Dec 2022.",
+        "extracted_title": "UCSC Xena",
+        "extracted_kind": "web"
+      },
       "excluded": false
     },
     {
@@ -564,7 +570,7 @@
     {
       "id": "clm_1",
       "layer": "claim",
-      "text": "Lung cancer ranks first in mortality and second in morbidity among malignant tumors worldwide.",
+      "text": "The NSCLC blood microbiome data was downloaded from Poore's study, where a total of 1553 genera were detected and quantified after Voom-SNM normalization and removing the potential contaminants.",
       "page": 2,
       "kind": "cited",
       "excluded": false
@@ -572,7 +578,7 @@
     {
       "id": "clm_2",
       "layer": "claim",
-      "text": "The 5 year OS rate for NSCLC patients remains at approximately 15%.",
+      "text": "The matching tumor RNA-seq data (gene counts) and clinical data including survival information were obtained from UCSC Xena.",
       "page": 2,
       "kind": "cited",
       "excluded": false
@@ -580,117 +586,69 @@
     {
       "id": "clm_3",
       "layer": "claim",
-      "text": "Messaritakis et al. found that 16S rDNA, E. coli β-galactosidase gene, B. fragilis glutamine synthase gene and C. albicans 5.8S rRNA in blood were associated with metastatic disease and shorter survival in CRC.",
-      "page": 2,
+      "text": "The MAPS model of each patient was calculated by the linear combination of the OS-related microbes' abundance and multivariate cox regression coefficient.",
+      "page": 3,
       "kind": "cited",
       "excluded": false
     },
     {
       "id": "clm_4",
       "layer": "claim",
-      "text": "The NSCLC blood microbiome data was downloaded from Poore's study, where 1553 genera were detected and quantified after Voom-SNM normalization and removing contaminants.",
-      "page": 2,
-      "kind": "cited",
+      "text": "36 genera were significantly associated with OS by univariate Cox; 14 genera independently impacted OS by multivariate Cox and formed the MAPS model.",
+      "page": 4,
+      "kind": "own_data",
       "excluded": false
     },
     {
       "id": "clm_5",
       "layer": "claim",
-      "text": "Matching tumor RNA-seq data and clinical data including survival information were obtained from UCSC Xena.",
-      "page": 2,
-      "kind": "cited",
+      "text": "Patients with high circulating MAPS had shorter OS than those with low MAPS; AUCs for 1-, 3- and 5-year OS were 0.890, 0.920 and 0.878.",
+      "page": 6,
+      "kind": "own_data",
       "excluded": false
     },
     {
       "id": "clm_6",
       "layer": "claim",
-      "text": "The MAPS of each patient was calculated by linear combination of OS-related microbes' abundance and multivariate Cox regression coefficient.",
-      "page": 3,
-      "kind": "cited",
+      "text": "Circulating MAPS was an independent prognostic indicator (MAPS-low vs high HR=0.065, P<0.001); nomogram C-index rose from 0.760 to 0.884 with MAPS.",
+      "page": 6,
+      "kind": "own_data",
       "excluded": false
     },
     {
       "id": "clm_7",
       "layer": "claim",
-      "text": "36 genera were significantly associated with OS by univariate Cox regression (22 risk, 14 favorable), and 14 genera independently impacted OS in multivariate Cox regression.",
-      "page": 5,
+      "text": "Joint analysis found 405 DEGs and 65 immune-related DEGs between MAPS groups; plasma B cells and humoral immune pathways enriched in MAPS-low, CD4+ Th2 cells and proliferative pathways in MAPS-high; PD-L1 differed but not CTLA4.",
+      "page": 6,
       "kind": "own_data",
       "excluded": false
     },
     {
       "id": "clm_8",
       "layer": "claim",
-      "text": "NSCLC patients with high circulating MAPS had shorter OS; AUCs for 1-, 3-, 5-year OS were 0.890, 0.920 and 0.878.",
-      "page": 6,
+      "text": "IC50 of three drugs was higher in the MAPS-high group and five drugs higher in MAPS-low group; TIDE scores showed no difference between groups.",
+      "page": 9,
       "kind": "own_data",
       "excluded": false
     },
     {
       "id": "clm_9",
       "layer": "claim",
-      "text": "Circulating MAPS was an independent prognostic indicator (MAPS-low vs high HR=0.065, P<0.001); nomogram C-index was 0.760 without and 0.884 with MAPS.",
-      "page": 6,
-      "kind": "own_data",
+      "text": "Many studies have shown that patients with high PD-L1 or CTLA4 expression levels may benefit more from immunotherapy.",
+      "page": 9,
+      "kind": "cited",
       "excluded": false
     },
     {
       "id": "clm_10",
       "layer": "claim",
-      "text": "405 DEGs were identified between MAPS-high and MAPS-low groups; proliferative gene sets were enriched in MAPS-high, immunoglobulin and metabolic pathways in MAPS-low.",
-      "page": 6,
-      "kind": "own_data",
-      "excluded": false
-    },
-    {
-      "id": "clm_11",
-      "layer": "claim",
-      "text": "65 immune-related DEGs were identified; tumors with low MAPS had more plasma B cells and high MAPS had more CD4+ Th2 cells; PD-L1 differed but not CTLA4.",
-      "page": 6,
-      "kind": "own_data",
-      "excluded": false
-    },
-    {
-      "id": "clm_12",
-      "layer": "claim",
-      "text": "Many studies have shown that patients with high PD-L1 or CTLA4 expression may benefit more from immunotherapy.",
-      "page": 9,
-      "kind": "cited",
-      "excluded": false
-    },
-    {
-      "id": "clm_13",
-      "layer": "claim",
-      "text": "TIDE scores showed no difference between MAPS-high and MAPS-low groups.",
-      "page": 9,
-      "kind": "own_data",
-      "excluded": false
-    },
-    {
-      "id": "clm_14",
-      "layer": "claim",
-      "text": "IC50 of three drugs was higher in MAPS-high group and five drugs higher in MAPS-low group; Candidatus_Babela was associated with effects of three drugs.",
-      "page": 9,
-      "kind": "own_data",
-      "excluded": false
-    },
-    {
-      "id": "clm_15",
-      "layer": "claim",
-      "text": "Only Poore et al. explored the clinical value of cmDNA in diagnosis of lung cancer by mining TCGA data and training machine learning models.",
-      "page": 11,
-      "kind": "cited",
-      "excluded": false
-    },
-    {
-      "id": "clm_16",
-      "layer": "claim",
-      "text": "Previous studies found that B cells and plasma cells in NSCLC are associated with better outcomes.",
+      "text": "Previous studies have found that B cells and plasma cells in NSCLC are associated with better outcomes.",
       "page": 12,
       "kind": "cited",
       "excluded": false
     },
     {
-      "id": "clm_17",
+      "id": "clm_11",
       "layer": "claim",
       "text": "Th2 cells contribute to cancer progression and metastasis by secreting IL-4, IL-5, IL-10 and IL-13.",
       "page": 12,
@@ -698,10 +656,10 @@
       "excluded": false
     },
     {
-      "id": "clm_18",
+      "id": "clm_12",
       "layer": "claim",
-      "text": "Fusobacterium nucleatum was found to promote chemotherapy resistance by modulating autophagy.",
-      "page": 12,
+      "text": "Poore et al. explored the clinical value of cmDNA in the diagnosis of lung cancer by mining TCGA data and training machine learning models.",
+      "page": 11,
       "kind": "cited",
       "excluded": false
     },
@@ -720,11 +678,21 @@
     {
       "id": "con_3",
       "layer": "conclusion",
-      "text": "Drug sensitivity analysis indicated the potential of circulating MAPS as a biomarker of chemotherapy efficacy in NSCLC.",
+      "text": "Drug sensitivity analysis indicated the potential of circulating MAPS as a biomarker of chemotherapy efficacy.",
       "excluded": false
     }
   ],
   "edges": [
+    {
+      "from": "clm_1",
+      "to": "con_1",
+      "role": "central"
+    },
+    {
+      "from": "clm_2",
+      "to": "con_1",
+      "role": "context"
+    },
     {
       "from": "clm_4",
       "to": "con_1",
@@ -733,91 +701,40 @@
     {
       "from": "clm_5",
       "to": "con_1",
-      "role": "context"
+      "role": "central"
+    },
+    {
+      "from": "clm_6",
+      "to": "con_1",
+      "role": "central"
     },
     {
       "from": "clm_7",
-      "to": "con_1",
+      "to": "con_2",
+      "role": "central"
+    },
+    {
+      "from": "clm_2",
+      "to": "con_2",
       "role": "central"
     },
     {
       "from": "clm_8",
-      "to": "con_1",
-      "role": "central"
-    },
-    {
-      "from": "clm_9",
-      "to": "con_1",
-      "role": "central"
-    },
-    {
-      "from": "clm_10",
-      "to": "con_2",
-      "role": "central"
-    },
-    {
-      "from": "clm_11",
-      "to": "con_2",
-      "role": "central"
-    },
-    {
-      "from": "clm_5",
-      "to": "con_2",
-      "role": "central"
-    },
-    {
-      "from": "clm_14",
       "to": "con_3",
       "role": "central"
-    },
-    {
-      "from": "clm_13",
-      "to": "con_3",
-      "role": "context"
-    },
-    {
-      "from": "cit_1",
-      "to": "clm_1",
-      "role": "context",
-      "verdict": "supported",
-      "evidence": {
-        "quote": "Female breast cancer has surpassed lung cancer as the most commonly diagnosed cancer, with an estimated 2.3 million new cases (11.7%), followed by lung (11.4%)",
-        "source": "abstract",
-        "reason": "Lung cancer is second in incidence (11.4%, after breast cancer) and first in mortality (18% of cancer deaths), matching the claim."
-      }
-    },
-    {
-      "from": "cit_2",
-      "to": "clm_2",
-      "role": "context",
-      "verdict": "cant_verify",
-      "evidence": {
-        "reason": "The abstract profiles genomic and immune features in 245 Chinese NSCLC patients. It gives no 5-year overall survival rate for NSCLC."
-      }
-    },
-    {
-      "from": "cit_18",
-      "to": "clm_3",
-      "role": "context",
-      "verdict": "supported",
-      "evidence": {
-        "quote": "such detection of all four microbial fragments was also significantly associated with the metastatic disease (p < 0.001), leading to shorter survival rates (p < 0.001).",
-        "source": "abstract",
-        "reason": "The source reports that detection of all four microbial DNA fragments in blood was associated with metastatic disease and shorter survival in CRC, which matches the claim."
-      }
     },
     {
       "from": "cit_19",
-      "to": "clm_4",
+      "to": "clm_1",
       "role": "central",
       "verdict": "cant_verify",
       "evidence": {
-        "reason": "No abstract or open text available"
+        "reason": "The abstract does not mention NSCLC-specific data, Voom-SNM normalization, or the 1553 genera count, so the claim cannot be verified from it."
       }
     },
     {
       "from": "cit_20",
-      "to": "clm_5",
+      "to": "clm_2",
       "role": "central",
       "verdict": "cant_verify",
       "evidence": {
@@ -826,100 +743,99 @@
     },
     {
       "from": "cit_21",
-      "to": "clm_6",
+      "to": "clm_3",
       "role": "context",
-      "verdict": "cant_verify",
+      "verdict": "partly",
       "evidence": {
-        "reason": "No abstract or open text available"
+        "quote": "Univariate and multivariate Cox regression analyses were used to examine association of microbial abundance with overall survival (OS) and to identify a microbial signature for creating a prognostic scoring model.",
+        "source": "abstract",
+        "reason": "The abstract says Cox regression was used to build the MAPS scoring model, but it never states that the score is a linear combination of abundance and multivariate Cox coefficients."
       }
     },
     {
       "from": "cit_23",
-      "to": "clm_12",
+      "to": "clm_9",
       "role": "context",
       "verdict": "partly",
       "evidence": {
-        "quote": "with increased activity in tumors that express programmed death ligand 1 (PD-L1)",
+        "quote": "In patients with advanced NSCLC and PD-L1 expression on at least 50% of tumor cells, pembrolizumab was associated with significantly longer progression-free and overall survival and with fewer adverse events than was platinum-based chemotherapy.",
         "source": "abstract",
-        "reason": "The source supports a benefit with high PD-L1 expression, but it is a single trial and says nothing about CTLA4 or about many studies."
+        "reason": "The source supports a benefit of immunotherapy in patients with high PD-L1 expression. It is a single trial, it says nothing about CTLA4, and it has no low-expression comparison group."
       }
     },
     {
       "from": "cit_24",
-      "to": "clm_12",
-      "role": "context",
-      "verdict": "partly",
-      "evidence": {
-        "quote": "Nivolumab plus ipilimumab (N-I) or pembrolizumab (PEM) is associated with survival improvement as chemotherapy-free, first-line treatment for patients with advanced non-small cell lung carcinoma (NSCLC) and positive programmed cell death ligand 1 (PD-L1).",
-        "source": "abstract",
-        "reason": "The source shows immunotherapy benefit in PD-L1-positive NSCLC but does not compare high versus low expression or address CTLA4 expression."
-      }
-    },
-    {
-      "from": "cit_12",
-      "to": "clm_15",
+      "to": "clm_9",
       "role": "context",
       "verdict": "cant_verify",
       "evidence": {
-        "reason": "No abstract or open text available"
+        "reason": "The abstract compares N-I and pembrolizumab in PD-L1-positive NSCLC. It does not compare high and low PD-L1 or CTLA4 expression, so it doesn't address the claim."
       }
     },
     {
       "from": "cit_39",
-      "to": "clm_16",
+      "to": "clm_10",
       "role": "context",
-      "verdict": "cant_verify",
+      "verdict": "partly",
       "evidence": {
-        "reason": "No abstract or open text available"
+        "quote": "IGKC protein expression was independently associated with longer survival, with particular impact in the adenocarcinoma subgroup. Moreover, a correlation was seen with CD138+ cells, but not with CD20. CD138 expression revealed a comparable association with survival.",
+        "source": "abstract",
+        "reason": "The source supports a survival association for plasma cells (CD138, IGKC) in NSCLC, but not for B cells (CD20 was not correlated), so only part of the claim is supported."
       }
     },
     {
       "from": "cit_40",
-      "to": "clm_16",
+      "to": "clm_10",
       "role": "context",
-      "verdict": "cant_verify",
+      "verdict": "partly",
       "evidence": {
-        "reason": "No abstract or open text available"
+        "quote": "we find a significant B cell association with extended OS with PD-L1 blockade, independent of CD8 + T cell signals.",
+        "source": "abstract",
+        "reason": "The source reports B and plasma cell associations with better survival, but only with atezolizumab and not chemotherapy. The claim is broader, and it also describes prior studies, whereas this is a new finding."
       }
     },
     {
       "from": "cit_41",
-      "to": "clm_16",
+      "to": "clm_10",
       "role": "context",
-      "verdict": "cant_verify",
+      "verdict": "partly",
       "evidence": {
-        "reason": "No abstract or open text available"
+        "quote": "tumor-associated neutrophil and plasma cell signatures emerged as significant but opposite predictors of survival for diverse solid tumors, including breast and lung adenocarcinomas.",
+        "source": "abstract",
+        "reason": "The source implies plasma cell signatures predict survival (opposite to neutrophils, which are adverse) in lung adenocarcinoma, but it doesn't mention B cells or NSCLC specifically."
       }
     },
     {
       "from": "cit_47",
-      "to": "clm_17",
+      "to": "clm_11",
       "role": "context",
       "verdict": "partly",
       "evidence": {
         "quote": "On the other hand, Th2 cells are involved in humoral immunity and suppressive to Th1 responses.",
         "source": "abstract",
-        "reason": "The source says Th2 cells suppress Th1 anti-tumor responses, which loosely fits a pro-tumor role. It does not mention promotion of progression or metastasis, or the cytokines IL-4, IL-5, IL-10 and IL-13."
+        "reason": "The source says Th2 cells suppress Th1 anti-tumor responses. It doesn't mention IL-4, IL-5, IL-10 or IL-13 secretion, or Th2 promotion of progression and metastasis."
       }
     },
     {
       "from": "cit_48",
-      "to": "clm_17",
+      "to": "clm_11",
       "role": "context",
       "verdict": "partly",
       "evidence": {
-        "quote": "along with intersecting anti-inflammatory and pro-tumorigenic TH2 cell activity.",
+        "quote": "intersecting anti-inflammatory and pro-tumorigenic TH2 cell activity",
         "source": "abstract",
-        "reason": "The abstract describes TH2 activity as pro-tumorigenic but never mentions metastasis or the specific cytokines IL-4, IL-5, IL-10 and IL-13."
+        "reason": "The abstract calls TH2 activity pro-tumorigenic but never mentions metastasis or the cytokines IL-4, IL-5, IL-10 and IL-13."
       }
     },
     {
-      "from": "cit_57",
-      "to": "clm_18",
+      "from": "cit_12",
+      "to": "clm_12",
       "role": "context",
-      "verdict": "cant_verify",
+      "verdict": "partly",
       "evidence": {
-        "reason": "No abstract or open text available"
+        "quote": "we re-examined whole-genome and whole-transcriptome sequencing studies in The Cancer Genome Atlas 11 (TCGA) of 33 types of cancer from treatment-naive patients (a total of 18,116 samples) for microbial reads",
+        "source": "abstract",
+        "reason": "The source supports mining TCGA for microbial signatures with diagnostic potential across many cancers (including lung), but it does not focus on lung cancer. It also does not mention machine learning models explicitly."
       }
     }
   ],
@@ -987,24 +903,18 @@
     "cit_58": 1.0,
     "cit_59": 1.0,
     "cit_60": 1.0,
-    "clm_1": 1.0,
+    "clm_1": 0.0,
     "clm_2": null,
-    "clm_3": 1.0,
-    "clm_4": 0.0,
-    "clm_5": null,
-    "clm_6": null,
+    "clm_3": 0.6,
+    "clm_4": 1.0,
+    "clm_5": 1.0,
+    "clm_6": 1.0,
     "clm_7": 1.0,
     "clm_8": 1.0,
-    "clm_9": 1.0,
-    "clm_10": 1.0,
-    "clm_11": 1.0,
-    "clm_12": 0.6,
-    "clm_13": 1.0,
-    "clm_14": 1.0,
-    "clm_15": 0.0,
-    "clm_16": null,
-    "clm_17": 0.6,
-    "clm_18": null,
+    "clm_9": 0.6,
+    "clm_10": 0.6,
+    "clm_11": 0.6,
+    "clm_12": 0.0,
     "con_1": 0.0,
     "con_2": 1.0,
     "con_3": 1.0

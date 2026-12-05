@@ -16,5 +16,5 @@ export const DEMO_PAPER = {
   credit: "Zhou et al., J Transl Med 2023",
   license: { name: "CC BY 4.0", url: "https://creativecommons.org/licenses/by/4.0/" },
   note: "It relies on data from a study that was retracted after this paper was published.",
-  checked: "Checked 3 Dec 2026 with Claude Sonnet 5.5, mostly from abstracts.",
+  checked: "Checked 5 Dec 2026 with Claude Sonnet 5.5, mostly from abstracts.",
 };

@@ -33,5 +33,5 @@ test("the caption credits the paper, links to it and says how it was checked", a
   const caption = screen.getByText(/Real Topple run/).textContent!;
   expect(caption).toContain("Zhou et al., J Transl Med 2023, CC BY 4.0");
   expect(caption).toContain("retracted after this paper was published");
-  expect(caption).toContain("Checked 3 Dec 2026 with Claude Sonnet 5.5, mostly from abstracts");
+  expect(caption).toContain("Checked 5 Dec 2026 with Claude Sonnet 5.5, mostly from abstracts");
 });
