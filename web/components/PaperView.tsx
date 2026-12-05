@@ -18,6 +18,7 @@ export default function PaperView({
   live,
   tabs,
   caption,
+  headline,
   onSnapshot,
 }: {
   graph: Graph;
@@ -26,6 +27,8 @@ export default function PaperView({
   tabs?: ReactNode;
   /** Source line under the stage. */
   caption?: ReactNode;
+  /** One-sentence result above the tower (the demo). */
+  headline?: string;
   /** Called when the graph, scores or run status change (live mode uses it to keep the history entry current). */
   onSnapshot?(s: { graph: Graph; results: Record<string, BlockResult>; done: boolean; failed: boolean }): void;
 }) {
@@ -70,6 +73,7 @@ export default function PaperView({
           state={tower}
           tabs={tabs}
           caption={caption}
+          headline={headline}
           adjust={
             <AdjustPanel
               state={tower}

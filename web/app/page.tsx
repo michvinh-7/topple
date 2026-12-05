@@ -44,6 +44,7 @@ export default async function Home() {
         <PaperView
           graph={graph}
           tabs={<ExampleTabs />}
+          headline={DEMO_PAPER.finding}
           caption={
             <>
               Real Topple run:{" "}
@@ -81,14 +82,18 @@ export default async function Home() {
               </li>
             ))}
           </ol>
-          <h3 id="in-tower" className="mb-3 mt-10 text-lg">What you can do in the tower</h3>
-          <ul aria-labelledby="in-tower" className="m-0 flex max-w-[36em] list-none flex-col gap-2 p-0 font-serif leading-relaxed text-muted">
-            {IN_THE_TOWER.map((f) => (
-              <li key={f.name}>
-                <strong className="font-sans text-ink">{f.name}</strong>{": "} {f.body}
-              </li>
-            ))}
-          </ul>
+          <details className="mt-10">
+            <summary className="min-h-11 cursor-pointer text-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+              <h3 id="in-tower" className="m-0 inline text-lg">What you can do in the tower</h3>
+            </summary>
+            <ul aria-labelledby="in-tower" className="m-0 mt-3 flex max-w-[36em] list-none flex-col gap-2 p-0 font-serif leading-relaxed text-muted">
+              {IN_THE_TOWER.map((f) => (
+                <li key={f.name}>
+                  <strong className="font-sans text-ink">{f.name}</strong>{": "}{f.body}
+                </li>
+              ))}
+            </ul>
+          </details>
         </div>
       </section>
       <section id="check" className={`${SPLIT} scroll-mt-6 py-14`}>
