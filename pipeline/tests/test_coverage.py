@@ -108,7 +108,7 @@ async def test_an_added_claim_cannot_cite_outside_its_sentence_or_invent_one():
     added = {"claims": [
         {"sentence": 2, "text": "Several groups saw bacteria in blood.", "cites": [3, 9], "role": "context"},
         {"sentence": 4, "text": "Vaccines cure every known tumour entirely.", "role": "context"},
-        {"sentence": 77, "text": "Plasma cells predict better outcomes.", "role": "context"}]}
+        {"sentence": 77, "text": "Antibiotics reverse ageing in healthy volunteers.", "role": "context"}]}
     s, _ = await run(record_structure=structure([EVERY[0], EVERY[2]], rests=()), record_cited_sentences=added)
     new = [c for c in s.claims if c.key not in ("C1", "C3")]
     assert [(c.text, c.cites) for c in new] == [("Several groups saw bacteria in blood.", [("R3", "context")])]
@@ -156,4 +156,64 @@ async def test_a_sentence_is_recognised_however_it_is_labelled(label):
 async def test_rejected_answers_are_counted_in_the_log(caplog):
     added = {"claims": [{"sentence": "S99", "text": "Vaccines cure every known tumour.", "role": "context"}]}
     await run(record_structure=structure([EVERY[0], EVERY[2]], rests=()), record_cited_sentences=added)
-    assert "added 0 claims, rejected 1" in caplog.text
+    assert "covered 0 (1 items, matches no sentence: 1)" in caplog.text
+
+
+@pytest.mark.parametrize("item", [
+    {"sentence": "Sentence 2", "role": "context"},
+    {"sentence": "S2: Several groups saw", "role": "context"},
+    {"sentence": 1, "role": "context"},  # numbered by position in the answer, not by the label sent
+    {"id": 2, "role": "context"},
+    {"sentence": "S2"},
+    {"sentence": "S2", "role": "cited"},
+], ids=["spelled out", "label and words", "renumbered", "other key", "no role", "unknown role"])
+async def test_the_claims_own_words_find_its_sentence_when_the_rest_is_odd(item):
+    added = {"claims": [{**item, "text": "Several groups saw bacteria in blood."}]}
+    s, _ = await run(record_structure=structure([EVERY[0], EVERY[2], EVERY[3]], rests=()),
+                     record_cited_sentences=added)
+    assert [c.cites for c in s.claims if c.key.startswith("added")] == [[("R2", "context"), ("R3", "context")]]
+
+
+def answers_in_turn(first_structure, *follow_ups):
+    seen, queue = [], list(follow_ups)
+
+    def handle(request):
+        body = json.loads(request.content)
+        name = body["tools"][0]["name"]
+        seen.append((name, body["messages"][0]["content"]))
+        given = first_structure if name == "record_structure" else (queue.pop(0) if queue else {"claims": []})
+        return httpx.Response(200, json={
+            "stop_reason": "tool_use", "usage": {"input_tokens": 10, "output_tokens": 10},
+            "content": [{"type": "tool_use", "id": "t", "name": name, "input": given}]})
+
+    client = httpx.AsyncClient(transport=httpx.MockTransport(handle), timeout=15.0)
+    return ClaudeClient(client, "sk-ant-x", SpendMeter(Store("sqlite:///:memory:"), 100.0)), seen
+
+
+GOOD = {"claims": [{"sentence": 2, "text": "Several groups saw bacteria in blood.", "role": "context"},
+                   {"sentence": 4, "text": "Plasma cells predict better outcomes.", "role": "context"}]}
+
+
+@pytest.mark.parametrize("bad", [{"claims": [{"sentence": 2}, {"sentence": 4}]}, {"claims": "none"}, {}],
+                         ids=["unusable items", "not a list", "nothing"])
+async def test_a_mostly_unusable_answer_is_asked_for_once_more(bad):
+    claude, seen = answers_in_turn(structure([EVERY[0], EVERY[2]], rests=()), bad, GOOD)
+    s = await extract_structure(claude, "claude-sonnet-5-5", doc())
+    assert names(seen).count("record_cited_sentences") == 2 and len(s.claims) == 4
+
+
+async def test_it_is_not_asked_a_third_time():
+    claude, seen = answers_in_turn(structure([EVERY[0], EVERY[2]], rests=()))
+    s = await extract_structure(claude, "claude-sonnet-5-5", doc())
+    assert names(seen).count("record_cited_sentences") == 2 and len(s.claims) == 2
+
+
+@pytest.mark.parametrize("bad,why", [
+    ({"claims": [{"sentence": 2, "role": "context"}]}, "no text: 1"),
+    ({"claims": [{"sentence": 2, "text": "Vaccines cure every known tumour."}]}, "matches no sentence: 1"),
+    ({"claims": "none"}, "claims is a str"),
+])
+async def test_the_log_says_why_without_quoting_the_paper(bad, why, caplog):
+    claude, _ = answers_in_turn(structure([EVERY[0], EVERY[2]], rests=()), bad)
+    await extract_structure(claude, "claude-sonnet-5-5", doc())
+    assert why in caplog.text and "tumour" not in caplog.text

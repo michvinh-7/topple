@@ -7,6 +7,7 @@ from __future__ import annotations
 import bisect
 import logging
 import re
+from collections import Counter
 from dataclasses import dataclass
 
 from topple_pipeline.claude import ClaudeClient, ClaudeError
@@ -21,6 +22,7 @@ log = logging.getLogger(__name__)
 MAX_ASKED = 80  # sentences in one follow-up
 MAX_SENTENCE = 600
 MAX_RANGE = 30  # numbers one "[a-b]" may span
+ASKS = 2  # a second one when the first covers less than half of what was asked
 WORDS_FROM_SENTENCE = 0.7  # share of a returned claim's words that must be in its sentence
 
 _PAGE = re.compile(r"\[page (\d+)\]")
@@ -127,71 +129,86 @@ def _words(text: str) -> set[str]:
     return {w for w in re.findall(r"[a-z0-9]+", text.lower()) if len(w) >= 4}
 
 
-def _from_sentence(text: str, sentence: str) -> bool:
-    words = _words(text)
-    return bool(words) and len(words & _words(sentence)) >= WORDS_FROM_SENTENCE * len(words)
-
-
 _LABEL = re.compile(r"\s*[Ss]?\s*(\d{1,3})\s*\.?\s*")
 
 
-def _which(item: dict, text: str, asked: dict[int, Cited]) -> Cited | None:
-    """The sentence an answer is about. The tool asks for its number, but the schema is not enforced:
-    it also comes back as "S2", or as the sentence itself."""
+def _share(text: str, sentence: str) -> float:
+    words = _words(text)
+    return len(words & _words(sentence)) / len(words) if words else 0.0
+
+
+def _which(item: dict, text: str, asked: dict[int, Cited]) -> int | None:
+    """The number of the sentence a claim came from. The tool asks for it, but the schema is not enforced
+    and it has come back as a number, as "S2" and as the sentence itself. So the label is only a hint:
+    the claim's own words must be in the sentence, and they find it when the label does not."""
     label = item.get("sentence")
     if isinstance(label, str) and (m := _LABEL.fullmatch(label)):
         label = int(m.group(1))
-    if _int(label) is not None:
-        return asked.get(_int(label))
-    if not isinstance(label, str):
-        return None
-    given = set(item["cites"]) if isinstance(item.get("cites"), list) and all(
-        isinstance(r, int) for r in item["cites"]) else set()
-    for sentence in asked.values():
-        if _from_sentence(label, sentence.text) and _from_sentence(text, sentence.text) and given <= set(sentence.refs):
-            return sentence
-    return None
+    number = _int(label)
+    if number in asked and _share(text, asked[number].text) >= WORDS_FROM_SENTENCE:
+        return number
+    given = item.get("cites") if isinstance(item.get("cites"), list) else []
+    best = max(asked, key=lambda i: (_share(text, asked[i].text), len([r for r in asked[i].refs if r in given])))
+    return best if _share(text, asked[best].text) >= WORDS_FROM_SENTENCE else None
+
+
+def _take(answer: dict, asked: dict[int, Cited], s: Structure, keys: set[str]) -> tuple[set[int], str]:
+    """Add the usable claims of one answer. Returns the sentences they cover, and an account of the rest
+    for the log, which never quotes the paper or the answer."""
+    items = answer.get("claims")
+    if not isinstance(items, list):
+        return set(), f"claims is a {type(items).__name__}"
+    covered: set[int] = set()
+    refused: Counter[str] = Counter()
+    for item in items:
+        text = _str(item.get("text"), MAX_TEXT) if isinstance(item, dict) else None
+        if text is None:
+            refused["no text"] += 1
+            continue
+        number = _which(item, text, asked)
+        if number is None:
+            refused["matches no sentence"] += 1
+            continue
+        sentence = asked[number]
+        covered.add(number)
+        role = item.get("role") if item.get("role") in ROLES else "context"
+        given = item.get("cites") if isinstance(item.get("cites"), list) else []
+        refs = [r for r in sentence.refs if r in given] or list(sentence.refs)
+        key = f"added{len(keys) + 1}"
+        while key in keys:
+            key += "_"
+        keys.add(key)
+        text = re.sub(r"\s*" + _CITATION.pattern, "", text)  # the links say which sources, as elsewhere
+        s.claims.append(Claim(key=key, text=text, kind=CLAIM_KINDS[0], page=sentence.page,
+                              cites=[(s.references[r - 1].key, role) for r in refs]))
+    account = f"{len(items)} items" + "".join(f", {why}: {n}" for why, n in refused.items())
+    return covered, account
 
 
 async def add_missing_claims(claude: ClaudeClient, model: str, doc: ParsedDoc, s: Structure, listed: int) -> None:
     if len(s.references) != listed:  # without a full list, a number cannot be matched to its entry
         return
     asked = dict(_uncovered(s, cited_sentences(doc.text, listed))[:MAX_ASKED])
-    if not asked:
-        return
-    lines = "\n".join(f"S{i}. {c.text}" for i, c in asked.items())
-    user = f"<sentences>\n{escape_tags(lines, 'sentences')}\n</sentences>"
-    try:
-        answer = await claude.call_tool(
-            model, SENTENCES_SYSTEM, user, SENTENCES_TOOL, max_tokens=16000, effort="low", timeout=120.0)
-    except ClaudeError as e:
-        log.warning("could not ask for %d unrecorded cited sentences: %s", len(asked), e)
-        return
     keys = {c.key for c in s.claims}
-    items = answer.get("claims")
-    items = items if isinstance(items, list) else []
-    added = 0
-    for n, item in enumerate(items, start=1):
-        if not isinstance(item, dict):
-            continue
-        text = _str(item.get("text"), MAX_TEXT)
-        sentence = _which(item, text, asked) if text else None
-        if sentence is None or item.get("role") not in ROLES or not _from_sentence(text, sentence.text):
-            continue
-        given = item.get("cites") if isinstance(item.get("cites"), list) else []
-        refs = [r for r in sentence.refs if r in given] or list(sentence.refs)
-        key = f"added{n}"
-        while key in keys:
-            key += "_"
-        keys.add(key)
-        text = re.sub(r"\s*" + _CITATION.pattern, "", text)  # the links say which sources, as elsewhere
-        s.claims.append(Claim(key=key, text=text, kind=CLAIM_KINDS[0], page=sentence.page,
-                              cites=[(s.references[r - 1].key, item["role"]) for r in refs]))
-        added += 1
+    for _ in range(ASKS):
+        if not asked:
+            break
+        lines = "\n".join(f"S{i}. {c.text}" for i, c in asked.items())
+        user = f"<sentences>\n{escape_tags(lines, 'sentences')}\n</sentences>"
+        try:
+            answer = await claude.call_tool(
+                model, SENTENCES_SYSTEM, user, SENTENCES_TOOL, max_tokens=16000, effort="low", timeout=120.0)
+        except ClaudeError as e:
+            log.warning("could not ask for %d unrecorded cited sentences: %s", len(asked), e)
+            break
+        covered, account = _take(answer, asked, s, keys)
+        mostly = len(covered) * 2 >= len(asked)
+        log.log(logging.INFO if mostly else logging.WARNING,
+                "asked for %d unrecorded cited sentences, covered %d (%s)", len(asked), len(covered), account)
+        if mostly:
+            break
+        asked = {i: c for i, c in asked.items() if i not in covered}
     s.claims.sort(key=lambda c: c.page or 10**6)  # stable: reading order by page
-    rejected = len(items) - added
-    log.log(logging.WARNING if rejected else logging.INFO,
-            "asked for %d unrecorded cited sentences: added %d claims, rejected %d", len(asked), added, rejected)
 
 
 TRACE_SYSTEM = """You check which of a paper's conclusions are computed from data taken from cited sources.
