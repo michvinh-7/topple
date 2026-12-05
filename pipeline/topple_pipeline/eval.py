@@ -339,6 +339,34 @@ def _errors_block(results: list, describe: Callable) -> list[str]:
         f"- {describe(r)}: {_safe(r.error, 200)}" for r in errs]
 
 
+def _two_way(results: list[EdgeResult]) -> list[str]:
+    """The verdicts as a user acts on them: "supported" passes, anything else needs a look."""
+    ok = [r for r in results if r.error is None]
+    errs = [r for r in results if r.error is not None]
+    passes = lambda r: r.predicted == "supported"  # noqa: E731
+    sup = [r for r in ok if r.item.label == "supported"]
+    non_sup = [r for r in ok if r.item.label != "supported"]
+    err_sup = sum(r.item.label == "supported" for r in errs)
+    err_non_sup = len(errs) - err_sup
+    said = [r for r in ok if passes(r)]
+
+    def m(rows, pred, errors, failure=False):
+        outs = [r for r in rows if r.outage]
+        return rate(sum(map(pred, rows)), len(rows), errors, failure, len(outs), sum(map(pred, outs)))
+
+    agrees = lambda r: passes(r) == (r.item.label == "supported")  # noqa: E731
+    flagged = lambda r: not passes(r)  # noqa: E731
+    return [
+        "", "### Supported or needs review", "",
+        'The same verdicts read two ways: "supported" passes a citation; every other verdict flags it for a look.', "",
+        f"- Two-way accuracy: {m(ok, agrees, len(errs))}",
+        f"- Not fully supported, and flagged: {m(non_sup, flagged, err_non_sup)}",
+        f"- Graded supported, and labelled supported: {m(said, agrees, err_non_sup)}",
+        f"- Labelled supported, but flagged anyway: {m(sup, flagged, err_sup, True)}",
+        f"- Baseline, flagging everything: {fmt(len(non_sup), len(ok))} (two-way accuracy with no grading at all)",
+    ]
+
+
 def _edge_section(results: list[EdgeResult]) -> list[str]:
     ok = [r for r in results if r.error is None]
     errs = [r for r in results if r.error is not None]
@@ -358,6 +386,7 @@ def _edge_section(results: list[EdgeResult]) -> list[str]:
              f"abstract lookup unavailable: {sum(r.no_lookup for r in ok)} "
              "(scored as cant_verify, which is what a user would see; grading and lookup failures are not cached, "
              "so a rerun retries them)",
+             *_two_way(results),
              "", "### Confusion matrix (rows = label, columns = predicted)", "",
              "| label \\ predicted | " + " | ".join(VERDICTS) + " |", "|---|" + "---|" * len(VERDICTS)]
     for lab in VERDICTS:
