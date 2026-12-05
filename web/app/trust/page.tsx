@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import SiteHeader from "../../components/SiteHeader";
 import { LEDE, PAGE, PAGE_TITLE, RULED, RULED_ITEM, SECTION_TITLE } from "../../lib/styles";
-import { loadEvalSummary, percent, type EvalSummary } from "../../lib/evalSummary";
+import { loadEvalSummary, percent, type EvalMeasure, type EvalSummary } from "../../lib/evalSummary";
 
 export const metadata: Metadata = { title: "Trust · Topple" };
 
@@ -14,6 +14,45 @@ function Item({ title, children }: { title: string; children: ReactNode }) {
       <p className="m-0 font-semibold">{title}</p>
       <p className="m-0 mt-1 font-serif leading-relaxed text-muted">{children}</p>
     </li>
+  );
+}
+
+/** Measures in file order, gathered by group. Ungrouped measures share one unnamed table. */
+function grouped(measures: EvalMeasure[]): [string, EvalMeasure[]][] {
+  const groups = new Map<string, EvalMeasure[]>();
+  for (const m of measures) groups.set(m.group ?? "", [...(groups.get(m.group ?? "") ?? []), m]);
+  return [...groups];
+}
+
+function MeasureTable({ measures }: { measures: EvalMeasure[] }) {
+  return (
+    <div className="overflow-x-auto">
+      <table className="w-full border-collapse text-left text-sm">
+        <thead>
+          <tr className="border-0 border-b border-solid border-line text-muted">
+            <th className="py-2 pr-4 font-semibold">Measure</th>
+            <th className="py-2 pr-4 font-semibold">Result</th>
+            <th className="py-2 font-semibold">How it was measured</th>
+          </tr>
+        </thead>
+        <tbody>
+          {measures.map((m) => (
+            <tr key={m.id} className="border-0 border-b border-solid border-line align-top">
+              <td className="py-3 pr-4 font-medium">{m.label}</td>
+              <td className="whitespace-nowrap py-3 pr-4 font-bold tabular-nums">
+                {m.numerator} of {m.denominator} ({percent(m.numerator, m.denominator)})
+                {m.strict && (
+                  <span className="block text-xs font-normal text-muted">
+                    strict: {m.strict.numerator} of {m.strict.denominator}
+                  </span>
+                )}
+              </td>
+              <td className="py-3 text-muted">{m.how}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   );
 }
 
@@ -80,34 +119,13 @@ export function TrustView({ summary }: { summary: EvalSummary | null }) {
       {summary && (
         <section className="mt-12" aria-labelledby="eval">
           <h2 id="eval" className={H2}>Measured results</h2>
-          <p className="m-0 mb-4 text-muted">Run on {summary.date}. These measure the reference and retraction checks only.</p>
-          <div className="overflow-x-auto">
-            <table className="w-full border-collapse text-left text-sm">
-              <thead>
-                <tr className="border-0 border-b border-solid border-line text-muted">
-                  <th className="py-2 pr-4 font-semibold">Measure</th>
-                  <th className="py-2 pr-4 font-semibold">Result</th>
-                  <th className="py-2 font-semibold">How it was measured</th>
-                </tr>
-              </thead>
-              <tbody>
-                {summary.measures.map((m) => (
-                  <tr key={m.id} className="border-0 border-b border-solid border-line align-top">
-                    <td className="py-3 pr-4 font-medium">{m.label}</td>
-                    <td className="whitespace-nowrap py-3 pr-4 font-bold tabular-nums">
-                      {m.numerator} of {m.denominator} ({percent(m.numerator, m.denominator)})
-                      {m.strict && (
-                        <span className="block text-xs font-normal text-muted">
-                          strict: {m.strict.numerator} of {m.strict.denominator}
-                        </span>
-                      )}
-                    </td>
-                    <td className="py-3 text-muted">{m.how}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <p className="m-0 mb-4 text-muted">Run on {summary.date}.</p>
+          {grouped(summary.measures).map(([group, measures]) => (
+            <div key={group} className="mt-8 first-of-type:mt-0">
+              {group && <h3 className="m-0 mb-2 text-base font-semibold">{group}</h3>}
+              <MeasureTable measures={measures} />
+            </div>
+          ))}
           {summary.limits.length > 0 && (
             <ul className="mt-4 flex list-disc flex-col gap-1 pl-5 text-sm text-muted">
               {summary.limits.map((l) => (

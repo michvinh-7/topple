@@ -11,6 +11,8 @@ export interface EvalMeasure {
   strict?: { numerator: number; denominator: number };
   /** How it was measured, in one sentence. */
   how: string;
+  /** Measures that share a group are shown in one table under its name. */
+  group?: string;
 }
 
 export interface EvalSummary {
@@ -44,7 +46,8 @@ export function parseEvalSummary(raw: unknown): EvalSummary | null {
       if (!isObj(m.strict) || !fraction(m.strict.numerator, m.strict.denominator)) return null;
       strict = { numerator: m.strict.numerator as number, denominator: m.strict.denominator as number };
     }
-    measures.push({ id: m.id, label: m.label, numerator: m.numerator as number, denominator: m.denominator as number, strict, how: m.how });
+    if (m.group !== undefined && !text(m.group)) return null;
+    measures.push({ id: m.id, label: m.label, numerator: m.numerator as number, denominator: m.denominator as number, strict, how: m.how, group: m.group });
   }
   const limits = raw.limits ?? [];
   if (!Array.isArray(limits) || !limits.every(text)) return null;
