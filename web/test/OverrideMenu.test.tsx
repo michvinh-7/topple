@@ -127,8 +127,8 @@ describe("BlockCard overrides", () => {
     const user = userEvent.setup();
     const onApply = renderCard("claimB");
     const row = document.querySelector('[data-edge="ref2->claimB"]') as HTMLElement;
-    await user.click(within(row).getByRole("button", { name: "Change verdict" }));
-    await user.click(within(row).getByRole("button", { name: "Partly" }));
+    await user.click(within(row).getByRole("button", { name: "Edit link" }));
+    await user.click(screen.getByRole("menuitem", { name: "Partly" }));
     expect(onApply).toHaveBeenCalledWith([
       { op: "set_verdict", by: "user", edge: ["ref2", "claimB"], verdict: "partly" },
     ]);
@@ -138,15 +138,19 @@ describe("BlockCard overrides", () => {
     const user = userEvent.setup();
     const onApply = renderCard("claimB");
     const row = document.querySelector('[data-edge="ref3->claimB"]') as HTMLElement;
-    await user.click(within(row).getByRole("button", { name: "Make central" }));
+    await user.click(within(row).getByRole("button", { name: "Edit link" }));
+    await user.click(screen.getByRole("menuitem", { name: "Make central" }));
     expect(onApply).toHaveBeenLastCalledWith([{ op: "set_role", by: "user", edge: ["ref3", "claimB"], role: "central" }]);
-    await user.click(within(row).getByRole("button", { name: "Delete link" }));
+    await user.click(within(row).getByRole("button", { name: "Edit link" }));
+    await user.click(screen.getByRole("menuitem", { name: "Delete link" }));
     expect(onApply).toHaveBeenLastCalledWith([{ op: "delete_edge", by: "user", edge: ["ref3", "claimB"] }]);
   });
 
-  test("conclusion edge rows offer no verdict change", () => {
+  test("conclusion edge rows offer no verdict change", async () => {
     renderCard("con1");
-    expect(screen.queryByRole("button", { name: "Change verdict" })).toBeNull();
+    await userEvent.click(screen.getAllByRole("button", { name: "Edit link" })[0]);
+    expect(screen.getByRole("menuitem", { name: "Delete link" })).toBeInTheDocument();
+    expect(screen.queryByRole("menuitem", { name: "Partly" })).toBeNull();
   });
 
   test("core error is shown, not swallowed", () => {

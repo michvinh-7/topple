@@ -8,7 +8,6 @@ import { useTheme } from "../lib/theme";
 import { displayName } from "../lib/names";
 import { motionFor } from "../lib/motion";
 import { retractionUnchecked } from "../lib/tally";
-import { READ_TOGETHER } from "../lib/readTogether";
 
 const CHAR_W = 7; // approximate glyph width at 12px
 const PAD = 8;
@@ -106,7 +105,6 @@ export default function Block({
       onFocus={() => onHover(id)}
       onBlur={() => onHover(null)}
     >
-      {shared && <title>{READ_TOGETHER}</title>}
       {/* Pivot on the block itself: a fill-box centre would include the full width of a clipped long label. */}
       <motion.g data-slide={m.slideY} initial={false} animate={animate} style={{ transformBox: "view-box", originX: `${x + w / 2}px`, originY: `${y + h / 2}px` }}>
       {highlighted && (

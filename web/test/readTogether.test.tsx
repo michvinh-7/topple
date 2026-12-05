@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, fireEvent } from "@testing-library/react";
 import { describe, expect, test } from "vitest";
 import { sinkingSources, type Edge, type Graph, type GraphNode } from "@topple/core";
 import BlockCard from "../components/BlockCard";
@@ -62,7 +62,8 @@ test("a marked block carries a symbol, a tooltip and a spoken hint, and stays ye
   render(<Harness g={two} />);
   const block = document.querySelector('[data-id="claim"]')!;
   expect(block.querySelector("[data-read-together]")).not.toBeNull();
-  expect(block.querySelector("title")!.textContent).toBe(READ_TOGETHER);
+  fireEvent.mouseEnter(block);
+  expect(screen.getByTestId("block-tip")).toHaveTextContent(READ_TOGETHER);
   expect(block.getAttribute("aria-label")).toContain("wobbling, read its sources together");
   expect(document.querySelector('[data-id="end"] [data-read-together]')).toBeNull();
 });

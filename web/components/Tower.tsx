@@ -7,6 +7,7 @@ import { displayName } from "../lib/names";
 import type { TowerState } from "../lib/towerState";
 import { useCompact } from "../lib/useCompact";
 import Block from "./Block";
+import BlockTip from "./BlockTip";
 import ErrorBanner from "./ErrorBanner";
 import { readTogether } from "../lib/readTogether";
 
@@ -88,6 +89,10 @@ export default function Tower({ state, selected, highlight = [], onSelect, onPul
     return rows;
   }, [layout]);
   const toggleList = () => setListOpen((o) => !o);
+  // Not for the selected block: its panel already shows everything, and on a phone a tap both hovers and selects.
+  const tipBox = hover && hover !== selected ? layout.blocks.find((b) => b.id === hover) : undefined;
+  const tipNode = tipBox && nodes.get(tipBox.id);
+  const tipResult = tipBox && state.results[tipBox.id];
   const crack = `M${layout.width * 0.3} ${slabY} l12 ${slabH * 0.4} l-9 ${slabH * 0.25} l14 ${slabH * 0.35} M${layout.width * 0.7} ${slabY} l-10 ${slabH * 0.5} l11 ${slabH * 0.5}`;
 
   return (
@@ -100,7 +105,12 @@ export default function Tower({ state, selected, highlight = [], onSelect, onPul
           />
         </div>
       )}
-      <div className="tower-frame" style={{ maxWidth: layout.width }} data-compact={layout.compact ? "true" : undefined}>
+      <div
+        className="tower-frame"
+        style={{ maxWidth: layout.width }}
+        data-compact={layout.compact ? "true" : undefined}
+        onKeyDown={(e) => e.key === "Escape" && setHover(null)}
+      >
       {rowLabels.map((r) => (
         <span
           key={r.layer}
@@ -173,6 +183,17 @@ export default function Tower({ state, selected, highlight = [], onSelect, onPul
           {cracked && <path d={crack} fill="none" style={{ stroke: "var(--text)" }} strokeWidth={2} strokeLinejoin="bevel" />}
         </g>
       </svg>
+      {tipBox && tipNode && tipResult && (
+        <BlockTip
+          box={tipBox}
+          node={tipNode}
+          result={tipResult}
+          pulled={pulledIds.has(tipBox.id)}
+          shared={readTogether(state.graph, tipBox.id, tipResult)}
+          width={layout.width}
+          height={height}
+        />
+      )}
       </div>
       {overflow && listOpen && (
         <ul id={listId} className="overflow-list" aria-label="Hidden citations">
