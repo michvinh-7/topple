@@ -21,6 +21,18 @@ const STEPS = [
   },
 ];
 
+const IN_THE_TOWER = [
+  { name: "Hover", body: "See what a block holds up and what it rests on." },
+  { name: "Click", body: "Read the verdicts and the quotes behind them. A magnifier means read that claim's sources together." },
+  { name: "Pull", body: "Double-click a source or claim to take it out and watch what falls. Restore it from its details." },
+  { name: "+ more", body: "Open the list of sources that don't fit in the tower." },
+  { name: "Check a passage", body: "Paste text from a source and have Claude check that link again." },
+  { name: "Correct it", body: "Change a verdict or link, reclassify a claim, or pin or exclude a block." },
+  { name: "Ask Claude to adjust", body: "Describe a change in plain words, then accept or reject what Claude proposes." },
+  { name: "Undo", body: "Your edits are logged under the tower, and you can undo them." },
+  { name: "Report", body: "For your own paper, download the results as a Markdown file." },
+];
+
 export default async function Home() {
   const apiUrl = process.env.NEXT_PUBLIC_API_URL;
   const title = typeof graph.paper.title === "string" ? graph.paper.title : "Untitled paper";
@@ -57,17 +69,27 @@ export default async function Home() {
       </p>
       <section id="how" className={`${SPLIT} scroll-mt-6 pt-14`}>
         <h2 className={SECTION_TITLE}>How it works</h2>
-        <ol className={RULED}>
-          {STEPS.map((s, i) => (
-            <li key={s.title} className={`${RULED_ITEM} flex gap-5`}>
-              <span aria-hidden="true" className="w-6 shrink-0 text-2xl font-bold leading-none text-muted [font-stretch:115%]">{i + 1}</span>
-              <div>
-                <h3 className="m-0 mb-1 text-lg">{s.title}</h3>
-                <p className="m-0 max-w-[36em] font-serif leading-relaxed text-muted">{s.body}</p>
-              </div>
-            </li>
-          ))}
-        </ol>
+        <div>
+          <ol className={RULED}>
+            {STEPS.map((s, i) => (
+              <li key={s.title} className={`${RULED_ITEM} flex gap-5`}>
+                <span aria-hidden="true" className="w-6 shrink-0 text-2xl font-bold leading-none text-muted [font-stretch:115%]">{i + 1}</span>
+                <div>
+                  <h3 className="m-0 mb-1 text-lg">{s.title}</h3>
+                  <p className="m-0 max-w-[36em] font-serif leading-relaxed text-muted">{s.body}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+          <h3 id="in-tower" className="mb-3 mt-10 text-lg">What you can do in the tower</h3>
+          <ul aria-labelledby="in-tower" className="m-0 flex max-w-[36em] list-none flex-col gap-2 p-0 font-serif leading-relaxed text-muted">
+            {IN_THE_TOWER.map((f) => (
+              <li key={f.name}>
+                <strong className="font-sans text-ink">{f.name}</strong>{": "} {f.body}
+              </li>
+            ))}
+          </ul>
+        </div>
       </section>
       <section id="check" className={`${SPLIT} scroll-mt-6 py-14`}>
         <h2 className={SECTION_TITLE}>Check your own paper</h2>

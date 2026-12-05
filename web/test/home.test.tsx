@@ -1,5 +1,5 @@
 import { afterEach, expect, test } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import Home from "../app/page";
 
 const original = process.env.NEXT_PUBLIC_API_URL;
@@ -44,4 +44,14 @@ test("Watch the demo is absent while no demo video URL is set", async () => {
   render(await Home());
   expect(screen.queryByText(/Watch the demo/)).toBeNull();
   expect(screen.getByRole("link", { name: "Check your paper" })).toHaveAttribute("href", "#check");
+});
+
+test("How it works lists what you can do in the tower", async () => {
+  const { container } = render(await Home());
+  const how = container.querySelector("section#how") as HTMLElement;
+  expect(within(how).getByRole("heading", { name: "What you can do in the tower" })).toBeInTheDocument();
+  const items = within(within(how).getByRole("list", { name: "What you can do in the tower" })).getAllByRole("listitem");
+  expect(items.map((li) => li.querySelector("strong")?.textContent)).toEqual([
+    "Hover", "Click", "Pull", "+ more", "Check a passage", "Correct it", "Ask Claude to adjust", "Undo", "Report",
+  ]);
 });
