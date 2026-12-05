@@ -706,3 +706,12 @@ def test_a_source_that_truly_has_no_abstract_is_not_outage_dependent(tmp_path):
     w.no_abstract.add("10.1001/gap")
     code, text = run(tmp_path, w, edges=[edge("10.1001/gap", "supported")])
     assert "abstract lookup unavailable: 0" in text and "Count: 0" in text
+
+
+def test_an_edge_pubmed_rescues_during_a_europe_pmc_outage_is_graded_normally(tmp_path):
+    w = NoEuropePmc()
+    w.no_abstract.add("10.1001/gap")
+    w.pubmed["10.1001/gap"] = "PubMed reports that the treatment improved outcomes."
+    code, text = run(tmp_path, w, edges=[edge("10.1001/gap", "supported")])
+    assert "Edge accuracy: 1/1 = 100.0%" in text
+    assert "abstract lookup unavailable: 0" in text and "Count: 0" in text

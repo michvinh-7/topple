@@ -179,7 +179,7 @@ Count: 1
 Everything is scored as a user would see it, including situations that depend on an outage:
 
 - An edge whose DOI cannot be resolved (for example a DataCite DOI), whose grading failed (refusal, outage,
-  malformed answer), or that has no abstract because the Europe PMC lookup failed is shown to users as
+  malformed answer), or that has no abstract and a failed Europe PMC or PubMed lookup is shown to users as
   `cant_verify`, so it is scored as `cant_verify`: a miss unless you labelled it `cant_verify`. The line
   "grading unavailable: k; DOI not resolvable: j; abstract lookup unavailable: m" says how many, and the Failures
   rows are annotated.
