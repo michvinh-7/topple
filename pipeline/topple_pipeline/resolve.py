@@ -133,6 +133,16 @@ def _similar(a: str, b: str) -> float:
     return SequenceMatcher(None, na, nb).ratio()
 
 
+def _same_work_title(a: str | None, b: str | None) -> bool:
+    """Whether two titles name one work. Editions of a yearly report differ only in their numbers, so
+    near-identical titles must agree on every number; a title may also simply drop the subtitle."""
+    a, b = _jats_abstract(a) or "", _jats_abstract(b) or ""
+    short, long = sorted((_work_title(a), _work_title(b)), key=len)
+    if len(short) >= 20 and long.startswith(short):
+        return True
+    return _similar(a, b) >= MATCH_THRESHOLD and sorted(re.findall(r"\d+", a)) == sorted(re.findall(r"\d+", b))
+
+
 # "<data file or supplement>. In: <work it belongs to>"
 _PART_OF = re.compile(r"[.\])]\s+in:\s+", re.IGNORECASE)
 
@@ -269,7 +279,7 @@ async def _by_doi(client: httpx.AsyncClient, ref: RefInput, doi: str) -> tuple[R
     try:
         w = _oa_work(await get_json(client, f"{OPENALEX}/doi:{q}", openalex_params()))
         if w is not None:
-            return _from_openalex(ref, w, doi), True
+            return await _checked(client, ref, doi, _from_openalex(ref, w, doi))
     except UpstreamError as e:
         errors.append(str(e))
     try:
@@ -293,6 +303,25 @@ async def _by_doi(client: httpx.AsyncClient, ref: RefInput, doi: str) -> tuple[R
     why = ("The DOI is registered, but neither OpenAlex nor Crossref has it" if code == 1
            else "The DOI resolver gave an unexpected answer")
     return _plain(ref, "unresolved", doi, why), code == 1
+
+
+async def _checked(client: httpx.AsyncClient, ref: RefInput, doi: str, hit: Resolved) -> tuple[Resolved, bool]:
+    """OpenAlex's record for a DOI, unless it describes another work. It sometimes does, abstract and
+    all, so when the printed title cannot confirm it, Crossref's record (the publisher's own) decides."""
+    if _same_work_title(ref.title, hit.title):
+        return hit, True
+    try:
+        m = _cr_work(await get_json(client, f"{CROSSREF}/{_quote(doi)}", polite_params()))
+    except UpstreamError:
+        return hit, False  # unchecked: use it now, check again next time
+    if m is None:
+        return hit, True
+    other = _from_crossref(ref, m, doi)
+    if not hit.title or not other.title or _same_work_title(hit.title, other.title):
+        return hit, True
+    log.warning("openalex and crossref disagree on the title for %s; using crossref", ref.id)
+    other.openalex_is_retracted = hit.openalex_is_retracted or None  # never lose a known retraction flag
+    return other, True
 
 
 def _is_the_reference(ref: RefInput, hit: Resolved) -> bool:

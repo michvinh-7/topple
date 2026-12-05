@@ -381,6 +381,8 @@ async def test_resolve_cache_expires_after_24h(monkeypatch):
     calls = []
 
     def handle(request):
+        if request.url.host == "api.crossref.org":
+            return httpx.Response(404)  # nothing to check OpenAlex's record against
         calls.append(str(request.url))
         return httpx.Response(200, json=work)
 

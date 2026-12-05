@@ -63,11 +63,12 @@ def ok(name):
 NF = httpx.Response(404)
 NO_PMID = ("works/pmid:", NF)  # OpenAlex has nothing under the PMID
 E503 = httpx.Response(503)
+NO_CR = ("api.crossref.org", NF)  # Crossref has no record to check OpenAlex's against
 EMPTY_CR = httpx.Response(200, json={"message": {"items": []}})
 
 
 async def test_doi_found_openalex_abstract_rebuilt():
-    net = Net([("api.openalex.org/works/doi:10.1234/abc.2020.1", ok("openalex_work"))])
+    net = Net([("api.openalex.org/works/doi:10.1234/abc.2020.1", ok("openalex_work")), NO_CR])
     r = await resolve_reference(net.client, store(), ref(doi="10.1234/abc.2020.1"))
     assert r.found == "found"
     assert r.abstract == "Sleep helps memory and improves memory consolidation."
@@ -79,7 +80,7 @@ async def test_doi_found_openalex_abstract_rebuilt():
 async def test_doi_normalisation_variants():
     for raw in ("https://doi.org/10.1234/ABC.2020.1", "doi:10.1234/abc.2020.1",
                 "http://dx.doi.org/10.1234/abc.2020.1.", " 10.1234/abc.2020.1;) "):
-        net = Net([("api.openalex.org/works/doi:10.1234/abc.2020.1", ok("openalex_work"))])
+        net = Net([("api.openalex.org/works/doi:10.1234/abc.2020.1", ok("openalex_work")), NO_CR])
         r = await resolve_reference(net.client, store(), ref(doi=raw))
         assert r.found == "found", raw
         assert r.doi == "10.1234/abc.2020.1"
@@ -138,7 +139,7 @@ async def test_openalex_503_but_crossref_finds():
 
 async def test_pmid_to_doi_found():
     net = Net([NO_PMID, ("idconv", ok("pubmed_idconv")),
-               ("api.openalex.org/works/doi:10.1234/abc.2020.1", ok("openalex_work"))])
+               ("api.openalex.org/works/doi:10.1234/abc.2020.1", ok("openalex_work")), NO_CR])
     r = await resolve_reference(net.client, store(), ref(pmid="31452104"))
     assert r.found == "found" and r.doi == "10.1234/abc.2020.1"
     assert "tool=topple" in net.calls[1]
@@ -231,7 +232,7 @@ async def test_no_title_no_ids_short_raw_zero_calls():
 
 async def test_cache_hit_zero_calls():
     s = store()
-    net = Net([("api.openalex.org", ok("openalex_work"))])
+    net = Net([("api.openalex.org", ok("openalex_work")), NO_CR])
     a = await resolve_reference(net.client, s, ref(doi="10.1234/ABC.2020.1"))
     n = len(net.calls)
     b = await resolve_reference(net.client, s, ref(id="cit_9", doi="https://doi.org/10.1234/abc.2020.1"))
@@ -242,7 +243,7 @@ async def test_transient_unresolved_not_cached():
     s = store()
     net = Net([("api.openalex.org", E503), ("api.crossref.org", E503)])
     assert (await resolve_reference(net.client, s, ref(doi="10.1234/x"))).found == "unresolved"
-    net2 = Net([("api.openalex.org", ok("openalex_work"))])
+    net2 = Net([("api.openalex.org", ok("openalex_work")), NO_CR])
     assert (await resolve_reference(net2.client, s, ref(doi="10.1234/x"))).found == "found"
 
 
@@ -280,7 +281,7 @@ def test_normalise_doi_cases():
 
 
 async def test_sici_doi_survives_lookup():
-    net = Net([("api.openalex.org/works/doi:", ok("openalex_work"))])
+    net = Net([("api.openalex.org/works/doi:", ok("openalex_work")), NO_CR])
     r = await resolve_reference(net.client, store(), ref(doi=SICI))
     assert r.found == "found"
     # lookups use the lowercased DOI (DOIs are case-insensitive); httpx percent-encodes ':' ';' '<' '>'
@@ -411,7 +412,7 @@ async def test_title_found_is_cached_and_label_recomputed():
 
 async def test_null_author_in_work_stays_found():
     w = dict(load("openalex_work"), authorships=[{"author": None}])
-    net = Net([("api.openalex.org", httpx.Response(200, json=w))])
+    net = Net([("api.openalex.org", httpx.Response(200, json=w)), NO_CR])
     r = await resolve_reference(net.client, store(), ref(doi="10.1234/abc.2020.1"))
     assert r.found == "found" and r.label == ref().raw[:40]
 
