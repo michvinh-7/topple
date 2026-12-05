@@ -15,12 +15,17 @@ test("the shipped tower is the real lung cancer run, with no manual changes", ()
   expect(node("cit_19").status).toBe("retracted");
 });
 
-test("scores computed in the browser match the stored run, and the first conclusion falls", () => {
+test("scores computed in the browser match the stored run, and all three conclusions fall", () => {
   const results = computeStability(applyOverrides(graph).graph);
-  for (const n of graph.nodes) expect(results[n.id]?.score ?? null).toBe(graph.stability![n.id] ?? null);
-  expect(results.con_1.state).toBe("fallen");
-  expect(results.con_2.state).not.toBe("fallen");
-  expect(results.con_3.state).not.toBe("fallen");
+  for (const n of graph.nodes) {
+    const stored = graph.stability![n.id] ?? null;
+    const here = results[n.id]?.score ?? null;
+    // to 9 places, as the cross-language parity tests compare: averages differ in the last bit
+    if (stored === null) expect(here, n.id).toBeNull();
+    else expect(here, n.id).toBeCloseTo(stored, 9);
+  }
+  // all three are computed from the score built on the retracted study's data
+  for (const id of ["con_1", "con_2", "con_3"]) expect(results[id].state, id).toBe("fallen");
 });
 
 test("the caption credits the paper, links to it and says how it was checked", async () => {
@@ -33,5 +38,5 @@ test("the caption credits the paper, links to it and says how it was checked", a
   const caption = screen.getByText(/Real Topple run/).textContent!;
   expect(caption).toContain("Zhou et al., J Transl Med 2023, CC BY 4.0");
   expect(caption).toContain("retracted after this paper was published");
-  expect(caption).toContain("Checked 5 Dec 2026 with Claude Sonnet 5.5, mostly from abstracts");
+  expect(caption).toContain("Checked 5 Dec 2026 with Claude Sonnet 5.5, from abstracts");
 });
