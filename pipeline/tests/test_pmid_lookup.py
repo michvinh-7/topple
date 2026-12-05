@@ -87,6 +87,7 @@ async def test_pmid_converter_is_called_at_its_current_address():
                                            "pmid": 33277297, "requested-id": "33277297"}]}
     net = Net([("api.openalex.org/works/pmid:", NF),
                ("https://pmc.ncbi.nlm.nih.gov/tools/idconv/api/v1/articles/?", httpx.Response(200, json=answer)),
-               ("api.openalex.org/works/doi:10.1136/bmjgh-2020-003097", work(doi="10.1136/bmjgh-2020-003097"))])
+               ("api.openalex.org/works/doi:10.1136/bmjgh-2020-003097", work(doi="10.1136/bmjgh-2020-003097")),
+               ("api.crossref.org", NF)])
     r = await resolve_reference(net.client, store(), ref(pmid="33277297"))
     assert (r.found, r.doi) == ("found", "10.1136/bmjgh-2020-003097")
