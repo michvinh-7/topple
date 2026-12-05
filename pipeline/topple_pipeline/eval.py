@@ -167,15 +167,17 @@ class EdgeResult:
     error: str | None = None  # only an unexpected exception escaping the item
     unavailable: bool = False  # grading failed; scored as production shows it (cant_verify)
     unresolved: bool = False  # the DOI could not be resolved; scored as production shows it
+    no_lookup: bool = False  # the abstract lookup failed and left nothing to grade against
 
     @property
     def outage(self) -> bool:
-        return self.unavailable or self.unresolved
+        return self.unavailable or self.unresolved or self.no_lookup
 
     @property
     def cause(self) -> str:
         return " + ".join(c for c, on in (("grading unavailable", self.unavailable),
-                                          ("DOI not resolvable", self.unresolved)) if on)
+                                          ("DOI not resolvable", self.unresolved),
+                                          ("abstract lookup unavailable", self.no_lookup)) if on)
 
 
 @dataclass
@@ -224,10 +226,11 @@ async def _one_edge(i: int, item: EdgeItem, client, claude, store, model) -> Edg
         resolved = await resolve_reference(client, store, RefInput(
             id=f"e{i}", raw=item.doi, doi=item.doi, pmid=None, title=None, year=None, venue=None,
             kind="journal_article"))
-        await add_abstracts(client, [resolved])
+        looked_up = await add_abstracts(client, [resolved])
         g = await grade_edge(claude, store, model, item.claim, resolved)
         return EdgeResult(item, predicted=g.verdict, unavailable=g.unavailable,
-                          unresolved=resolved.found == "unresolved")
+                          unresolved=resolved.found == "unresolved",
+                          no_lookup=not looked_up and not resolved.abstract)
     except Exception as e:  # noqa: BLE001 - one bad item never sinks the run
         return EdgeResult(item, error=f"{type(e).__name__}")
 
@@ -351,8 +354,9 @@ def _edge_section(results: list[EdgeResult]) -> list[str]:
              f"{rate(false_sup, len(non_sup), err_non_sup, True, len(out_non_sup), sum(r.predicted == 'supported' for r in out_non_sup))}"
              " (labelled not supported but graded supported / all labelled not supported)",
              f"- Of the scored edges, grading unavailable: {sum(r.unavailable for r in ok)}; "
-             f"DOI not resolvable: {sum(r.unresolved for r in ok)} "
-             "(scored as cant_verify, which is what a user would see; grading failures are not cached, "
+             f"DOI not resolvable: {sum(r.unresolved for r in ok)}; "
+             f"abstract lookup unavailable: {sum(r.no_lookup for r in ok)} "
+             "(scored as cant_verify, which is what a user would see; grading and lookup failures are not cached, "
              "so a rerun retries them)",
              "", "### Confusion matrix (rows = label, columns = predicted)", "",
              "| label \\ predicted | " + " | ".join(VERDICTS) + " |", "|---|" + "---|" * len(VERDICTS)]
@@ -368,6 +372,8 @@ def _edge_section(results: list[EdgeResult]) -> list[str]:
             note = " [grading unavailable: refusal, outage or malformed answer]"
         elif r.unresolved:
             note = " [DOI not resolvable, e.g. DataCite]"
+        elif r.no_lookup:
+            note = " [abstract lookup unavailable]"
         lines.append(f"- `{_safe(r.item.doi)}` label {r.item.label}, predicted {r.predicted}{note}: "
                      f"{_safe(r.item.claim)}")
     if lines[-1] == "":

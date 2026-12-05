@@ -552,19 +552,22 @@ ABSTRACT_BATCH = 25  # DOIs per Europe PMC query
 ABSTRACT_BUDGET = 20.0  # seconds for all of them; read at call time
 
 
-async def add_abstracts(client: httpx.AsyncClient, resolved: list[Resolved]) -> None:
+async def add_abstracts(client: httpx.AsyncClient, resolved: list[Resolved]) -> bool:
     """OpenAlex and Crossref lack many publishers' abstracts, and a source without one cannot be
-    graded. Europe PMC holds many biomedical ones. Best effort: on any failure nothing changes."""
+    graded. Europe PMC holds many biomedical ones. Best effort: it never raises. False means the
+    lookup failed, so a source still without an abstract may have one after all."""
     wanted: dict[str, list[Resolved]] = {}
     for r in resolved:
         if r.found == "found" and r.doi and not r.abstract and not re.search(r'["\\]', r.doi):
             wanted.setdefault(r.doi.lower(), []).append(r)
     if not wanted:
-        return
+        return True
     try:
         await asyncio.wait_for(_from_europepmc(client, wanted), ABSTRACT_BUDGET)
     except Exception as e:  # never raise to the caller; log the type only
         log.warning("abstract lookup failed: %s", type(e).__name__)
+        return False
+    return True
 
 
 async def _from_europepmc(client: httpx.AsyncClient, wanted: dict[str, list[Resolved]]) -> None:

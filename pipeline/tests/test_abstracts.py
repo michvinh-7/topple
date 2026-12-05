@@ -33,7 +33,7 @@ async def test_missing_abstracts_are_filled_in_one_request():
 async def test_nothing_is_asked_when_no_source_needs_an_abstract():
     kept = src("10.1/a", abstract="Already here.")
     net = Net([])
-    await add_abstracts(net.client, [kept, src(None), src("10.1/x", found="unresolved"), src('10.1/q"uote')])
+    assert await add_abstracts(net.client, [kept, src(None), src("10.1/x", found="unresolved"), src('10.1/q"uote')]) is True
     assert net.calls == [] and kept.abstract == "Already here."
 
 
@@ -41,7 +41,7 @@ async def test_a_record_for_another_doi_is_ignored():
     a = src("10.1/a")
     net = Net([("europepmc", epmc({"doi": "10.1/other", "abstractText": "Not this paper."},
                                   {"abstractText": "No DOI at all."}))])
-    await add_abstracts(net.client, [a])
+    assert await add_abstracts(net.client, [a]) is True
     assert a.abstract is None
 
 
@@ -56,7 +56,7 @@ async def test_many_sources_are_asked_about_in_batches():
                                     httpx.Response(200, json={"resultList": {"result": "no"}})])
 async def test_a_failing_lookup_leaves_the_source_as_it_was(answer):
     a = src("10.1/a")
-    await add_abstracts(Net([("europepmc", answer)]).client, [a])
+    assert await add_abstracts(Net([("europepmc", answer)]).client, [a]) is False
     assert a.abstract is None and a.found == "found"
 
 
@@ -69,5 +69,5 @@ async def test_a_slow_lookup_is_abandoned(monkeypatch):
 
     a = src("10.1/a")
     async with httpx.AsyncClient(transport=httpx.MockTransport(stall)) as client:
-        await asyncio.wait_for(add_abstracts(client, [a]), 1)
+        assert await asyncio.wait_for(add_abstracts(client, [a]), 1) is False
     assert a.abstract is None
