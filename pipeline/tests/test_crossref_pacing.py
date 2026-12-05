@@ -1,5 +1,6 @@
 """Crossref answers 429 when asked too much at once, so we queue for it (limits: crossref.org REST API docs)."""
 import asyncio
+import time
 
 import httpx
 import pytest
@@ -80,11 +81,59 @@ async def test_searches_wait_their_turn(clock, email):
     assert min(gaps) >= 1 / per_second - 1e-9
 
 
-async def test_single_record_lookups_do_not_queue_behind_searches(clock, public):
+@pytest.fixture
+def polite(monkeypatch):
+    monkeypatch.setenv("CONTACT_EMAIL", "team@example.org")
+    get_settings.cache_clear()
+    yield
+    get_settings.cache_clear()
+
+
+async def test_single_record_lookups_do_not_queue_behind_searches(clock, polite):
     server = Server(clock)
     client = client_for(server)
     await asyncio.gather(get_json(client, LIST, {"query": "a"}), get_json(client, ONE))
     assert server.starts[0] == server.starts[1] and server.peak == 2
+
+
+async def test_without_an_email_searches_and_lookups_never_overlap(clock, public):
+    server = Server(clock)
+    client = client_for(server)
+    await asyncio.gather(*(get_json(client, url) for _ in range(4) for url in (LIST, ONE)))
+    assert len(server.starts) == 8 and server.peak == 1
+
+
+async def test_without_an_email_each_kind_keeps_its_own_pace(monkeypatch, public):
+    # real time, with the limits sped up: the fake clock cannot order two queues sleeping at once
+    monkeypatch.setattr(http, "pace_sleep", asyncio.sleep)  # conftest turns pacing off
+    monkeypatch.setitem(http.CROSSREF_LIMITS, ("public", "list"), (10, 1))     # 100 ms apart
+    monkeypatch.setitem(http.CROSSREF_LIMITS, ("public", "single"), (40, 1))   # 25 ms apart
+    seen = []
+
+    async def handle(request):
+        seen.append(("list" if request.url.path == "/works" else "single", time.monotonic()))
+        await asyncio.sleep(0.005)
+        return httpx.Response(200, json={})
+
+    client = client_for(handle)
+    await asyncio.gather(*(get_json(client, url) for url in [LIST] * 4 + [ONE] * 4))
+    lists, singles = ([t for k, t in seen if k == kind] for kind in ("list", "single"))
+    assert min(b - a for a, b in zip(lists, lists[1:])) >= 0.095
+    assert min(b - a for a, b in zip(singles, singles[1:])) >= 0.022
+    assert singles[-1] < lists[-1]  # lookups do not wait for every search to take its turn
+
+
+async def test_without_an_email_a_cancelled_lookup_frees_the_shared_queue(clock, public):
+    client = client_for(Server(clock))
+    first = asyncio.create_task(get_json(client, LIST))
+    second = asyncio.create_task(get_json(client, ONE))
+    for _ in range(5):
+        await _yield(0)
+    second.cancel()
+    first.cancel()
+    await asyncio.gather(first, second, return_exceptions=True)
+    assert await asyncio.wait_for(get_json(client, ONE), 2) == {}
+    assert await asyncio.wait_for(get_json(client, LIST), 2) == {}
 
 
 async def test_other_hosts_are_not_paced(clock, public):
