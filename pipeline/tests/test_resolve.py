@@ -177,7 +177,7 @@ TITLE = "Effects of sleep duration on memory consolidation in adults"
 
 
 async def test_title_match_openalex():
-    net = Net([("api.openalex.org/works?", ok("openalex_search"))])
+    net = Net([("api.openalex.org/works?", ok("openalex_search")), NO_CR])
     r = await resolve_reference(net.client, store(), ref(title=TITLE, year=2020, venue="J Sleep"))
     assert r.found == "found" and r.doi == "10.1234/match" and r.openalex_is_retracted is True
     assert r.abstract == "Short abstract."
@@ -298,7 +298,7 @@ async def test_bad_doi_never_not_found_and_falls_back_to_title():
     net = Net([])
     r = await resolve_reference(net.client, store(), ref(doi="garbage text"))
     assert r.found == "unresolved" and net.calls == []
-    net = Net([("api.openalex.org/works?", ok("openalex_search"))])
+    net = Net([("api.openalex.org/works?", ok("openalex_search")), NO_CR])
     r = await resolve_reference(net.client, store(), ref(doi="garbage", title=TITLE, year=2020, venue="J"))
     assert r.found == "found" and "doi:" not in net.calls[0]
 
@@ -511,7 +511,8 @@ async def test_short_title_keeps_not_found_without_a_search():
 
 async def test_invalid_pmid_with_correct_title_is_found():
     body = {"status": "ok", "records": [{"pmid": "1", "status": "error", "errmsg": "invalid article id"}]}
-    net = Net([NO_PMID, ("idconv", httpx.Response(200, json=body)), ("api.openalex.org/works?", ok("openalex_search"))])
+    net = Net([NO_PMID, ("idconv", httpx.Response(200, json=body)), ("api.openalex.org/works?", ok("openalex_search")),
+               NO_CR])
     r = await resolve_reference(net.client, store(), ref(pmid="1", title=TITLE, year=2020, venue="J"))
     assert r.found == "found" and r.doi == "10.1234/match"
     net = Net([NO_PMID, ("idconv", httpx.Response(200, json=body)), ("api.openalex.org/works?", E503),

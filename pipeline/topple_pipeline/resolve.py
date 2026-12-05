@@ -12,7 +12,7 @@ import logging
 import re
 import unicodedata
 from datetime import datetime, timedelta, timezone
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 from difflib import SequenceMatcher
 from typing import Literal
 from urllib.parse import quote, unquote
@@ -401,7 +401,7 @@ def _year_ok(ref: RefInput, y: int | None) -> bool:
 async def _by_title(client: httpx.AsyncClient, ref: RefInput, title: str) -> tuple[Resolved, bool]:
     hit, errors, longer = await _title_search(client, ref, title)
     if hit is not None:
-        return hit, _cacheable_by_title(title, hit)
+        return hit, not errors and _cacheable_by_title(title, hit)
     if errors:
         return _plain(ref, "unresolved", reason=_registry_error(errors)), False
     if longer:
@@ -413,6 +413,25 @@ async def _by_title(client: httpx.AsyncClient, ref: RefInput, title: str) -> tup
 SUBTITLE_NOT_PRINTED = "A record has this title with a subtitle that the reference does not print"
 
 
+async def _doi_is_anothers(client: httpx.AsyncClient, ref: RefInput, hit: Resolved) -> bool:
+    """Whether Crossref says the DOI on this record belongs to a different work. OpenAlex sometimes files
+    one work's title and abstract under another's DOI; the title search cannot see that by itself."""
+    if not hit.doi:
+        return False
+    m = _cr_work(await get_json(client, f"{CROSSREF}/{_quote(hit.doi)}", polite_params()))
+    if m is None:
+        return False
+    other = _from_crossref(ref, m, hit.doi)
+    return bool(hit.title and other.title) and not _same_work_title(hit.title, other.title)
+
+
+def _keeping_retraction(hit: Resolved, misfiled: Resolved | None) -> Resolved:
+    """`hit`, never losing a retraction flag the set-aside record for the same title carried."""
+    if misfiled is not None and misfiled.openalex_is_retracted:
+        hit.openalex_is_retracted = True
+    return hit
+
+
 def _cacheable_by_title(title: str, hit: Resolved) -> bool:
     """A match made on the printed subtitle belongs to that reference, not to everyone with this title."""
     return bool(hit.title) and _similar(title, hit.title) >= MATCH_THRESHOLD
@@ -420,9 +439,11 @@ def _cacheable_by_title(title: str, hit: Resolved) -> bool:
 
 async def _title_search(client: httpx.AsyncClient, ref: RefInput, title: str) -> tuple[Resolved | None, list[str], bool]:
     """(matching record or None, registry errors or shape surprises that got in the way, whether a record
-    has this title plus a subtitle the reference does not print)."""
+    has this title plus a subtitle the reference does not print). A record returned along with errors
+    could not be fully checked, so it is not to be cached."""
     errors: list[str] = []
     longer = False
+    misfiled: Resolved | None = None  # a matching record under another work's DOI
 
     def matches(candidate: str, hit: Resolved) -> bool:
         nonlocal longer
@@ -448,7 +469,14 @@ async def _title_search(client: httpx.AsyncClient, ref: RefInput, title: str) ->
             if isinstance(w, dict) and isinstance(w.get("title"), str):
                 hit = _from_openalex(ref, w)
                 if matches(w["title"], hit):
-                    return hit, [], False
+                    try:
+                        if not await _doi_is_anothers(client, ref, hit):
+                            return hit, [], False
+                    except UpstreamError as e:
+                        return hit, [str(e)], False
+                    log.warning("openalex filed the title of %s under another work's doi", ref.id)
+                    misfiled = replace(hit, doi=None)
+                    break
     except UpstreamError as e:
         errors.append(str(e))
     try:
@@ -462,7 +490,7 @@ async def _title_search(client: httpx.AsyncClient, ref: RefInput, title: str) ->
             if isinstance(t, list) and t and isinstance(t[0], str):
                 hit = _from_crossref(ref, m)
                 if matches(t[0], hit):
-                    return hit, [], False
+                    return _keeping_retraction(hit, misfiled), [], False
         # Nothing has the whole title. If it names a part of a work, accept that work, but only
         # when the same first author wrote it: anyone can print "In:" before a real title.
         work = _containing_title(title)
@@ -472,9 +500,11 @@ async def _title_search(client: httpx.AsyncClient, ref: RefInput, title: str) ->
                     and _first_author_opens(ref.raw or "", m)):
                 hit = _from_crossref(ref, m)
                 if _year_ok(ref, hit.year):
-                    return hit, [], False
+                    return _keeping_retraction(hit, misfiled), [], False
     except UpstreamError as e:
         errors.append(str(e))
+    if misfiled is not None:  # the work exists; only its DOI is unknown
+        return misfiled, errors, False
     return None, errors, longer
 
 
@@ -566,7 +596,7 @@ async def _title_fallback(client: httpx.AsyncClient, store: Store, ref: RefInput
         return hit
     found, errors, longer = await _title_search(client, ref, ref.title or "")
     if found is not None:
-        if _cacheable_by_title(ref.title or "", found):
+        if not errors and _cacheable_by_title(ref.title or "", found):
             _remember(store, key, ref, found)
         return found
     if errors:
