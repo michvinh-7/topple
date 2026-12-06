@@ -1,6 +1,6 @@
 # Who Topple is for: user stories
 
-Written 5 Dec 2026 to decide what to add before the 7 Dec deadline and after it. These are hypotheses from how people check sources, not findings from interviews. Nobody outside the team has used Topple on their own work yet, so the first job after submission is to put it in front of two or three people from the first group below.
+Written 5 Dec 2026 to decide what to add before the 7 Dec deadline and after it. The stories for the Chrome extension are in [user-stories-live.md](user-stories-live.md). These are hypotheses from how people check sources, not findings from interviews. Nobody outside the team has used Topple on their own work yet, so the first job after submission is to put it in front of two or three people from the first group below.
 
 ## What Topple does today (so stories can be judged against it)
 
