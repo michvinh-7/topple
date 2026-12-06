@@ -14,7 +14,7 @@ export interface LibraryPaper {
   conclusions: number;
   retracted: number;
   /** How it was checked. Visitors only ever see "doi"; the owner's view also lists uploads. */
-  source: "doi" | "pdf" | "text";
+  source: "doi" | "pdf" | "text" | "references";
 }
 
 interface Deps {
@@ -40,7 +40,7 @@ function parsePaper(raw: unknown): LibraryPaper | null {
     claims: raw.claims,
     conclusions: raw.conclusions,
     retracted: raw.retracted,
-    source: raw.source === "pdf" || raw.source === "text" ? raw.source : "doi",
+    source: raw.source === "pdf" || raw.source === "text" || raw.source === "references" ? raw.source : "doi",
   };
 }
 
@@ -64,6 +64,6 @@ export async function openLibraryPaper(base: string, id: string, deps: Deps = {}
 }
 
 /** Put an opened copy in this device's History so it can be found again. */
-export function rememberOpened(id: string, title: string, source: "doi" | "pdf" | "text" = "doi"): void {
+export function rememberOpened(id: string, title: string, source: "doi" | "pdf" | "text" | "references" = "doi"): void {
   recordPaper({ id, title, source, createdAt: Date.now(), status: "done" });
 }

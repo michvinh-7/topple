@@ -1,12 +1,14 @@
 # Topple pipeline
 
-FastAPI service that turns an uploaded paper (PDF, pasted text or a DOI) into a citation graph: it extracts claims and conclusions with Claude, resolves and checks each reference against Crossref/OpenAlex (retractions, abstracts; Europe PMC, then PubMed, for abstracts they lack), has Claude grade whether each source supports the claim citing it, and streams the result to the web app. Scoring itself is the sibling `core/` package (`topple_core`).
+FastAPI service that turns an uploaded paper (PDF, pasted text or a DOI), or a bare reference list, into a citation graph: it extracts claims and conclusions with Claude, resolves and checks each reference against Crossref/OpenAlex (retractions, abstracts; Europe PMC, then PubMed, for abstracts they lack), has Claude grade whether each source supports the claim citing it, and streams the result to the web app. Scoring itself is the sibling `core/` package (`topple_core`).
 
 ## Endpoints
 
 `GET /healthz`, `POST /claims/check`, `POST /claims/passage` and `POST /sources/fulltext` (below), `POST /papers`, `GET /papers/{id}/events` (server-sent events), `GET /papers/{id}/graph`, `GET /papers/{id}/report`, `POST /papers/{id}/pull`, `POST /papers/{id}/override`, `PUT /papers/{id}/overrides`, `GET /library` and `POST /library/{id}/open` (below). Request and event shapes are defined in [`contract/events.md`](../contract/events.md).
 
 ## Library (search finished papers)
+
+**A bare reference list.** `POST /papers` also takes `{"references": "..."}` (a bibliography or BibTeX, same size limit as text, up to 60 references). Claude reads the entries only (one call, no claims), each is looked up and checked for retraction, and nothing is graded; the graph has source blocks and no claims or conclusions. It counts against the same new-paper allowance and is stored with source kind `references`.
 
 `GET /library?q=&limit=` lists finished papers (summaries only: title, DOI, counts, retractions; newest first, `limit` 1–100, `q` words must all appear in the title or DOI). Only papers checked **by DOI**, plus the demo, are listed: uploaded PDFs and pasted text are someone's own material and never are. `POST /library/{id}/open` gives the caller a **copy** (source kind `copy`, no overrides or pulls, no client IP so it doesn't use up their new-paper allowance) and returns its id, so one visitor's edits never change the shared paper; the demo is returned as itself (read-only). 30 opens per IP per hour. Copies are not listed again and expire with the usual retention.
 

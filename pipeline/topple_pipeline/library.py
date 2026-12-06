@@ -13,7 +13,7 @@ def summarize(paper_id: str, graph: Graph, created_at: str, source: str = "doi")
         "title": title.strip() if isinstance(title, str) and title.strip() else "Untitled paper",
         "doi": doi if isinstance(doi, str) else None,
         "created_at": created_at,
-        "source": source if source in ("doi", "pdf", "text") else "pdf",
+        "source": source if source in ("doi", "pdf", "text", "references") else "pdf",
         "model": graph.model,
         "sources": layers.count("citation"),
         "claims": layers.count("claim"),

@@ -161,7 +161,7 @@ class World:
                 "content": [{"type": "tool_use", "id": "t", "name": name, "input": second_looks[name]}],
                 "usage": {"input_tokens": 0, "output_tokens": 0},
             })
-        kind = "extract" if name == "record_structure" else "grade"
+        kind = "extract" if name in ("record_structure", "record_references") else "grade"
         await self._track(kind)
         try:
             if self.claude_status:

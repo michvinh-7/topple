@@ -1,7 +1,7 @@
 import { applyOverrides, type BlockResult, type Graph } from "@topple/core";
 import { tally, tallyCaption } from "./tally";
 
-export type HistorySource = "pdf" | "text" | "doi";
+export type HistorySource = "pdf" | "text" | "doi" | "references";
 export type HistoryStatus = "running" | "done" | "failed";
 
 export interface HistoryEntry {
@@ -29,7 +29,7 @@ const num = (v: unknown): v is number => typeof v === "number" && Number.isFinit
 /** One stored entry, or null if its shape is wrong (a bad entry is dropped, never shown half-broken). */
 function parseEntry(raw: unknown): HistoryEntry | null {
   if (!isObj(raw) || typeof raw.id !== "string" || !raw.id || typeof raw.title !== "string" || !num(raw.createdAt)) return null;
-  if (raw.source !== "pdf" && raw.source !== "text" && raw.source !== "doi") return null;
+  if (raw.source !== "pdf" && raw.source !== "text" && raw.source !== "doi" && raw.source !== "references") return null;
   if (raw.status !== "running" && raw.status !== "done" && raw.status !== "failed") return null;
   const e: HistoryEntry = { id: raw.id, title: raw.title.slice(0, 200), source: raw.source, createdAt: raw.createdAt, status: raw.status };
   if (typeof raw.summary === "string") e.summary = raw.summary.slice(0, 300);

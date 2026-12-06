@@ -757,3 +757,41 @@ async def test_a_source_without_an_abstract_is_graded_against_europe_pmcs():
     await rig.run()
     (graded,) = [e for e in last_graph(await rig.events()).edges if e.verdict and e.from_ == "cit_1"]
     assert graded.verdict == "supported" and graded.evidence["quote"] == world.europepmc["10.1001/a"]
+
+
+# ---- a bare reference list -------------------------------------------------------------------
+
+async def test_a_reference_list_is_looked_up_and_checked_without_any_grading():
+    s = structure([ref("R1", "10.1001/a"), ref("R2", "10.1001/b"), ref("R3", "10.1001/c")], [], [])
+    world = World(s)
+    world.retracted.add("10.1001/b")
+    rig = Rig(world)
+    await rig.run("[1] A. 2020. One.\n[2] B. 2020. Two.\n[3] C. 2020. Three.", kind="references")
+    events = await rig.events()
+    assert [(e["stage"], e["status"]) for e in events if e["type"] == "stage"] == [(s, st) for s in STAGES for st in ("start", "done")]
+    graph = last_graph(events)
+    validate_graph(graph)
+    assert {n.layer for n in graph.nodes} == {"citation"} and graph.edges == []
+    assert {n.id: n.status for n in graph.nodes} == {"cit_1": "ok", "cit_2": "retracted", "cit_3": "ok"}
+    assert graph.paper["title"] == "Reference list"
+    assert "grade" not in world.calls  # no model grading, only the one call that reads the list
+    assert world.calls.count("extract") == 1
+    assert rig.store.get_paper(rig.pid).status == "done"
+    render_markdown(graph)
+
+
+async def test_a_reference_list_that_yields_no_references_fails_clearly():
+    rig = Rig(World(structure([], [], [])))
+    await rig.run("Nothing like a reference list here.", kind="references")
+    events = await rig.events()
+    assert events[-1]["type"] == "error" and events[-1]["stage"] == "extract"
+    assert "reference" in events[-1]["message"].lower()
+    assert rig.store.get_paper(rig.pid).status == "failed"
+
+
+async def test_a_reference_list_over_the_limit_is_refused():
+    refs = [ref(f"R{i}", f"10.1001/{i}") for i in range(61)]
+    rig = Rig(World(structure(refs, [], [])))
+    await rig.run("many", kind="references")
+    events = await rig.events()
+    assert events[-1]["type"] == "error" and "60" in events[-1]["message"]

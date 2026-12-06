@@ -39,9 +39,9 @@ Value is for the audiences above; effort is rough build time; "risk" is what cou
 | Feature | Serves | Value | Effort | Risk | Call |
 |---|---|---|---|---|---|
 | Export to PDF and Markdown | R1 R5 R6 J1 | High | Done | Low | Built |
-| "Copy link" with the 7-day note | R5 | Medium | Small | Low | Do before Monday |
-| Reference-list-only scan (paste references or BibTeX) | R3 R4 R2 | High: a different, cheaper entry point for the main audience | Medium: reuses lookup and retraction steps; a new input and screen | Medium: new path to test | Best next feature; do only if time remains after the video |
-| Plain-language "how to read this" under the tower | S1 L1 J1 | Medium | Small | Low | Optional |
+| "Copy link" with the 7-day note | R5 | Medium | Small | Low | Built |
+| Reference-list-only scan (paste references or BibTeX) | R3 R4 R2 | High: a different, cheaper entry point for the main audience | Medium: reuses lookup and retraction steps; a new input and screen | Medium: new path to test | Built |
+| Plain-language "how to read this" under the tower | S1 L1 J1 | Medium | Small | Low | Built |
 | Batch of DOIs | R4 | Medium | Large (limits, cost) | High | After the hackathon |
 | Fetch and grade web pages | S1 P1 | High but wide | Large; needs safeguards against fetching unsafe addresses | High | After the hackathon; not now |
 | Alerts when a cited paper is later retracted | R3 R5 | High over time | Large (accounts, storage, email) | High | After the hackathon |

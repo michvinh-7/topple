@@ -14,7 +14,7 @@ const STATUS: Record<HistoryEntry["status"] | "unfinished", { label: string; ton
   done: { label: "Done", tone: "ok" },
   failed: { label: "Failed", tone: "danger" },
 };
-const KIND: Record<HistoryEntry["source"], string> = { pdf: "PDF", text: "Pasted text", doi: "DOI" };
+const KIND: Record<HistoryEntry["source"], string> = { pdf: "PDF", text: "Pasted text", doi: "DOI", references: "Reference list" };
 
 const when = (ms: number) =>
   new Date(ms).toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });

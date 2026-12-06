@@ -3,7 +3,7 @@ import { describeOverride } from "../components/OverrideLog";
 import { couldNotVerify } from "./couldNotVerify";
 import { displayName } from "./names";
 import { fullTextQuote, passageQuote } from "./passage";
-import { tally, tallyCaption } from "./tally";
+import { referencesOnly, tally, tallyCaption } from "./tally";
 import { VERDICT_WORDS } from "./verdictWords";
 import { isWebPage, webUrl } from "./webSource";
 import { whatHappened } from "./whatHappened";
@@ -54,6 +54,8 @@ export interface Report {
   model: string | null;
   exportedOn: string;
   integrity: string | null;
+  /** Only a reference list was read: there are no claims or conclusions to report. */
+  referencesOnly: boolean;
   summary: string[];
   /** Set when sources were pulled or a link overridden: the numbers are not the paper as checked. */
   whatIf: { pulled: string[]; effect: string | null } | null;
@@ -168,6 +170,7 @@ export function buildReport(graph: Graph, results: Record<string, BlockResult>, 
     model: graph.model ?? null,
     exportedOn: now.toISOString().slice(0, 10),
     integrity,
+    referencesOnly: referencesOnly(t),
     summary,
     whatIf,
     conclusions: applied.nodes.filter((n) => n.layer === "conclusion").map(block),
@@ -225,12 +228,16 @@ export function reportMarkdown(r: Report): string {
     if (r.whatIf.pulled.length > 0) out.push(`Pulled: ${r.whatIf.pulled.map(mdSafe).join("; ")}`, "");
     if (r.whatIf.effect) out.push(mdSafe(r.whatIf.effect), "");
   }
-  out.push("## Conclusions", "");
-  if (r.conclusions.length === 0) out.push("No conclusions were found in this paper.", "");
-  for (const c of r.conclusions) out.push(...blockMarkdown(c, false));
-  out.push("## Claims and the sources behind them", "");
-  if (r.claims.length === 0) out.push("No claims were found.", "");
-  for (const c of r.claims) out.push(...blockMarkdown(c, true));
+  if (r.referencesOnly) {
+    out.push("Only the reference list was read, so there are no claims or conclusions to check. Each source was looked up and checked for retraction.", "");
+  } else {
+    out.push("## Conclusions", "");
+    if (r.conclusions.length === 0) out.push("No conclusions were found in this paper.", "");
+    for (const c of r.conclusions) out.push(...blockMarkdown(c, false));
+    out.push("## Claims and the sources behind them", "");
+    if (r.claims.length === 0) out.push("No claims were found.", "");
+    for (const c of r.claims) out.push(...blockMarkdown(c, true));
+  }
   out.push("## Sources", "");
   for (const s of r.sources) {
     const bits = [s.status, s.doi && `DOI ${s.doi}`, s.pageUrl, s.noticeUrl && `Notice: ${s.noticeUrl}`].filter((x): x is string => !!x).map(mdSafe);

@@ -1,4 +1,4 @@
-import { nothingChecked, webPagesNote, type Tally } from "../lib/tally";
+import { nothingChecked, referencesOnly, webPagesNote, type Tally } from "../lib/tally";
 import { Swatch } from "./Legend";
 
 const noun = (n: number, one: string, many: string) => (n === 1 ? one : many);
@@ -24,14 +24,16 @@ export default function TallyPanel({ tally, className = "" }: { tally: Tally; cl
             {r.text}
           </li>
         ))}
-        <li className={`font-semibold ${rows.length ? "mt-1" : ""} ${risk ? "text-danger" : nothing ? "text-muted" : "text-ok"}`}>
+        <li className={`font-semibold ${rows.length ? "mt-1" : ""} ${risk ? "text-danger" : nothing || referencesOnly(tally) ? "text-muted" : "text-ok"}`}>
           {risk
             ? `${tally.conclusionsAtRisk} of ${tally.conclusions} conclusions at risk`
             : nothing
               ? "Nothing could be checked"
-              : tally.conclusions > 0
-              ? "No conclusions at risk"
-              : "No conclusions yet"}
+              : referencesOnly(tally)
+                ? "Reference list only: no claims were read"
+                : tally.conclusions > 0
+                  ? "No conclusions at risk"
+                  : "No conclusions yet"}
         </li>
       </ul>
       {why && <p className="m-0 mt-1 text-[13px] text-muted">{why}</p>}

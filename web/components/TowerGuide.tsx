@@ -106,7 +106,7 @@ const GROUPS: Group[] = [
     ),
     actions: [
       ["Undo", "Reverse your last edit from the log under the tower"],
-      ["Report", "Download your own paper's results as Markdown"],
+      ["Export", "Save the whole result as a PDF or Markdown report"],
     ],
   },
 ];

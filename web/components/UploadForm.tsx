@@ -9,7 +9,7 @@ import { Button } from "./ui/button";
 const MAX_BYTES = 20 * 1024 * 1024;
 
 export interface Uploaded {
-  kind: "pdf" | "text" | "doi";
+  kind: "pdf" | "text" | "doi" | "references";
   /** A short label for what was sent: the file name, the DOI, or the start of the pasted text. */
   label: string;
 }
@@ -18,6 +18,7 @@ export default function UploadForm({ source, onUploaded }: { source: PaperSource
   const [file, setFile] = useState<File | null>(null);
   const [text, setText] = useState("");
   const [doi, setDoi] = useState("");
+  const [references, setReferences] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<{ message: string; kind: ErrorKind } | null>(null);
   const fail = (message: string, kind: ErrorKind = "generic") => setError({ message, kind });
@@ -25,16 +26,25 @@ export default function UploadForm({ source, onUploaded }: { source: PaperSource
   async function submit(ev: FormEvent) {
     ev.preventDefault();
     if (busy) return;
-    const filled = [file !== null, text.trim() !== "", doi.trim() !== ""].filter(Boolean).length;
-    if (filled !== 1) return fail(filled === 0 ? "Add a PDF, paste text, or enter a DOI" : "Use only one of PDF, pasted text, or DOI");
+    const filled = [file !== null, text.trim() !== "", doi.trim() !== "", references.trim() !== ""].filter(Boolean).length;
+    if (filled !== 1) return fail(filled === 0 ? "Add a PDF, paste text, enter a DOI, or paste a reference list" : "Use only one of PDF, pasted text, DOI, or reference list");
     if (file && file.size > MAX_BYTES) return fail("PDF must be 20 MB or smaller", "unreadable");
     setError(null);
     setBusy(true);
     try {
-      const { id } = await source.upload(file ? { file } : text.trim() ? { text } : { doi: doi.trim() });
-      onUploaded(id, file ? { kind: "pdf", label: file.name } : text.trim() ? { kind: "text", label: text.trim().replace(/\s+/g, " ").slice(0, 80) } : { kind: "doi", label: doi.trim() });
+      const { id } = await source.upload(file ? { file } : text.trim() ? { text } : references.trim() ? { references } : { doi: doi.trim() });
+      onUploaded(
+        id,
+        file
+          ? { kind: "pdf", label: file.name }
+          : text.trim()
+            ? { kind: "text", label: text.trim().replace(/\s+/g, " ").slice(0, 80) }
+            : references.trim()
+              ? { kind: "references", label: "Reference list" }
+              : { kind: "doi", label: doi.trim() },
+      );
     } catch (e) {
-      fail(e instanceof Error ? e.message : "Upload failed", classifyError(e, { upload: file ? "file" : text.trim() ? "text" : "doi" }));
+      fail(e instanceof Error ? e.message : "Upload failed", classifyError(e, { upload: file ? "file" : text.trim() ? "text" : references.trim() ? "references" : "doi" }));
     } finally {
       setBusy(false);
     }
@@ -58,9 +68,14 @@ export default function UploadForm({ source, onUploaded }: { source: PaperSource
         DOI
         <input className={field} type="text" value={doi} onChange={(e) => setDoi(e.target.value)} />
       </label>
+      <label className="flex flex-col gap-1.5 text-sm text-muted">
+        Just a reference list
+        <textarea className={field} value={references} onChange={(e) => setReferences(e.target.value)} rows={3} aria-describedby="references-help" />
+        <span id="references-help" className="text-[13px]">A bibliography or BibTeX, up to 60 references. Topple checks that each source exists and hasn&apos;t been retracted. It reads no claims and grades nothing.</span>
+      </label>
       </div>
       <Button type="submit" variant="primary" block className="md:justify-self-start" disabled={busy}>
-        {busy ? "Uploading…" : "Build tower"}
+        {busy ? "Uploading…" : references.trim() && !file && !text.trim() && !doi.trim() ? "Check references" : "Build tower"}
       </Button>
       {error && (
         <div className="md:col-span-2">

@@ -19,12 +19,13 @@ export interface Tally {
   unchecked: number;
   conclusionsAtRisk: number;
   conclusions: number;
+  claims: number;
 }
 
 /** Counts for the tally caption and panel. Pass the graph after applyOverrides, plus the scores for it. */
 export function tally(graph: Graph, results: Record<string, BlockResult>): Tally {
   const citations = new Set<string>();
-  const t: Tally = { sources: 0, retracted: 0, notFound: 0, unresolved: 0, webPages: 0, cantVerify: 0, unchecked: 0, conclusionsAtRisk: 0, conclusions: 0 };
+  const t: Tally = { sources: 0, retracted: 0, notFound: 0, unresolved: 0, webPages: 0, cantVerify: 0, unchecked: 0, conclusionsAtRisk: 0, conclusions: 0, claims: 0 };
   for (const n of graph.nodes) {
     if (n.layer === "citation") {
       citations.add(n.id);
@@ -34,6 +35,8 @@ export function tally(graph: Graph, results: Record<string, BlockResult>): Tally
       if (n.status === "unresolved") t.unresolved++;
       if (isWebPage(n)) t.webPages++;
       if (retractionUnchecked(n)) t.unchecked++;
+    } else if (n.layer === "claim") {
+      t.claims++;
     } else if (n.layer === "conclusion") {
       t.conclusions++;
       const state = results[n.id]?.state;
@@ -48,6 +51,9 @@ export function tally(graph: Graph, results: Record<string, BlockResult>): Tally
 
 /** Nothing was looked up at all: "no conclusions at risk" would be a false all-clear. */
 export const nothingChecked = (t: Tally) => t.sources > 0 && t.unresolved === t.sources;
+
+/** Only a reference list was read: sources, with no claims or conclusions above them. */
+export const referencesOnly = (t: Tally) => t.sources > 0 && t.claims === 0 && t.conclusions === 0;
 
 /** Why nothing could be checked, when web pages are part of the reason. */
 export function webPagesNote(t: Tally): string | null {
