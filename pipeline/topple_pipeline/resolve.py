@@ -153,6 +153,27 @@ def _adds_subtitle(title: str, full: str) -> bool:
     return any(_work_title(full[: m.start()]) == _work_title(title) for m in _SUBTITLE_BREAK.finditer(full))
 
 
+TRANSLATED_TITLE_MIN = 80  # normalised characters: shorter titles are too easily shared
+TRANSLATION_SHARE = 0.8  # a translation of the whole title is about as long as it
+TRANSLATION_WORDS = 3  # words with letters outside ASCII; one could be a name
+
+
+def _foreign_words(t: str) -> int:
+    return sum(any(c.isalpha() and not c.isascii() for c in w) for w in t.split())
+
+
+def _before_translation(full: str) -> str | None:
+    """The original title, when `full` is a long title followed by its translation. Some journals
+    register both languages as one title, and a reference prints only one of them."""
+    for m in _SUBTITLE_BREAK.finditer(full):
+        head, tail = full[: m.start()], full[m.end():]
+        size = len(_work_title(head))
+        if (size >= TRANSLATED_TITLE_MIN and len(_norm_title(tail)) >= TRANSLATION_SHARE * size
+                and not _foreign_words(head) and _foreign_words(tail) >= TRANSLATION_WORDS):
+            return head
+    return None
+
+
 # "<data file or supplement>. In: <work it belongs to>"
 _PART_OF = re.compile(r"[.\])]\s+in:\s+", re.IGNORECASE)
 
@@ -453,7 +474,8 @@ async def _title_search(client: httpx.AsyncClient, ref: RefInput, title: str) ->
             return True
         if not _adds_subtitle(title, candidate):
             return False
-        printed = _work_title(candidate) in _norm_title(ref.raw)
+        original = _before_translation(candidate) or candidate
+        printed = _work_title(original) in _norm_title(ref.raw)
         longer = longer or not printed
         return printed
 

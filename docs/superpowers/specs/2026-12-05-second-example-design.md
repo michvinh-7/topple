@@ -56,3 +56,13 @@ The run flagged hidden text: lines reading `a1111111111` in white, left by the P
 template. The scanner now excuses that exact string when its only fault is being white. The scan
 alone was rerun on the PDF and its field replaced in `web/public/papers/hcq.json`; nothing else in
 the saved run was changed.
+
+## Follow-ups the same evening
+
+- The 19 grey claims: 10 had an abstract that did not settle them, 3 had sources with no abstract, 6
+  had no source found. Claims with a source that was read are now shown purple, "Couldn't verify";
+  grey hatching is kept for "Not found". Scores are unchanged.
+- Reference 7 was refused because its registry title adds a French translation. A long title that is
+  printed whole is now matched when all the registry adds is its translation. The saved run was not
+  edited, so it still shows reference 7 as unfound; only a new paid run would change that.
+- Full-text reading is left for after the hackathon: grading and the published figures use abstracts.

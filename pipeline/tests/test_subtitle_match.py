@@ -74,3 +74,42 @@ async def test_a_subtitle_match_is_not_reused_for_a_reference_printing_another_s
     a = await look_up(openalex(one), NO_CR, cache=cache, raw=f"Kim. {one}. 2021.")
     b = await look_up(openalex(two), NO_CR, cache=cache, raw=f"Kim. {two}. 2021.")
     assert (a.title, b.title) == (one, two)
+
+
+# Some journals register a title followed by its translation; a reference prints one language only.
+ENGLISH = ("Workplace infection control procedures and mental health symptoms: "
+           "a cross-sectional survey of health care workers during the pandemic")
+FRENCH = ("Les procédures de contrôle des infections au travail et les symptômes de santé mentale. "
+          "Un sondage transversal des travailleurs de la santé durant la pandémie")
+MAIN_ENGLISH = "Workplace infection control procedures and mental health symptoms"
+
+
+async def translated(record, raw=f"7. {ENGLISH}.", title=MAIN_ENGLISH):
+    net = Net([openalex(record), NO_CR])
+    return await resolve_reference(net.client, store(), ref(raw=raw, title=title, year=2021, venue="CJP"))
+
+
+async def test_a_record_that_adds_only_a_translation_is_found():
+    record = f"{ENGLISH}: {FRENCH}"
+    r = await translated(record)
+    assert (r.found, r.doi, r.title) == ("found", "10.1000/kim", record)
+
+
+async def test_a_translation_is_only_excused_when_the_whole_original_title_is_printed():
+    r = await translated(f"{ENGLISH}: {FRENCH}", raw=f"7. {MAIN_ENGLISH}.")
+    assert (r.found, r.doi) == ("unresolved", None)
+
+
+@pytest.mark.parametrize("tail", [
+    # as long as a translation, but in the same language: it could be a different work
+    "study protocol and statistical analysis plan for the twelve month follow up of the same cohort of workers "
+    "across several provinces and hospitals",
+    # one accented name does not make an English addition a translation
+    "secondary analysis of the Sjögren cohort with a twelve month follow up of the same group of workers "
+    "across several provinces and hospitals",
+    # accented, but far too short to be a translation of the whole title
+    "étude de santé complémentaire",
+], ids=["same-language", "one-accented-name", "too-short"])
+async def test_other_unprinted_additions_are_still_refused(tail):
+    r = await translated(f"{ENGLISH}: {tail}")
+    assert (r.found, r.doi) == ("unresolved", None)
