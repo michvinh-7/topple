@@ -90,7 +90,8 @@ export function TrustView({ summary }: { summary: EvalSummary | null }) {
       <section className="mt-12" aria-labelledby="limits">
         <h2 id="limits" className={H2}>Known limits</h2>
         <ul className={RULED}>
-          <Item title="Abstracts first">A check of a whole paper grades from abstracts. A source with no abstract comes out &quot;can&apos;t verify&quot;. You can then ask again, one link at a time: for articles in Europe PMC&apos;s open-access set, Topple reads the paragraphs closest to the claim; or you can paste a passage, and Topple checks the quote is in your text but can&apos;t confirm the text comes from that source.</Item>
+          <Item title="Abstracts first">A check of a whole paper grades from abstracts. A source with no abstract comes out &quot;can&apos;t verify&quot;. You can then ask again, one link at a time: for articles in Europe PMC&apos;s open-access set, Topple reads the paragraphs closest to the claim; or you can paste a passage for a source that was found, and Topple checks the quote is in your text but can&apos;t confirm the text comes from that source.</Item>
+          <Item title="Web pages aren&apos;t checked">Sources are looked up in research databases. A web page cited as a source is not fetched or graded.</Item>
           <Item title="Can't verify is left out, not counted against anyone">
             Those links are excluded from the score, so missing evidence never props a block up or knocks it down. A claim left unscored is shown purple when a source was found but couldn&apos;t verify it, and hatched grey when no source was found.
           </Item>

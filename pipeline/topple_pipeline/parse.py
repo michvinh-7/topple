@@ -7,6 +7,7 @@ gigabytes inside the extractor.
 
 import asyncio
 import json
+import re
 import sys
 import weakref
 from contextlib import suppress
@@ -109,9 +110,15 @@ def parse_text(text: str) -> ParsedDoc:
     return _assemble([text], [], title)
 
 
+# What export tools write into the title field when nobody chose a title.
+_PLACEHOLDER_TITLE = re.compile(
+    r"(?:microsoft word - .*|(?:untitled|output|new document|document|doc|print|presentation|title)[\s_-]*\d*)",
+    re.IGNORECASE)
+
+
 def _metadata_title(doc: pymupdf.Document) -> str | None:
     title = ((doc.metadata or {}).get("title") or "").strip()
-    if not title or title.lower().endswith((".pdf", ".doc", ".docx")):
+    if not title or title.lower().endswith((".pdf", ".doc", ".docx")) or _PLACEHOLDER_TITLE.fullmatch(title):
         return None
     return title[:MAX_TITLE]
 
