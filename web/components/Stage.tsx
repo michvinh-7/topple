@@ -41,14 +41,20 @@ export default function Stage({
   const why = webPagesNote(t);
   return (
     <div className="stage-wrap flex flex-col">
-      {finding && <p className="m-0 pb-3 text-lg font-semibold leading-snug text-ink sm:text-xl">{finding}</p>}
+      {finding && (
+        <p className={`m-0 pb-4 font-semibold leading-snug text-ink ${compact ? "max-w-[26em] text-[clamp(22px,2.6vw,32px)] tracking-[-0.01em]" : "text-lg sm:text-xl"}`}>
+          {finding}
+        </p>
+      )}
       <div className={`flex flex-col-reverse gap-x-4 gap-y-1 sm:flex-row sm:items-end sm:justify-between ${tabs ? "" : "pb-2"}`}>
         {tabs ?? <span />}
         <p className={`m-0 text-[15px] tabular-nums text-muted sm:pb-2.5 ${finding ? "sm:hidden" : ""}`}>{tallyCaption(t)}</p>
       </div>
-      <div className={`relative border border-solid border-line bg-stage ${tabs ? "rounded-b-lg rounded-tr-lg" : "rounded-lg"}`}>
+      <div
+        className={`relative ${compact ? "" : `border border-solid border-line bg-stage ${tabs ? "rounded-b-lg rounded-tr-lg" : "rounded-lg"}`}`}
+      >
         {compact ? (
-          <div className="px-3.5 md:px-5">
+          <div className="md:px-0">
             <HowToRead
               inStage
               legend={
@@ -67,7 +73,7 @@ export default function Stage({
         )}
         {/* The summary panel is hidden on phones; this reason must not be. */}
         {why && <p className="m-0 px-3.5 pt-3 text-[13px] text-muted sm:hidden">{why}</p>}
-        <div className={`px-3 pb-5 md:pl-[148px] md:pr-5 ${compact ? "pt-2 md:pt-1" : "pt-6 md:pt-8"}`}>{children}</div>
+        <div className={`pb-5 md:pl-[148px] ${compact ? "pt-2 md:pt-1 md:pr-0" : "px-3 pt-6 md:pr-5 md:pt-8"}`}>{children}</div>
         {adjust && <div className="stage-bar">{adjust}</div>}
       </div>
       {(caption || actions) && (

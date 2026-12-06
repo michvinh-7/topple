@@ -93,7 +93,7 @@ export default function PaperView({
           compact={compact}
           adjust={
             compact ? (
-              <div className="flex flex-col gap-3 border-0 border-t border-solid border-line px-3.5 py-3 md:px-5">
+              <div className="flex flex-col gap-3 border-0 border-t border-solid border-line py-3">
                 <Button
                   className="self-start"
                   aria-expanded={adjustOpen}
@@ -103,7 +103,7 @@ export default function PaperView({
                   Ask Claude to adjust
                 </Button>
                 {/* Hidden, not unmounted: a half-typed instruction or a pending proposal survives closing it. */}
-                <div id={adjustId} hidden={!adjustOpen} className="-mx-3.5 -mb-3 md:-mx-5">
+                <div id={adjustId} hidden={!adjustOpen} className="-mb-3">
                   {adjustPanel}
                 </div>
               </div>

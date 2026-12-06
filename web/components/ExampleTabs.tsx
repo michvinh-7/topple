@@ -1,9 +1,9 @@
 import { useEffect, useRef } from "react";
 
 const tab =
-  "inline-flex min-h-11 items-center rounded-t-lg border border-b-0 border-solid px-3 text-sm font-semibold no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent max-sm:px-2.5 max-sm:text-[13px] sm:px-4";
-const on = "border-line bg-stage text-ink";
-const off = "border-transparent bg-transparent text-muted hover:border-line hover:text-ink";
+  "inline-flex min-h-11 items-center rounded-none border-0 border-b-2 border-solid bg-transparent px-1 text-sm font-semibold no-underline transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent max-sm:text-[13px] sm:text-[15px]";
+const on = "border-ink text-ink";
+const off = "border-transparent text-muted hover:text-ink";
 
 /** The example papers as toggle buttons. The hero's button is the one way to the upload section. */
 export default function ExampleTabs({
@@ -22,7 +22,7 @@ export default function ExampleTabs({
     if (takeFocus) current.current?.focus({ preventScroll: true });
   }, [takeFocus]);
   return (
-    <nav aria-label="Example papers" className="flex flex-wrap gap-1">
+    <nav aria-label="Example papers" className="flex flex-wrap gap-x-5 gap-y-1">
       {names.map((name, i) => (
         <button
           key={name}
