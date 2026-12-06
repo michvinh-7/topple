@@ -12,6 +12,7 @@ export default function Stage({
   tabs,
   adjust,
   caption,
+  actions,
   headline,
   children,
 }: {
@@ -22,6 +23,8 @@ export default function Stage({
   adjust?: ReactNode;
   /** Source line under the stage. */
   caption?: ReactNode;
+  /** Buttons at the right of the line under the stage (Export). */
+  actions?: ReactNode;
   /** The result in one sentence, in place of the counts until the reader changes the tower. */
   headline?: string;
   /** The tower. */
@@ -49,7 +52,12 @@ export default function Stage({
         <div className="px-3 pb-5 pt-6 md:pl-[148px] md:pr-5 md:pt-8">{children}</div>
         {adjust && <div className="stage-bar">{adjust}</div>}
       </div>
-      {caption && <p className="m-0 mt-2.5 text-[13px] text-muted">{caption}</p>}
+      {(caption || actions) && (
+        <div className="mt-2.5 flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
+          {caption ? <p className="m-0 min-w-0 flex-1 text-[13px] text-muted">{caption}</p> : <span />}
+          {actions}
+        </div>
+      )}
     </div>
   );
 }

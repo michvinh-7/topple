@@ -44,6 +44,8 @@ Built for SlayHacks 2026 (submissions due Mon 7 Dec 2026, 5:00 pm EST).
 - A whole-paper check grades from abstracts. On a link that can't be verified you can ask again: Topple reads the closest paragraphs of the article if it is in Europe PMC's open-access set, or checks a passage you paste. Either way a verdict needs a word-for-word quote, and nothing changes unless you apply it.
 - Paper text is treated as data, never instructions, and hidden text is flagged on the paper's foundation slab.
 
+**Export:** the Export button under any tower saves a report as Markdown or, through the browser's print dialog, as a PDF. It lists every conclusion, claim and source with its verdict and quote, the changes you made, and the limits.
+
 You can step in when the machine is wrong: change a verdict, flip a source between central and context, pin a score with a reason, reclassify a claim, or type an instruction and let **Ask Claude to adjust** propose a change you preview before accepting. Every change is logged in the report.
 
 ## Status (5 Dec 2026)

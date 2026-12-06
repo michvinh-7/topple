@@ -47,11 +47,11 @@ test("dropped stream shows a reconnect message and keeps the partial tower", () 
   expect(document.querySelectorAll("svg g[data-id]").length).toBe(blocks);
 });
 
-test("live view links the report, unsubscribes on unmount, and surfaces persist failures", async () => {
+test("live view offers an export once checked, unsubscribes on unmount, and surfaces persist failures", async () => {
   const persist = vi.fn().mockRejectedValue(new Error("offline"));
   const { source, emit, unsubscribe } = liveSource({ persist });
   const { unmount } = render(<PaperView graph={emptyGraph()} live={{ source, paperId: "p_1" }} />);
-  expect(screen.getByRole("link", { name: "Download report (Markdown)" })).toHaveAttribute("href", "https://api.test/papers/p_1/report?format=md");
+  expect(screen.getByRole("button", { name: /Export/ })).toBeDisabled();
   emit({ type: "graph", graph: demo });
   await userEvent.click(document.querySelector("svg g[data-id='ref2']")!);
   await userEvent.click(await screen.findByRole("button", { name: /pull/i }));

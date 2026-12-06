@@ -136,3 +136,13 @@ input, textarea { padding: 6px 8px; }
 .stage-bar .adjust-panel button { min-height: 44px; padding: 0 16px; font-weight: 600; }
 .stage-bar .adjust-panel > button:first-of-type:not(:disabled) { background: var(--text); color: var(--ground); border-color: var(--text); }
 .stage-bar .adjust-panel > p, .stage-bar .adjust-panel .adjust-proposal { flex: 0 0 100%; margin: 0; }
+
+/* The exported report: not on screen; when printing, it is the only thing on the page. */
+#report-sheet { display: none; }
+@media print {
+  @page { margin: 14mm; }
+  html, body { background: #fff !important; color: #000 !important; }
+  body > *:not(#report-sheet) { display: none !important; }
+  #report-sheet { display: block; }
+  #report-sheet, #report-sheet * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
