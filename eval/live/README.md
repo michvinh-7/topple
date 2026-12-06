@@ -39,6 +39,24 @@ The results file keeps each claim's full graph, so the grader's quote and reason
 
 A `partly` label should come back `shaky`, a `contradicted` one `unsupported`. About 30 checks cost a few dollars; add `--repeat` and it multiplies. The free checks (structure, hostile text, capped claim counts) run in the normal pipeline tests (`tests/test_live_metrics.py`, `tests/test_live_robustness.py`).
 
+## Uncited claims
+
+`uncited.json` is 24 claims (8 papers, three claims each: faithful, partly right, contradicted) with no citation, the way a chatbot writes. Every sample records the `source_doi` and a `basis` sentence copied from that paper's abstract; the label follows from that sentence. Run it like the other samples:
+
+```sh
+python -m topple_pipeline.live_eval --samples eval/live/uncited.json
+```
+
+Whether the search finds the right paper at all is free to measure (OpenAlex only, no Claude):
+
+```sh
+python -m topple_pipeline.live_retrieval
+```
+
+It searches on the claim's own wording, which is what Topple Live falls back to without a usable keyword query. Result on 2026-12-05: the source paper was found for 11 of 24 claims, and for all 13 misses when a short keyword query was used instead. So the keyword query the extractor writes is what decides these checks.
+
+`label-review.md` lists the nine `edges.jsonl` claims whose labels look arguable, each with the abstract and the grader's reason.
+
 ## Demo result for the extension
 
 `--save-sample extension/static/sample.json --only ai-tutoring` saves a real result as the extension's "Try a sample", replacing the illustrative one. Rebuild the extension afterwards.
