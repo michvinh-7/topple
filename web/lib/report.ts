@@ -2,7 +2,7 @@ import { applyOverrides, type BlockResult, type CitationStatus, type Edge, type 
 import { describeOverride } from "../components/OverrideLog";
 import { couldNotVerify } from "./couldNotVerify";
 import { displayName } from "./names";
-import { fullTextQuote, passageQuote } from "./passage";
+import { argueQuote, fullTextQuote, passageQuote } from "./passage";
 import { referencesOnly, tally, tallyCaption } from "./tally";
 import { VERDICT_WORDS } from "./verdictWords";
 import { isWebPage, webUrl } from "./webSource";
@@ -102,7 +102,8 @@ function linkFor(graph: Graph, e: Edge, source: GraphNode | undefined): ReportLi
   const pair: [string, string] = [e.from, e.to];
   const pasted = passageQuote(graph, pair);
   const full = fullTextQuote(graph, pair);
-  const quote = pasted ?? full ?? str(e.evidence?.quote);
+  const argued = argueQuote(graph, pair);
+  const quote = pasted ?? full ?? argued ?? str(e.evidence?.quote);
   const unverifiable = !e.verdict || e.verdict === "cant_verify";
   let why: string | null = null;
   if (unverifiable && !quote && source) {
@@ -116,7 +117,7 @@ function linkFor(graph: Graph, e: Edge, source: GraphNode | undefined): ReportLi
     role: e.role,
     verdict: e.verdict ? VERDICT_WORDS[e.verdict] : null,
     quote,
-    origin: pasted ? "a passage pasted by the reader" : full ? "the open full text, checked at the reader's request" : null,
+    origin: pasted ? "a passage pasted by the reader" : argued ? "the abstract, after the reader argued the point" : full ? "the open full text, checked at the reader's request" : null,
     why,
     noticeUrl: httpOnly(source?.evidence?.notice_url),
   };

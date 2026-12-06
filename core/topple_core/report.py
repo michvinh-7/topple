@@ -40,7 +40,7 @@ def _named(eg: Graph, nid: str) -> str:
 
 
 # How web/lib/passage.ts opens the reason of a verdict a reader had re-checked on request.
-_RECHECKED = ("From a passage you pasted: ", "From the open full text: ")
+_RECHECKED = ("From a passage you pasted: ", "From the open full text: ", "From the abstract, after you argued: ")
 
 
 def _quote_or_notice(evidence: dict | None, notice: dict | None) -> str | None:

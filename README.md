@@ -46,6 +46,8 @@ Built for SlayHacks 2026 (submissions due Mon 7 Dec 2026, 5:00 pm EST).
 
 **Reference list only:** paste a bibliography or BibTeX instead of a paper to check that each source exists and hasn't been retracted, without reading any claims.
 
+**Argue this:** on any source with a DOI, the Argue this button lets you say what you think the abstract says. Topple reads it again with your reasoning and replies. The verdict moves only if a sentence of the source backs it, so insisting alone changes nothing. It costs one model call and shares the hourly re-check limit.
+
 **Export:** the Export button under any tower saves a report as Markdown or, through the browser's print dialog, as a PDF. It lists every conclusion, claim and source with its verdict and quote, the changes you made, and the limits.
 
 You can step in when the machine is wrong: change a verdict, flip a source between central and context, pin a score with a reason, reclassify a claim, or type an instruction and let **Ask Claude to adjust** propose a change you preview before accepting. Every change is logged in the report.
@@ -55,7 +57,7 @@ You can step in when the machine is wrong: change a verdict, flip a source betwe
 | Part | State |
 |---|---|
 | **Core engine** (`core/`, `core-ts/`) | ✅ Done. Graph contract, weakest-link scoring, overrides, Markdown report. Python and TypeScript parity-tested on shared fixture towers. |
-| **Web app** (`web/`) | ✅ Done. Tower, evidence cards, pull/restore, overrides, Ask Claude to adjust, upload, live progress, full-text and pasted-passage checks, phone layout, bring-your-own-key settings, history, searchable library and trust page. |
+| **Web app** (`web/`) | ✅ Done. Tower, evidence cards, pull/restore, overrides, Ask Claude to adjust, upload, live progress, full-text and pasted-passage checks, arguing a verdict, phone layout, bring-your-own-key settings, history, searchable library and trust page. |
 | **Pipeline service** (`pipeline/`) | ✅ Done. Parse, hidden-text scan, extraction, lookups (OpenAlex, Crossref, PubMed, Europe PMC), retraction checks, grading, runner, API, DOI input, spend cap, rate limits, `topple` CLI. |
 | **Topple Live** (`extension/`) | ✅ Chrome extension for checking claims in text you select. Load it unpacked; see [`extension/README.md`](extension/README.md). |
 | **Example papers** | ✅ The home page shows two real Topple runs (checked 5 Dec): in [one](https://doi.org/10.1186/s12967-023-04582-w) a retraction topples every conclusion; in [the other](https://doi.org/10.1371/journal.pone.0261980) a paper cites a retracted study only as background, so its conclusion holds. |
