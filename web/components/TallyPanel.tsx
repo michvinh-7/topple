@@ -1,4 +1,4 @@
-import type { Tally } from "../lib/tally";
+import { nothingChecked, webPagesNote, type Tally } from "../lib/tally";
 import { Swatch } from "./Legend";
 
 const noun = (n: number, one: string, many: string) => (n === 1 ? one : many);
@@ -12,8 +12,8 @@ export default function TallyPanel({ tally, className = "" }: { tally: Tally; cl
     { n: tally.cantVerify, text: `${tally.cantVerify} ${noun(tally.cantVerify, "link", "links")} can't verify`, bg: "var(--block-unverified)" },
   ].filter((r) => r.n > 0);
   const risk = tally.conclusionsAtRisk > 0;
-  // Nothing was looked up at all: "no conclusions at risk" would be a false all-clear.
-  const nothingChecked = tally.sources > 0 && tally.unresolved === tally.sources;
+  const nothing = nothingChecked(tally);
+  const why = webPagesNote(tally);
   return (
     <section aria-label="What this check found" className={`box-border max-w-[260px] shrink-0 text-right ${className}`}>
       <p className="m-0 mb-2 text-sm font-bold">What this check found</p>
@@ -24,16 +24,17 @@ export default function TallyPanel({ tally, className = "" }: { tally: Tally; cl
             {r.text}
           </li>
         ))}
-        <li className={`font-semibold ${rows.length ? "mt-1" : ""} ${risk ? "text-danger" : nothingChecked ? "text-muted" : "text-ok"}`}>
+        <li className={`font-semibold ${rows.length ? "mt-1" : ""} ${risk ? "text-danger" : nothing ? "text-muted" : "text-ok"}`}>
           {risk
             ? `${tally.conclusionsAtRisk} of ${tally.conclusions} conclusions at risk`
-            : nothingChecked
+            : nothing
               ? "Nothing could be checked"
               : tally.conclusions > 0
               ? "No conclusions at risk"
               : "No conclusions yet"}
         </li>
       </ul>
+      {why && <p className="m-0 mt-1 text-[13px] text-muted">{why}</p>}
     </section>
   );
 }

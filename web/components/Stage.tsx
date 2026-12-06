@@ -2,7 +2,7 @@
 
 import { useMemo, type ReactNode } from "react";
 import { applyOverrides } from "@topple/core";
-import { tally, tallyCaption } from "../lib/tally";
+import { tally, tallyCaption, webPagesNote } from "../lib/tally";
 import type { TowerState } from "../lib/towerState";
 import Legend from "./Legend";
 import TallyPanel from "./TallyPanel";
@@ -31,6 +31,7 @@ export default function Stage({
   // The sentence describes the check as it came out; after a pull or an edit only the live counts are true.
   const untouched = (state.graph.overrides ?? []).length === 0 && (state.graph.pulled ?? []).length === 0;
   const finding = untouched ? headline : undefined;
+  const why = webPagesNote(t);
   return (
     <div className="stage-wrap flex flex-col">
       {finding && <p className="m-0 pb-3 text-lg font-semibold leading-snug text-ink sm:text-xl">{finding}</p>}
@@ -43,6 +44,8 @@ export default function Stage({
           <Legend />
           <TallyPanel tally={t} className="hidden sm:block" />
         </div>
+        {/* The summary panel is hidden on phones; this reason must not be. */}
+        {why && <p className="m-0 px-3.5 pt-3 text-[13px] text-muted sm:hidden">{why}</p>}
         <div className="px-3 pb-5 pt-6 md:pl-[148px] md:pr-5 md:pt-8">{children}</div>
         {adjust && <div className="stage-bar">{adjust}</div>}
       </div>

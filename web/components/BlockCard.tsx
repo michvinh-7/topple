@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { applyOverrides, type CitationStatus, type Edge, type GraphNode, type Override, type Verdict } from "@topple/core";
+import { isWebPage, webUrl } from "../lib/webSource";
 import { couldNotVerify } from "../lib/couldNotVerify";
 import type { TowerState } from "../lib/towerState";
 import { displayName } from "../lib/names";
@@ -86,7 +87,19 @@ function RetractedPanel({ url }: { url: string | null }) {
 }
 
 /** What was and wasn't read for a link with no verdict, in the order the checks happen. */
+const WEB_NOT_CHECKED = "Topple doesn't check web pages yet, so nothing was read.";
+
+function PageLink({ source }: { source: GraphNode }) {
+  const url = webUrl(source);
+  return url ? (
+    <p className="m-0 mt-1">
+      <a href={url} target="_blank" rel="noopener noreferrer" className="font-semibold text-accent underline">Open the page</a>
+    </p>
+  ) : null;
+}
+
 function whyUnverified(source: GraphNode, reason: string): [string, string] {
+  if (isWebPage(source)) return [WEB_NOT_CHECKED, "It looks sources up in research databases only."];
   if (source.status === "unresolved") return ["This source couldn't be matched in the registries, so nothing was read.", ""];
   if (source.status === "not_found") return ["No work was found for this reference, so nothing was read.", ""];
   if (reason.startsWith("No abstract")) return ["Topple found no abstract for this source, so nothing was read.", ""];
@@ -110,6 +123,7 @@ function CantVerifyPanel({ source, reason }: { source: GraphNode; reason: string
       <p className="m-0 mt-1">{what}</p>
       {why && <p className="m-0 mt-1">{why}</p>}
       <p className="m-0 mt-1">It is left out of the score and never props this block up or knocks it down.</p>
+      {isWebPage(source) && <PageLink source={source} />}
       {source.doi && (
         <p className="m-0 mt-1">
           <a href={doiUrl(source.doi)} target="_blank" rel="noopener noreferrer" className="font-semibold text-accent underline">Open the source</a>
@@ -166,11 +180,12 @@ export default function BlockCard({ state, id, sinking, onPull, onRestore, onClo
   if (!node) return null;
   const apiUrl = process.env.NEXT_PUBLIC_API_URL;
   const claimText = node.layer === "claim" && node.kind !== "own_data" ? node.text : null;
-  // A retracted or missing source stays sunk whatever a passage says, so there is nothing to ask.
+  // A retracted or missing source stays sunk whatever a passage says, and one that was never matched has
+  // no score for a verdict to count towards, so for these there is nothing to ask.
   const canPaste = (e: Edge, src: GraphNode | undefined) =>
-    src?.layer === "citation" && src.status !== "retracted" && src.status !== "not_found" && e.verdict !== "supported";
+    src?.layer === "citation" && !["retracted", "not_found", "unresolved"].includes(src.status ?? "") && e.verdict !== "supported";
   const canReadFullText = (e: Edge, src: GraphNode | undefined) =>
-    canPaste(e, src) && !!src?.doi && src.status !== "unresolved" && (!e.verdict || e.verdict === "cant_verify");
+    canPaste(e, src) && !!src?.doi && (!e.verdict || e.verdict === "cant_verify");
   const result = state.results[id];
   const incoming = applied.edges.filter((e) => e.to === id);
   const above = applied.edges.filter((e) => e.from === id).map((e) => displayName(byId.get(e.to), e.to));
@@ -252,6 +267,12 @@ export default function BlockCard({ state, id, sinking, onPull, onRestore, onClo
                   ? STATUS_WORDS[node.status]
                   : "Unresolved"}
             </p>
+            {isWebPage(node) && (
+              <div className="mt-2 text-sm text-muted">
+                <p className="m-0">{WEB_NOT_CHECKED}</p>
+                <PageLink source={node} />
+              </div>
+            )}
             {retractionUnchecked(node) && (
               <p className="m-0 mt-2 text-sm text-muted">
                 {node.doi
@@ -273,7 +294,7 @@ export default function BlockCard({ state, id, sinking, onPull, onRestore, onClo
         )
       )}
 
-      {layer === "citation" && evidenceText(node, "lookup_reason") && (
+      {layer === "citation" && !isWebPage(node) && evidenceText(node, "lookup_reason") && (
         <Section title="Why it wasn't recognised">
           <p className="m-0 [overflow-wrap:anywhere]">{evidenceText(node, "lookup_reason")}</p>
         </Section>

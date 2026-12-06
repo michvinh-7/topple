@@ -29,7 +29,8 @@ export default function EdgeOverrides({ edge, source, onApply }: EdgeOverridesPr
           </Button>
         }
       >
-        {source?.layer === "citation" && (
+        {/* A source nobody matched has no score, so a verdict on it would change nothing. */}
+        {source?.layer === "citation" && source.status !== "unresolved" && (
           <>
             <DropdownLabel>Change verdict to</DropdownLabel>
             {VERDICTS.map(([verdict, label]) => (

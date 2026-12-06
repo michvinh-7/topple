@@ -52,3 +52,13 @@ def test_parse_text_long_first_line_has_no_title_and_blank_raises():
     assert parse_text("x" * 121).title is None
     with pytest.raises(ParseError, match="Couldn't read any text"):
         parse_text("   \n ")
+
+
+@pytest.mark.parametrize("junk", ["output", "Untitled", "untitled-2", "Document1", "New Document", "Microsoft Word - Document1"])
+def test_a_placeholder_metadata_title_gives_way_to_the_heading_on_the_page(junk):
+    assert parse_pdf(pdfs.build_pdf(metadata_title=junk)).title == pdfs.TITLE
+
+
+@pytest.mark.parametrize("real", ["Output gaps in the euro area", "Document retrieval at scale"])
+def test_a_real_title_starting_with_such_a_word_is_kept(real):
+    assert parse_pdf(pdfs.build_pdf(metadata_title=real)).title == real
