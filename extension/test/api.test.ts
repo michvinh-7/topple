@@ -79,3 +79,30 @@ describe("settings", () => {
     expect(resolveTheme(undefined, true)).toBe("dark");  // settings saved before themes existed
   });
 });
+
+describe("what the panel says when the server says no", () => {
+  const refuse = (status: number, detail: string) => vi.fn(async () => new Response(JSON.stringify({ detail }), { status }));
+
+  it("explains the hourly limit and where the earlier results are", async () => {
+    const f = refuse(429, "You've run 30 claim checks this hour — try again later");
+    await expect(checkClaims(S, TEXT, f as unknown as typeof fetch)).rejects.toThrow(/30 claim checks this hour.*History/s);
+  });
+
+  it("explains that the shared budget is used up and that an own key isn't counted against it", async () => {
+    const f = refuse(503, "Daily checking budget reached — try again tomorrow, or explore the demo paper");
+    await expect(checkClaims(S, TEXT, f as unknown as typeof fetch)).rejects.toThrow(/own Anthropic or Gemini key in Settings/);
+  });
+
+  it("says a busy server is only busy", async () => {
+    const f = refuse(503, "We're busy right now — try again in a few minutes");
+    await expect(checkClaims(S, TEXT, f as unknown as typeof fetch)).rejects.toThrow("We're busy right now — try again in a few minutes");
+  });
+
+  it("no longer tells a visitor of the hosted server to start one", async () => {
+    const f = vi.fn(async () => { throw new TypeError("Failed to fetch"); });
+    const hosted = { ...S, apiUrl: "https://topple-pipeline.onrender.com" };
+    const err = (await checkClaims(hosted, TEXT, f as unknown as typeof fetch).then(() => null, (e: unknown) => e)) as Error;
+    expect(err.message).toContain("Couldn't reach the Topple server at https://topple-pipeline.onrender.com");
+    expect(err.message).not.toContain("topple serve");
+  });
+});

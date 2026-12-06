@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { LIVE_CREDIT, LIVE_DECK_URL, REPO_URL } from "../lib/site";
+import { LIVE_CREDIT, LIVE_DECK_URL, LIVE_ZIP_URL, REPO_URL } from "../lib/site";
 import { btnPrimary, btnSecondary } from "./SiteHeader";
 import { LEDE, RULED, RULED_ITEM, SECTION_TITLE } from "../lib/styles";
 
@@ -100,19 +100,22 @@ export default function LiveShowcase() {
 
       <section id="install" className="scroll-mt-6 pb-10" aria-labelledby="install-h">
         <h2 id="install-h" className={`${SECTION_TITLE} mb-4`}>Install it</h2>
-        <p className="m-0 mb-3 text-muted">It isn&apos;t on the Chrome Web Store yet, so you load it from the repository:</p>
+        <p className="m-0 mb-3 text-muted">It isn&apos;t on the Chrome Web Store yet, so you load it yourself. It takes a minute and needs no coding:</p>
         <ol className="m-0 flex list-decimal flex-col gap-1.5 pl-5">
           <li>
-            Get the code from <a href={REPO_URL} className="text-accent">the repository</a>, then run <code className="font-mono text-sm">npm ci</code> and <code className="font-mono text-sm">npm run build -w extension</code>.
+            <a href={LIVE_ZIP_URL} download className="font-semibold text-accent">Download Topple Live (zip)</a> and unzip it. You get a folder called <code className="font-mono text-sm">topple-live</code>.
           </li>
           <li>
-            In Chrome, open <code className="font-mono text-sm">chrome://extensions</code> and turn on Developer mode.
+            In Chrome (or Edge or Brave), open <code className="font-mono text-sm">chrome://extensions</code> and turn on Developer mode.
           </li>
           <li>
-            Choose Load unpacked and pick <code className="font-mono text-sm">extension/dist</code>.
+            Choose Load unpacked and pick the <code className="font-mono text-sm">topple-live</code> folder.
           </li>
-          <li>Open the side panel and choose Try a sample to see a check with no server, or open Settings to point it at a server or your own Anthropic or Gemini key.</li>
+          <li>Select some text on any page, right-click, and choose Check claims with Topple. Or open the side panel and choose Try a sample to see a check first.</li>
         </ol>
+        <p className="m-0 mt-4 text-sm text-muted">
+          It sends the text you check to the public Topple server, which passes it to Claude and to scholarly databases, and keeps no copy. To use your own server or your own Anthropic or Gemini key, open the extension&apos;s Settings. Developers can build it from <a href={REPO_URL} className="text-accent">the repository</a> instead. Checks are limited to 30 an hour per visitor.
+        </p>
       </section>
 
       <footer className="flex flex-wrap justify-between gap-4 border-0 border-t border-solid border-line pb-12 pt-6 text-[13px] text-muted">

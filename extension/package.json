@@ -6,7 +6,8 @@
   "scripts": {
     "build": "node build.mjs",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit -p tsconfig.json"
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "pack": "node pack.mjs"
   },
   "dependencies": {
     "@topple/core": "file:../core-ts"

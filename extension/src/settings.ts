@@ -2,7 +2,9 @@
 import type { Settings, Theme } from "./api";
 
 // Dark by default, like the web app.
-export const DEFAULT_SETTINGS: Settings = { apiUrl: "http://localhost:8000", provider: "", apiKey: "", theme: "dark" };
+// The public Topple server, so a downloaded copy works at once. Settings can point at your own server or key.
+export const DEFAULT_API_URL = "https://topple-pipeline.onrender.com";
+export const DEFAULT_SETTINGS: Settings = { apiUrl: DEFAULT_API_URL, provider: "", apiKey: "", theme: "dark" };
 const KEY = "settings";
 
 /** A clean base URL (scheme + host + optional path, no trailing slash), or null if unusable. */
