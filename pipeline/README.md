@@ -4,7 +4,7 @@ FastAPI service that turns an uploaded paper (PDF, pasted text or a DOI) into a 
 
 ## Endpoints
 
-`GET /healthz`, `POST /claims/check` and `POST /claims/passage` (below), `POST /papers`, `GET /papers/{id}/events` (server-sent events), `GET /papers/{id}/graph`, `GET /papers/{id}/report`, `POST /papers/{id}/pull`, `POST /papers/{id}/override`, `PUT /papers/{id}/overrides`, `GET /library` and `POST /library/{id}/open` (below). Request and event shapes are defined in [`contract/events.md`](../contract/events.md).
+`GET /healthz`, `POST /claims/check`, `POST /claims/passage` and `POST /sources/fulltext` (below), `POST /papers`, `GET /papers/{id}/events` (server-sent events), `GET /papers/{id}/graph`, `GET /papers/{id}/report`, `POST /papers/{id}/pull`, `POST /papers/{id}/override`, `PUT /papers/{id}/overrides`, `GET /library` and `POST /library/{id}/open` (below). Request and event shapes are defined in [`contract/events.md`](../contract/events.md).
 
 ## Library (search finished papers)
 
@@ -15,6 +15,10 @@ FastAPI service that turns an uploaded paper (PDF, pasted text or a DOI) into a 
 ## Re-check against a pasted passage
 
 `POST /claims/passage` with `{"claim": "...", "passage": "..."}` (claim up to 2,000 characters, passage up to 6,000) grades that one claim against the pasted text, with the same prompt and word-for-word quote check as abstracts, and answers `{"verdict", "quote", "reason"}`. Nothing is cached or stored. The web app applies an accepted verdict as a `set_verdict` override. Limits: 20 per IP per hour, the daily spend cap on the site's key, and the visitor's own key headers work.
+
+## Re-check against the open full text
+
+`POST /sources/fulltext` with `{"claim": "...", "doi": "..."}` looks the DOI up in Europe PMC's open-access set, picks up to 6,000 characters of the article's paragraphs by the words and figures they share with the claim, and grades those like a pasted passage. It answers `{"verdict", "quote", "reason", "section", "url"}`, 404 when there is no open full text and 502 when Europe PMC can't be reached. Nothing is cached or stored. It shares the pasted-passage limit. Whole-paper runs still read abstracts only.
 
 ## Claim checks for short text (Topple Live)
 

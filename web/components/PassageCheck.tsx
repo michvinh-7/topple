@@ -1,17 +1,12 @@
 "use client";
 
 import { useId, useState } from "react";
-import type { Edge, Override, Verdict } from "@topple/core";
+import type { Edge, Override } from "@topple/core";
 import { checkPassage, passageOverride, type PassageResult } from "../lib/passage";
+import { VERDICT_WORDS } from "../lib/verdictWords";
 import { Button } from "./ui/button";
 
 const MAX_PASSAGE = 6000;
-const WORDS: Record<Verdict, string> = {
-  supported: "Supported",
-  partly: "Partly supported",
-  contradicted: "Contradicted",
-  cant_verify: "Can't verify",
-};
 
 export interface PassageCheckProps {
   apiUrl: string;
@@ -80,7 +75,7 @@ export default function PassageCheck({ apiUrl, claim, edge, onApply }: PassageCh
       {error && <p role="alert" className="m-0 text-danger">{error}</p>}
       {result && (
         <div role="status" className="flex flex-col gap-2">
-          <p className="m-0 font-semibold">{WORDS[result.verdict]}</p>
+          <p className="m-0 font-semibold">{VERDICT_WORDS[result.verdict]}</p>
           {result.quote && <blockquote className="m-0 border-0 border-l-2 border-solid border-accent pl-3 font-serif italic">{`“${result.quote}”`}</blockquote>}
           {result.reason && <p className="m-0 text-muted">{result.reason}</p>}
           {result.verdict === "cant_verify" || !result.quote ? (

@@ -39,7 +39,8 @@ def _named(eg: Graph, nid: str) -> str:
     return f"{_label(node) if node else _safe(nid)} ({_safe(nid)})"
 
 
-_PASTED = "From a passage you pasted: "
+# How web/lib/passage.ts opens the reason of a verdict a reader had re-checked on request.
+_RECHECKED = ("From a passage you pasted: ", "From the open full text: ")
 
 
 def _quote_or_notice(evidence: dict | None, notice: dict | None) -> str | None:
@@ -69,16 +70,16 @@ def _source_line(eg: Graph, pins: dict[str, float], cid: str, edges: list, paste
     else:
         desc = worst.verdict if worst else "weak"
     line = f"  - {_named(eg, cid)} — {desc}"
-    # a verdict taken from a reader's pasted passage must not sit beside the abstract's quote
+    # a verdict taken from a re-check must not sit beside the abstract's quote
     shown = None if worst is None or (worst.from_, worst.to) in pasted else worst.evidence
     extra = _quote_or_notice(shown, node.evidence)
     return f"{line}, {extra}" if extra else line
 
 
 def _pasted_links(g: Graph) -> set:
-    """Links whose current verdict came from a passage a reader pasted (web/lib/passage.ts writes the reason)."""
+    """Links whose current verdict came from a re-check: a pasted passage or the open full text."""
     last = {tuple(o.edge): o for o in g.overrides if o.op == "set_verdict" and o.edge}
-    return {edge for edge, o in last.items() if o.by == "claude" and (o.reason or "").startswith(_PASTED)}
+    return {edge for edge, o in last.items() if o.by == "claude" and (o.reason or "").startswith(_RECHECKED)}
 
 
 def _override_line(o: Override) -> str:

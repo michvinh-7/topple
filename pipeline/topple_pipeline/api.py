@@ -34,10 +34,11 @@ from topple_pipeline.byok import CORS_HEADERS, H_ADMIN, RunConfig, read_run_conf
 from topple_pipeline.claims import MAX_INPUT_CHARS, ClaimsChecker, ClaimsError
 from topple_pipeline.claude import ClaudeClient, ClaudeError, SpendMeter, run_scope
 from topple_pipeline.config import Settings, set_contact_override
+from topple_pipeline.fulltext import ARTICLE, clean_doi, open_full_text, section_of, select_passage
 from topple_pipeline.gemini import GeminiClient
 from topple_pipeline.doi_input import FETCH_FAILED, DoiInputError, fetch_open_pdf
 from topple_pipeline.grade import MAX_ABSTRACT, MAX_CLAIM, grade_passage
-from topple_pipeline.http import make_client
+from topple_pipeline.http import UpstreamError, make_client
 from topple_pipeline.resolve import CACHE_TTL, normalise_doi
 from topple_pipeline.runner import EventBus, Runner
 from topple_pipeline.library import matches, summarize
@@ -67,6 +68,7 @@ CLAIMS_RATE_LIMIT = 30  # short-text checks per IP per hour (Topple Live); separ
 CLAIMS_CONCURRENCY = 3
 CLAIMS_RUN_BUDGET_USD = 0.50
 CLAIMS_TIMEOUT_S = 120.0
+FULL_TEXT_TIMEOUT_S = 40.0  # search and download from Europe PMC together
 PASSAGE_RATE_LIMIT = 20  # pasted-passage re-checks per IP per hour (one grading call each)
 
 ID_RE = re.compile(r"(?:p_[A-Za-z0-9_-]{12}|demo)")
@@ -572,12 +574,11 @@ def create_app(settings: Settings, store: Store | None = None, client: httpx.Asy
                                    "cost_usd": round(llm.meter.run_spent(), 4)}
                 return result
 
-    # ---- one claim against a passage the reader pasted --------------------------
+    # ---- one claim, re-checked on request: a pasted passage or the open full text ----
     passage_hits: dict[str, list[float]] = {}
 
-    @app.post("/claims/passage")
-    async def check_passage(request: Request):
-        """Grade one claim against pasted text. Stateless: the web app applies the verdict as an override."""
+    async def recheck_request(request: Request, fields: tuple[str, str], shape: str) -> tuple[RunConfig | None, str, str]:
+        """The checks both re-checks share: a usable key, a JSON body with two non-empty strings."""
         cfg = read_run_config(request, settings)
         if cfg is None and not settings.anthropic_api_key:
             raise HTTPException(503, "Checking isn't available right now")
@@ -585,18 +586,20 @@ def create_app(settings: Settings, store: Store | None = None, client: httpx.Asy
             raise HTTPException(503, SPEND_FULL)
         ctype = request.headers.get("content-type", "").split(";")[0].strip().lower()
         if ctype != "application/json":
-            raise HTTPException(415, "Send JSON: {\"claim\": \"...\", \"passage\": \"...\"}")
+            raise HTTPException(415, f"Send JSON: {shape}")
         try:
             body = json.loads(await request.body())
         except (ValueError, UnicodeDecodeError):
             raise HTTPException(400, JSON_INVALID) from None
-        claim, passage = (body.get(k) if isinstance(body, dict) else None for k in ("claim", "passage"))
-        if not all(isinstance(v, str) and v.strip() for v in (claim, passage)):
-            raise HTTPException(400, "Send the claim and the passage")
-        if len(claim) > MAX_CLAIM:
+        first, second = (body.get(k) if isinstance(body, dict) else None for k in fields)
+        if not all(isinstance(v, str) and v.strip() for v in (first, second)):
+            raise HTTPException(400, f"Send the {fields[0]} and the {fields[1]}")
+        if len(first) > MAX_CLAIM:
             raise HTTPException(413, "That claim is too long")
-        if len(passage) > MAX_ABSTRACT:
-            raise HTTPException(413, f"Paste at most {MAX_ABSTRACT} characters")
+        return cfg, first.strip(), second
+
+    def count_recheck(request: Request) -> None:
+        """One grading call each, so the two re-checks share one hourly limit per visitor."""
         ip = _client_ip(request, settings.trusted_proxy_hops)
         now = time.monotonic()
         hits = [t for t in passage_hits.get(ip, []) if now - t < 3600]
@@ -607,20 +610,63 @@ def create_app(settings: Settings, store: Store | None = None, client: httpx.Asy
             for k in sorted(passage_hits, key=lambda k: passage_hits[k][-1])[:1000]:
                 passage_hits.pop(k, None)
 
+    def recheck_model(cfg: RunConfig | None):
         if cfg is None:
-            llm, model = claude, settings.grade_model_public
-        else:
-            own_meter = SpendMeter(store, settings.daily_spend_cap_usd, to_store=False)
-            llm = (GeminiClient if cfg.provider == "gemini" else ClaudeClient)(client, cfg.api_key, own_meter)
-            model = cfg.grade_model or settings.grade_model_public
+            return claude, settings.grade_model_public
+        own_meter = SpendMeter(store, settings.daily_spend_cap_usd, to_store=False)
+        llm = (GeminiClient if cfg.provider == "gemini" else ClaudeClient)(client, cfg.api_key, own_meter)
+        return llm, cfg.grade_model or settings.grade_model_public
+
+    async def grade_text(llm, model: str, claim: str, text: str):
+        with run_scope():
+            result = await grade_passage(llm, model, claim, text)
+        if result.unavailable:
+            raise HTTPException(502, "Claude couldn't check that text — try again")
+        return result
+
+    @app.post("/claims/passage")
+    async def check_passage(request: Request):
+        """Grade one claim against pasted text. Stateless: the web app applies the verdict as an override."""
+        cfg, claim, passage = await recheck_request(request, ("claim", "passage"),
+                                                    "{\"claim\": \"...\", \"passage\": \"...\"}")
+        if len(passage) > MAX_ABSTRACT:
+            raise HTTPException(413, f"Paste at most {MAX_ABSTRACT} characters")
+        count_recheck(request)
+        llm, model = recheck_model(cfg)
         if claim_slots.locked():
             raise HTTPException(503, BUSY)
         async with claim_slots:
-            with run_scope():
-                result = await grade_passage(llm, model, claim.strip(), passage)
-        if result.unavailable:
-            raise HTTPException(502, "Claude couldn't check that passage — try again")
+            result = await grade_text(llm, model, claim, passage)
         return {"verdict": result.verdict, "quote": result.quote, "reason": result.reason}
+
+    @app.post("/sources/fulltext")
+    async def check_full_text(request: Request):
+        """Grade one claim against the cited article's open full text. Stateless, like a pasted passage."""
+        cfg, claim, raw_doi = await recheck_request(request, ("claim", "doi"),
+                                                    "{\"claim\": \"...\", \"doi\": \"...\"}")
+        doi = clean_doi(raw_doi)
+        if doi is None:
+            raise HTTPException(400, "That isn't a DOI")
+        count_recheck(request)
+        llm, model = recheck_model(cfg)
+        if claim_slots.locked():
+            raise HTTPException(503, BUSY)
+        async with claim_slots:
+            try:
+                held = await asyncio.wait_for(open_full_text(client, doi), FULL_TEXT_TIMEOUT_S)
+            except (UpstreamError, TimeoutError):
+                raise HTTPException(502, "Europe PMC couldn't be reached — try again, or paste a passage") from None
+            if held is None:
+                raise HTTPException(404, "Europe PMC has no open full text for this source. You can paste a passage.")
+            pmcid, parts = held
+            url = f"{ARTICLE}{pmcid}"
+            chosen = select_passage(claim, parts)
+            if not chosen:
+                return {"verdict": "cant_verify", "quote": None, "section": None, "url": url,
+                        "reason": "No part of the article shares enough with the claim to be worth checking."}
+            result = await grade_text(llm, model, claim, "\n\n".join(text for _, text in chosen))
+        return {"verdict": result.verdict, "quote": result.quote, "reason": result.reason,
+                "section": section_of(result.quote, chosen) if result.quote else None, "url": url}
 
     # ---- library: finished DOI papers anyone can search and open -----------------
 
