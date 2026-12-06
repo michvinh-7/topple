@@ -1219,3 +1219,33 @@ async def test_a_reference_list_cannot_come_with_something_else(rig):
 async def test_a_reference_list_has_the_text_size_limit(rig):
     r = await rig.http.post("/papers", json={"references": "x" * 200_001})
     assert r.status_code == 413
+
+
+async def test_a_grey_source_can_be_pinned_or_pulled_and_both_stay_saved(rig):
+    """A reader sets an unresolved source's colour from a pasted passage (a pin), or removes it (a pull). Both are saved
+    on the paper, so reopening it shows the same tower."""
+    g = mock_graph()
+    src = next(n for n in g.nodes if n.layer == "citation" and any(e.from_ == n.id for e in g.edges))
+    src.status, src.health = "unresolved", None
+    g.stability = {nid: r.score for nid, r in compute_stability(g).items()}
+    pid = rig.store.create_paper("text", "pasted", None, "claude-sonnet-5-5")
+    rig.store.save_graph(pid, g)
+    rig.store.set_status(pid, "done")
+    claim = next(e.to for e in g.edges if e.from_ == src.id)
+
+    start = (await rig.http.get(f"/papers/{pid}/graph")).json()
+    pin = {"op": "pin", "by": "user", "node": src.id, "value": 0.7, "reason": "From a passage you pasted: “It stated so.”"}
+    pinned = await rig.http.post(f"/papers/{pid}/override", json={"ops": [pin]})
+    assert pinned.status_code == 200 and pinned.json()["overrides"] == [pin]
+    # A grey source has no score of its own; the pin gives it one, and the claims that rest on it move with it.
+    assert pinned.json()["stability"][src.id] == 0.7
+    assert pinned.json()["stability"] != start["stability"]
+
+    reopened = (await rig.http.get(f"/papers/{pid}/graph")).json()
+    assert reopened["overrides"] == [pin] and reopened["stability"] == pinned.json()["stability"]
+
+    removed = await rig.http.post(f"/papers/{pid}/pull", json={"node": src.id, "pulled": True})
+    assert removed.status_code == 200
+    again = (await rig.http.get(f"/papers/{pid}/graph")).json()
+    assert again["pulled"] == [src.id] and again["overrides"] == [pin]
+    assert again["stability"][src.id] == 0.0 and claim in again["stability"]

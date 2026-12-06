@@ -9,6 +9,7 @@ import OverrideLog from "./OverrideLog";
 import OverrideMenu from "./OverrideMenu";
 import ArgueBox from "./ArgueBox";
 import FullTextCheck from "./FullTextCheck";
+import GreyPassage from "./GreyPassage";
 import PassageCheck from "./PassageCheck";
 import { Badge, type BadgeTone } from "./ui/badge";
 import { Button } from "./ui/button";
@@ -191,6 +192,12 @@ export default function BlockCard({ state, id, sinking, onPull, onRestore, onClo
   // Any verdict can be disputed, so unlike a pasted passage this is offered on a supported link too.
   const canArgue = (src: GraphNode | undefined) =>
     src?.layer === "citation" && !["retracted", "not_found", "unresolved"].includes(src.status ?? "") && !!src.doi;
+  // The claims a grey source backs, for grading a pasted passage against one of them.
+  const backs = applied.edges
+    .filter((e) => e.from === id)
+    .map((e) => byId.get(e.to))
+    .filter((n): n is GraphNode => n?.layer === "claim" && n.kind !== "own_data" && !!n.text)
+    .map((n) => ({ id: n.id, text: n.text! }));
   const result = state.results[id];
   const incoming = applied.edges.filter((e) => e.to === id);
   const above = applied.edges.filter((e) => e.from === id).map((e) => displayName(byId.get(e.to), e.to));
@@ -298,6 +305,18 @@ export default function BlockCard({ state, id, sinking, onPull, onRestore, onClo
             )}
           </Section>
         )
+      )}
+
+      {layer === "citation" && node.status === "unresolved" && !isWebPage(node) && apiUrl && backs.length > 0 && !pulled && (
+        <Section title="Set its colour from a passage">
+          <p className="m-0 mb-2 text-sm text-muted">
+            This source has no score because it couldn&apos;t be matched. Paste a passage from it and Topple will suggest a colour, or removing it. You decide.
+          </p>
+          <GreyPassage apiUrl={apiUrl} id={id} claims={backs} onApply={onApply} onPull={onPull} />
+        </Section>
+      )}
+      {layer === "citation" && node.status === "not_found" && (
+        <p className="m-0 mt-4 text-sm text-muted">No work was found for this reference. A pasted passage can&apos;t change that, but you can pull it to see the tower without it.</p>
       )}
 
       {layer === "citation" && !isWebPage(node) && evidenceText(node, "lookup_reason") && (
