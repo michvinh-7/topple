@@ -29,3 +29,4 @@ docs/topple-winning-plan.pdf
 
 # generated hidden-text eval PDFs (python -m topple_pipeline.hidden_corpus)
 eval/hidden/
+screenshots/
