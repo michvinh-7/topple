@@ -177,6 +177,7 @@ export default function Block({
           Own data
         </text>
       )}
+      <rect className="focus-ring" data-focus-ring="true" x={x - 3} y={y - 3} width={w + 6} height={h + 6} rx={7} />
       </motion.g>
     </g>
   );
