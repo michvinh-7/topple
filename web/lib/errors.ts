@@ -14,7 +14,7 @@ export type ErrorKind = "unavailable" | "limit" | "lost" | "unreadable" | "hidde
  * Map a real condition to a banner. Only conditions that exist today: HTTP 429 (rate limit), 503 and a network
  * failure (unavailable), 400/413/415 on a PDF upload (unreadable file), and the stream's lost-connection message.
  */
-export function classifyError(error: unknown, ctx: { upload?: "file" | "text" | "doi" } = {}): ErrorKind {
+export function classifyError(error: unknown, ctx: { upload?: "file" | "text" | "doi" | "references" } = {}): ErrorKind {
   if (error instanceof ApiError) {
     if (error.status === 429) return "limit";
     if (error.status === 503) return "unavailable";

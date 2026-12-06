@@ -25,7 +25,7 @@ MOCK = Path(__file__).resolve().parents[2] / "fixtures" / "towers" / "mock_tower
 ORIGIN = "http://localhost:3000"
 TEXT = "Sparse Attention\n\nSome body text of the paper."
 SPEND_FULL = "Daily checking budget reached — try again tomorrow, or explore the demo paper"
-EXACTLY_ONE = "Send exactly one of: a PDF file, pasted text, or a DOI"
+EXACTLY_ONE = "Send exactly one of: a PDF file, pasted text, a DOI, or a reference list"
 
 
 @pytest.fixture(autouse=True)
@@ -1200,3 +1200,22 @@ async def test_orphan_upload_sweep(tmp_path):
         pass
     assert not old.exists()
     assert kept.exists() and fresh.exists() and other.exists()
+
+
+async def test_a_reference_list_is_accepted_as_its_own_kind(rig):
+    r = await rig.http.post("/papers", json={"references": "[1] Smith J. 2020. A study. Journal."})
+    assert r.status_code == 200
+    row = rig.store.get_paper(r.json()["id"])
+    assert row.source_kind == "references" and "Smith" not in row.source_ref
+
+
+async def test_a_reference_list_cannot_come_with_something_else(rig):
+    r = await rig.http.post("/papers", json={"references": "[1] x", "text": "y"})
+    assert r.status_code == 400 and r.json()["detail"] == EXACTLY_ONE
+    r = await rig.http.post("/papers", json={"references": 5})
+    assert r.status_code == 400
+
+
+async def test_a_reference_list_has_the_text_size_limit(rig):
+    r = await rig.http.post("/papers", json={"references": "x" * 200_001})
+    assert r.status_code == 413

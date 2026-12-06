@@ -7,7 +7,7 @@ export interface PaperSource {
   getGraph(id: string): Promise<Graph>;
   /** Delivers server events and client warnings; terminal errors (server `error`, lost connection, invalid final graph) close it. */
   subscribe(id: string, on: (e: StreamEvent) => void): () => void;
-  upload(input: { file?: File; text?: string; doi?: string }): Promise<{ id: string }>;
+  upload(input: { file?: File; text?: string; doi?: string; references?: string }): Promise<{ id: string }>;
   /** `before` is the graph the action was applied to; an undo needs it to send the list after the undo. */
   persist(id: string, a: TowerAction, before?: Graph): Promise<void>;
   reportUrl(id: string, format: "md" | "pdf"): string | null;
@@ -128,15 +128,15 @@ export function createApiSource(
         close();
       };
     },
-    async upload({ file, text, doi }) {
-      const given = [file, text, doi].filter((v) => v !== undefined && v !== "");
-      if (given.length !== 1) throw new Error("Provide exactly one of a PDF, pasted text, or a DOI");
+    async upload({ file, text, doi, references }) {
+      const given = [file, text, doi, references].filter((v) => v !== undefined && v !== "");
+      if (given.length !== 1) throw new Error("Provide exactly one of a PDF, pasted text, a DOI, or a reference list");
       let init: RequestInit;
       if (file) {
         const body = new FormData();
         body.append("file", file);
         init = { method: "POST", body };
-      } else init = json(text ? { text } : { doi });
+      } else init = json(references ? { references } : text ? { text } : { doi });
       const extra = deps.headers?.() ?? {};
       if (Object.keys(extra).length > 0) init = { ...init, headers: { ...(init.headers as Record<string, string> | undefined), ...extra } };
       const res = await doFetch(`${base}/papers`, init);

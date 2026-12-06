@@ -34,7 +34,7 @@ describe("the guide to the tower", () => {
 
   test("still names everything the tower can do", () => {
     const { container } = render(<TowerGuide />);
-    for (const name of ["Hover", "Click", "+ more", "Double-click", "Restore", "Check the full text", "Check a passage", "Edit link", "Change this block", "Ask Claude", "Undo", "Report"]) {
+    for (const name of ["Hover", "Click", "+ more", "Double-click", "Restore", "Check the full text", "Check a passage", "Edit link", "Change this block", "Ask Claude", "Undo", "Export"]) {
       expect(Array.from(container.querySelectorAll("dt")).map((d) => d.textContent)).toContain(name);
     }
   });

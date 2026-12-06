@@ -6,7 +6,9 @@ import { useTower } from "../lib/towerState";
 import { useLiveStream, usePersist, type Live } from "../lib/useLivePaper";
 import AdjustPanel from "./AdjustPanel";
 import BlockCard from "./BlockCard";
+import CopyLink from "./CopyLink";
 import ExportMenu from "./ExportMenu";
+import HowToRead from "./HowToRead";
 import OverrideLog from "./OverrideLog";
 import ProgressStrip from "./ProgressStrip";
 import Stage from "./Stage";
@@ -69,7 +71,12 @@ export default function PaperView({
           tabs={tabs}
           caption={caption}
           headline={headline}
-          actions={<ExportMenu graph={tower.graph} results={tower.results} disabled={live !== undefined && !done} />}
+          actions={
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-2">
+              <ExportMenu graph={tower.graph} results={tower.results} disabled={live !== undefined && !done} />
+              {live && <CopyLink id={live.paperId} />}
+            </div>
+          }
           adjust={
             <AdjustPanel
               state={tower}
@@ -99,6 +106,7 @@ export default function PaperView({
           />
         )}
       </div>
+      <HowToRead />
       <div className="mt-6">
         <WhatHappened graph={tower.graph} />
       </div>

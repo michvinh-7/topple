@@ -13,7 +13,9 @@ from topple_core.stability import compute_stability
 
 from topple_pipeline.claude import ClaudeClient, run_scope
 from topple_pipeline.config import Settings, get_settings
-from topple_pipeline.extract import ExtractError, GraphParts, RefInput, extract_structure, to_graph_parts
+from topple_pipeline.extract import (
+    ExtractError, GraphParts, RefInput, extract_references, extract_structure, to_graph_parts,
+)
 from topple_pipeline.grade import (
     NOT_GRADED_DAILY, NOT_GRADED_LINKS, NOT_GRADED_RUN, GradeResult, grade_edge, to_edge,
 )
@@ -32,6 +34,7 @@ GENERIC_ERROR = "Something went wrong while checking this paper"
 INTERRUPTED = "The check was interrupted"
 LOG_TTL_SECONDS = 600.0
 TERMINAL = ("graph", "error")
+REFERENCE_LIST_TITLE = "Reference list"
 
 
 class EventBus:
@@ -165,7 +168,10 @@ class Runner:
             end("parse")
 
             begin("extract")
-            structure = await extract_structure(self.claude, self.settings.extract_model, doc)
+            if source_kind == "references":  # only the list is read; there are no claims to grade
+                structure = await extract_references(self.claude, self.settings.extract_model, doc)
+            else:
+                structure = await extract_structure(self.claude, self.settings.extract_model, doc)
             parts = to_graph_parts(structure, max_links=self.settings.max_links)
             for n in (*parts.claims, *parts.conclusions):
                 pub(_node_event(n))
@@ -296,7 +302,8 @@ class Runner:
 
     def _score(self, paper_id: str, doc: ParsedDoc, parts: GraphParts, integrity: dict,
                cit_nodes: list[Node], cite_edges: list[Edge], source_kind: str, grade_model: str) -> Graph:
-        paper: dict = {"id": paper_id, "title": doc.title or "Untitled paper"}
+        title = REFERENCE_LIST_TITLE if source_kind == "references" else doc.title or "Untitled paper"
+        paper: dict = {"id": paper_id, "title": title}
         if source_kind == "doi":
             row = self.store.get_paper(paper_id)
             if row and row.source_ref:

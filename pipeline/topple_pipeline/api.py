@@ -75,7 +75,7 @@ ID_RE = re.compile(r"(?:p_[A-Za-z0-9_-]{12}|demo)")
 TERMINAL = ("graph", "error")
 PING = ": ping\n\n"
 
-EXACTLY_ONE = "Send exactly one of: a PDF file, pasted text, or a DOI"
+EXACTLY_ONE = "Send exactly one of: a PDF file, pasted text, a DOI, or a reference list"
 STILL_CHECKING = "Still checking"
 NO_PAPER = "Paper not found"
 SPEND_FULL = "Daily checking budget reached — try again tomorrow, or explore the demo paper"
@@ -340,7 +340,7 @@ def create_app(settings: Settings, store: Store | None = None, client: httpx.Asy
     async def read_input(request: Request) -> tuple[str, bytes | str]:
         ctype = request.headers.get("content-type", "").lower()
         file: UploadFile | None = None
-        text = doi = None
+        text = doi = references = None
         if ctype.startswith("multipart/form-data"):
             try:
                 form = await request.form(max_files=2, max_fields=10)
@@ -351,10 +351,10 @@ def create_app(settings: Settings, store: Store | None = None, client: httpx.Asy
             try:
                 f = form.get("file")
                 file = f if isinstance(f, UploadFile) else None
-                text, doi = form.get("text"), form.get("doi")
-                if any(v is not None and not isinstance(v, str) for v in (text, doi)):
-                    raise HTTPException(400, "text and doi must be plain text")
-                given = sum(bool(v) for v in (file, text, doi))
+                text, doi, references = form.get("text"), form.get("doi"), form.get("references")
+                if any(v is not None and not isinstance(v, str) for v in (text, doi, references)):
+                    raise HTTPException(400, "text, doi and references must be plain text")
+                given = sum(bool(v) for v in (file, text, doi, references))
                 if given != 1:
                     raise HTTPException(400, EXACTLY_ONE)
                 if file is not None:
@@ -369,19 +369,19 @@ def create_app(settings: Settings, store: Store | None = None, client: httpx.Asy
                 raise HTTPException(400, JSON_INVALID) from None
             if not isinstance(body, dict):
                 raise HTTPException(400, "Send a JSON object")
-            text, doi = body.get("text"), body.get("doi")
-            for v in (text, doi):
+            text, doi, references = body.get("text"), body.get("doi"), body.get("references")
+            for v in (text, doi, references):
                 if v is not None and not isinstance(v, str):
-                    raise HTTPException(400, "text and doi must be strings")
-            if sum(bool(v) for v in (text, doi)) != 1:
+                    raise HTTPException(400, "text, doi and references must be strings")
+            if sum(bool(v) for v in (text, doi, references)) != 1:
                 raise HTTPException(400, EXACTLY_ONE)
         else:
             raise HTTPException(415, "Send a PDF file, pasted text, or a DOI")
 
-        if text:
-            if len(text) > MAX_TEXT_CHARS:
+        if text or references:
+            if len(text or references or "") > MAX_TEXT_CHARS:
                 raise HTTPException(413, "That text is too long")
-            return "text", text
+            return ("references", references) if references else ("text", text)
         assert isinstance(doi, str)
         norm = normalise_doi(doi) if len(doi) <= MAX_DOI_CHARS else None
         if norm is None:
@@ -497,7 +497,7 @@ def create_app(settings: Settings, store: Store | None = None, client: httpx.Asy
                 ref = source  # the normalised DOI: the runner reads paper.doi from here
             else:
                 assert isinstance(source, str)
-                ref = f"text:{len(source)}:{hashlib.sha256(source.encode()).hexdigest()[:16]}"
+                ref = f"{kind}:{len(source)}:{hashlib.sha256(source.encode()).hexdigest()[:16]}"
             try:
                 store.create_paper(kind, ref, ip, model, paper_id=pid)
             except BaseException:

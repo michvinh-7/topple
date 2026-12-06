@@ -122,10 +122,16 @@ export default function ReportSheet({ report, graph, results }: { report: Report
           ))}
         </p>
       </div>
-      <h2 className={H2}>Conclusions</h2>
-      {report.conclusions.length === 0 ? <p className="m-0">No conclusions were found in this paper.</p> : <ul className="m-0 p-0">{report.conclusions.map((b) => <Block key={b.id} b={b} links={false} />)}</ul>}
-      <h2 className={H2}>Claims and the sources behind them</h2>
-      <ul className="m-0 p-0">{report.claims.map((b) => <Block key={b.id} b={b} links />)}</ul>
+      {report.referencesOnly ? (
+        <p className="mt-4">Only the reference list was read, so there are no claims or conclusions to check. Each source was looked up and checked for retraction.</p>
+      ) : (
+        <>
+          <h2 className={H2}>Conclusions</h2>
+          {report.conclusions.length === 0 ? <p className="m-0">No conclusions were found in this paper.</p> : <ul className="m-0 p-0">{report.conclusions.map((b) => <Block key={b.id} b={b} links={false} />)}</ul>}
+          <h2 className={H2}>Claims and the sources behind them</h2>
+          <ul className="m-0 p-0">{report.claims.map((b) => <Block key={b.id} b={b} links />)}</ul>
+        </>
+      )}
       <h2 className={H2}>Sources</h2>
       <ul className="m-0 p-0">
         {report.sources.map((s, i) => (
