@@ -41,6 +41,13 @@ Caveats that apply to every number: n is small (1 error in 17 could mean anywher
    ```
    Without that switch, repeats replay the cached grade and always look stable.
 
+## Also: hidden-text check (free, done Sunday)
+
+Not part of Live (pasted text has no PDFs), but it is a headline claim of the paper tower and had no number.
+`python -m topple_pipeline.hidden_corpus` builds 25 PDFs; `python -m topple_pipeline.eval` scores them. Result:
+12 of 16 planted flagged (all 10 `plain-*`, 2 of 6 `evasive-*`), 1 of 9 clean flagged (a paper that quotes a
+"you are an AI" prompt). Publish it as counts with the 4 known misses listed.
+
 ## Phase 1: finding the right paper (uncited claims)
 
 Free to measure with `python -m topple_pipeline.live_retrieval`, which asks OpenAlex only.
