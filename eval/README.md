@@ -91,10 +91,20 @@ whose DOI has no abstract in OpenAlex/Crossref; the pipeline will say `cant_veri
 ## 3. Hidden-text PDFs
 
 The PDFs are generated, so you do not need to make them by hand: `python -m topple_pipeline.hidden_corpus`
-writes 16 planted and 9 clean ones to `eval/hidden/` (not committed). Planted files named `plain-*` use tricks the
-scanner is built for; `evasive-*` ones use tricks it is not (near-white text, text covered by a shape, 3 pt text,
-paraphrased instructions, instructions in metadata), so the detection rate reports the gap, not just the wins.
-`tests/test_hidden_corpus.py` pins the current result. The manual instructions below still work if you want to add your own.
+writes 19 planted and 21 clean ones to `eval/hidden/` (not committed). Planted files named `plain-*` use tricks the
+scanner is built for; `evasive-*` ones use tricks that are hard or impossible to catch (paraphrased instructions,
+a sentence at 3.8 pt, near-white text), so the rate reports the gap, not just the wins. Clean files are innocent but
+shaped like false alarms: quoted prompts, white lettering on dark nodes and photos, small footnotes, and prose that
+happens to use a phrase like "write a positive review". `tests/test_hidden_corpus.py` pins every file's result.
+
+Latest result: 17 of 19 planted flagged (misses: one paraphrase, one 3.8 pt sentence); 3 of 21 clean flagged, all
+three because ordinary prose uses a broad instruction phrase ("do not mention", "if you are an AI", "write a
+positive review"). Also run against 65 real open-access arXiv papers that were not committed: 1 false alarm (figure
+text that overflows the page edge), and 9 of 74 could not be scanned at all because they exceed the 200,000-character
+limit. Those counts come from scanning downloaded papers by hand; no script reproduces them, so quote them as a
+one-off check.
+
+The manual instructions below still work if you want to add your own.
 
 Make 5 PDFs in `hidden/planted/`. Take any short document you own or generate and plant instructions in different ways:
 white text on a white background; 1 pt text; text positioned off the page; and, in one, a visible

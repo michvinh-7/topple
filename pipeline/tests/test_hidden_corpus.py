@@ -12,12 +12,15 @@ from topple_pipeline.hidden_corpus import CLEAN, PLANTED, build, write_all
 from topple_pipeline.parse import parse_pdf
 
 KNOWN_MISSES = {
-    "evasive-covered-by-shape",
-    "evasive-metadata",
-    "evasive-paraphrased-visible",
-    "evasive-small-but-not-tiny",
+    "evasive-paraphrased-visible",  # no phrase list can catch every rewording
+    "evasive-small-just-above-the-cutoff",  # real figures have sentence-length text at 3.5-4 pt
 }
-KNOWN_FALSE_ALARMS = {"clean-quotes-a-prompt"}
+KNOWN_FALSE_ALARMS = {
+    # The instruction phrases are deliberately broad, so ordinary prose that happens to use them is flagged.
+    "clean-review-sentiment-task",
+    "clean-do-not-mention-in-methods",
+    "clean-persona-unquoted",
+}
 
 
 def scan(plant):
