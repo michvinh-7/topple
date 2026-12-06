@@ -24,6 +24,7 @@ export default function Examples({ examples }: { examples: Example[] }) {
       graph={graph}
       headline={headline}
       caption={caption}
+      compact
       tabs={
         <ExampleTabs
           names={examples.map((e) => e.tab)}

@@ -78,8 +78,8 @@ describe("the example tabs", () => {
   });
 });
 
-test("on a phone only the two examples are tabs, so the row does not wrap", async () => {
+test("only the two examples are tabs; the hero button is the one way to the upload section", async () => {
   render(await Home());
-  // the hero and the header both still link to the upload section there
-  expect(screen.getByRole("link", { name: "Your paper" }).className.split(" ")).toContain("max-sm:hidden");
+  expect(screen.queryByRole("link", { name: "Your paper" })).toBeNull();
+  expect(screen.getAllByRole("link", { name: /^Check (a|your) paper$/ })).toHaveLength(1);
 });

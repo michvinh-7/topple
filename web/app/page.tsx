@@ -49,7 +49,7 @@ export default async function Home() {
   const apiUrl = process.env.NEXT_PUBLIC_API_URL;
   return (
     <main className={PAGE}>
-      <SiteHeader />
+      <SiteHeader showCheck={false} />
       <Hero />
       <section id="demo" className="scroll-mt-6 pb-4">
         <Examples examples={EXAMPLES} />

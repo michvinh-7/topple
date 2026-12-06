@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { WORDMARK } from "../lib/site";
+import PhoneMenu from "./PhoneMenu";
 import { ThemeToggle } from "./ThemeToggle";
 
 const NAV = [
@@ -7,6 +8,11 @@ const NAV = [
   { href: "/#how", label: "How it works" },
   { href: "/live", label: "Topple Live" },
   { href: "/trust", label: "Trust" },
+];
+
+const MORE = [
+  { href: "/history", label: "History" },
+  { href: "/settings", label: "Settings" },
 ];
 
 export const btnPrimary =
@@ -25,7 +31,9 @@ function Mark() {
   );
 }
 
-export default function SiteHeader() {
+/** `showCheck` is off on the home page, where the hero already has the button. */
+export default function SiteHeader({ showCheck = true }: { showCheck?: boolean }) {
+  const phoneLinks = [...(showCheck ? [{ href: "/#check", label: "Check a paper" }] : []), ...NAV, ...MORE];
   return (
     <header className="flex items-center justify-between gap-3 border-0 border-b border-solid border-line py-3.5 sm:flex-wrap sm:gap-4">
       <div className="flex items-center gap-3">
@@ -44,21 +52,24 @@ export default function SiteHeader() {
         ))}
         <a
           href="/history"
-          className="inline-flex min-h-11 items-center font-medium text-ink no-underline hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          className="hidden min-h-11 items-center font-medium sm:inline-flex text-ink no-underline hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
           History
         </a>
         <a
           href="/settings"
-          className="inline-flex min-h-11 items-center font-medium text-ink no-underline hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          className="hidden min-h-11 items-center font-medium sm:inline-flex text-ink no-underline hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
           Settings
         </a>
+        <PhoneMenu links={phoneLinks} />
         <ThemeToggle />
-        {/* Hidden on phones: the hero's own button is right below, and the header has no room for it. */}
-        <Link href="/#check" className={`${btnPrimary} px-5 max-sm:hidden`}>
-          Check a paper
-        </Link>
+        {/* Phones get it in the menu. */}
+        {showCheck && (
+          <Link href="/#check" className={`${btnPrimary} px-5 max-sm:hidden`}>
+            Check a paper
+          </Link>
+        )}
       </nav>
     </header>
   );

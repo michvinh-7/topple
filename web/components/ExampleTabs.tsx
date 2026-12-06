@@ -5,7 +5,7 @@ const tab =
 const on = "border-line bg-stage text-ink";
 const off = "border-transparent bg-transparent text-muted hover:border-line hover:text-ink";
 
-/** The example papers as toggle buttons, then (on wider screens) a link styled the same to the upload section. */
+/** The example papers as toggle buttons. The hero's button is the one way to the upload section. */
 export default function ExampleTabs({
   names,
   selected,
@@ -35,10 +35,6 @@ export default function ExampleTabs({
           {name}
         </button>
       ))}
-      {/* No room for a third tab on a phone, where the header and hero already link there. */}
-      <a href="#check" className={`${tab} ${off} max-sm:hidden`}>
-        Your paper
-      </a>
     </nav>
   );
 }
