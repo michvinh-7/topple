@@ -8,6 +8,9 @@
 Each check costs real Claude money on the server (about a few cents; capped at $0.50 a check).
 With TOPPLE_KEY (and TOPPLE_PROVIDER, default anthropic) set, the checks use that key instead.
 
+Measuring (see eval/live/README.md): --edges eval/edges.jsonl --limit 30 scores verdicts against human labels,
+--repeat 3 measures how often the same text gets a different verdict.
+
 A sample may list expectations: {"substring of a claim": "supported" | "shaky" | "unsupported" |
 "unverified"}. The report marks each as met or missed, which makes the samples a small eval.
 Exit code: 0 when every check ran, 1 when any failed, 2 for bad usage.
@@ -24,6 +27,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 import httpx
+
+from .live_metrics import check_invariants, edges_to_samples, flip_rate, latency, score
 
 DEFAULT_SAMPLES = Path(__file__).resolve().parents[2] / "eval" / "live" / "samples.json"
 DEFAULT_API = "http://localhost:8000"
@@ -141,6 +146,46 @@ def report(samples: list[dict], outcomes: list[Outcome]) -> str:
     return "\n".join(lines)
 
 
+def samples_from_edges(path: Path, limit: int | None) -> list[dict]:
+    rows = [json.loads(l) for l in path.read_text(encoding="utf-8").splitlines() if l.strip()]
+    return edges_to_samples(rows, limit)
+
+
+def _pct(x: float | None) -> str:
+    return "n/a" if x is None else f"{x * 100:.0f}%"
+
+
+def summary(samples: list[dict], runs: list[list[Outcome]]) -> str:
+    """Accuracy, error rates, latency, structural problems and repeat flips over every run."""
+    outs = [o for run_ in runs for o in run_]
+    texts = {s["id"]: s["text"] for s in samples}
+    lines = ["", "== Scorecard =="]
+    m = score(outs)
+    if m["n"]:
+        lines.append(f"verdict accuracy {m['correct']}/{m['answered']} ({_pct(m['accuracy'])})"
+                     + (f", {m['no_match']} expectation(s) matched no claim" if m["no_match"] else ""))
+        ns = sum(sum(g.values()) for w, g in m["confusion"].items() if w != "supported")
+        ws = sum(g.get("supported", 0) for w, g in m["confusion"].items() if w != "supported")
+        sup = sum(m["confusion"]["supported"].values())
+        wu = m["confusion"]["supported"].get("unsupported", 0)
+        lines.append(f"wrongly supported {ws}/{ns} ({_pct(m['false_supported_rate'])})  <- the dangerous error")
+        lines.append(f"wrongly unsupported {wu}/{sup} ({_pct(m['false_unsupported_rate'])})")
+        for want, got in m["confusion"].items():
+            if got:
+                lines.append(f"  expected {want:<11} -> " + ", ".join(f"{g} {n}" for g, n in sorted(got.items())))
+    L = latency(outs)
+    if L["p50"] is not None:
+        lines.append(f"time p50 {L['p50']:.1f} s, p95 {L['p95']:.1f} s, slowest {L['slowest']:.1f} s; "
+                     f"mean ${L['mean_cost'] or 0:.3f} a check, ${L['total_cost']:.3f} total")
+    problems = [f"INVARIANT {o.id}: {p}" for o in outs if o.ok for p in check_invariants(texts.get(o.id, ""), o.claims)]
+    lines += problems or ["structural checks: every span, verdict and score is valid"]
+    f = flip_rate(runs)
+    if f["rate"] is not None:
+        lines.append(f"verdict changed between repeats for {len(f['flipped'])}/{f['samples']} samples"
+                     + (": " + ", ".join(f["flipped"]) if f["flipped"] else ""))
+    return "\n".join(lines)
+
+
 def save_sample(path: Path, sample: dict, outcome: Outcome) -> None:
     """Write a real result for the extension's demo mode (extension/static/sample.json)."""
     assert outcome.response is not None
@@ -153,14 +198,18 @@ def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(prog="python -m topple_pipeline.live_eval", description=__doc__.split("\n\n")[0])
     p.add_argument("--api", default=os.environ.get("TOPPLE_API_URL", DEFAULT_API), help=f"server address (default {DEFAULT_API})")
     p.add_argument("--samples", type=Path, default=DEFAULT_SAMPLES, help="samples JSON file")
+    p.add_argument("--edges", type=Path, metavar="FILE",
+                   help="use eval/edges.jsonl-style labelled claims (claim, doi, label) as the samples")
+    p.add_argument("--limit", type=int, metavar="N", help="with --edges, use N claims, mixing the labels")
+    p.add_argument("--repeat", type=int, default=1, metavar="N", help="run everything N times to measure repeatability")
     p.add_argument("--only", action="append", default=[], metavar="ID", help="run just this sample (repeatable)")
     p.add_argument("--json", type=Path, metavar="FILE", help="also write the raw results here")
     p.add_argument("--save-sample", type=Path, metavar="FILE",
                    help="write the first sample's real result for the extension's demo mode")
     args = p.parse_args(argv)
     try:
-        samples = load_samples(args.samples)
-    except (OSError, ValueError) as e:
+        samples = samples_from_edges(args.edges, args.limit) if args.edges else load_samples(args.samples)
+    except (OSError, ValueError, KeyError) as e:
         print(f"Can't read the samples: {e}", file=sys.stderr)
         return 2
     if args.only:
@@ -169,13 +218,15 @@ def main(argv: list[str] | None = None) -> int:
             print(f"No sample with id {', '.join(args.only)}", file=sys.stderr)
             return 2
 
-    async def go() -> list[Outcome]:
+    async def go() -> list[list[Outcome]]:
         async with httpx.AsyncClient(base_url=args.api.rstrip("/")) as client:
-            return await run(client, samples)
+            return [await run(client, samples) for _ in range(max(1, args.repeat))]
 
-    print(f"Checking {len(samples)} sample(s) against {args.api} ...\n", file=sys.stderr)
-    outcomes = asyncio.run(go())
+    print(f"Checking {len(samples)} sample(s) x {max(1, args.repeat)} against {args.api} ...\n", file=sys.stderr)
+    runs = asyncio.run(go())
+    outcomes = runs[0]
     print(report(samples, outcomes))
+    print(summary(samples, runs))
     if args.json:
         args.json.write_text(json.dumps([o.__dict__ for o in outcomes], indent=2, default=str) + "\n", encoding="utf-8")
     if args.save_sample:
