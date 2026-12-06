@@ -248,7 +248,7 @@ async def grade_passage(claude: ClaudeClient, model: str, claim_text: str, passa
 
 async def grade_edge(
     claude: ClaudeClient, store: Store, model: str, claim_text: str, resolved: Resolved,
-    *, gate: Callable[[], str | None] | None = None, cautious: bool = True,
+    *, gate: Callable[[], str | None] | None = None, cautious: bool = True, use_cache: bool = True,
 ) -> GradeResult:
     """`gate` is asked right before the Claude call (after the cache); a reason it returns means
     "do not call": the edge becomes cant_verify with that reason, not cached, not `unavailable`.
@@ -260,7 +260,7 @@ async def grade_edge(
     abstract = _clean(abstract)[:MAX_ABSTRACT]  # exactly what Claude is shown
     key = cache_key(model, claim_text, resolved.doi, abstract)
     try:
-        hit = _from_dict(store.cache_get("grade", key))
+        hit = _from_dict(store.cache_get("grade", key)) if use_cache else None
     except Exception as e:  # noqa: BLE001 - a broken cache is a miss
         log.warning("grade cache read failed: %s", type(e).__name__)
         hit = None

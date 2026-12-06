@@ -240,7 +240,8 @@ class _Link:
 
 class ClaimsChecker:
     def __init__(self, store: Store, client: httpx.AsyncClient, llm: ClaudeClient,
-                 extract_model: str, grade_model: str, run_budget_usd: float):
+                 extract_model: str, grade_model: str, run_budget_usd: float, fresh_grades: bool = False):
+        self.fresh_grades = fresh_grades
         self.store = store
         self.client = client
         self.llm = llm
@@ -293,7 +294,8 @@ class ClaimsChecker:
                     return  # left out of the result, so not worth a grading call
                 try:
                     # Live looks for invented figures, so it keeps a "contradicted" the paper tower would soften.
-                    g = await grade_edge(self.llm, self.store, self.grade_model, d.text, r, gate=gate, cautious=False)
+                    g = await grade_edge(self.llm, self.store, self.grade_model, d.text, r, gate=gate, cautious=False,
+                                        use_cache=not self.fresh_grades)
                 except Exception as e:  # noqa: BLE001
                     log.warning("grade failed for %s: %s", r.ref_id, type(e).__name__)
                     g = GradeResult("cant_verify", None, None, "Could not be checked")

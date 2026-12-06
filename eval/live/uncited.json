@@ -1,0 +1,242 @@
+[
+ {
+  "id": "u-sleep-s",
+  "note": "faithful (source doi:10.1007/s41105-017-0099-5)",
+  "text": "A single night of sleep deprivation slows reaction time in university students.",
+  "expect": {
+   "A single night of sleep deprivation slows reaction time in university students.": "supported"
+  },
+  "source_doi": "10.1007/s41105-017-0099-5",
+  "basis": "Reaction time and systolic blood pressure post-exercise were significantly increased following sleep deprivation"
+ },
+ {
+  "id": "u-sleep-p",
+  "note": "partly right (source doi:10.1007/s41105-017-0099-5)",
+  "text": "One night of sleep deprivation impairs both the cognitive and the physical performance of university students.",
+  "expect": {
+   "One night of sleep deprivation impairs both the cognitive and the physical performance of university students.": "shaky"
+  },
+  "source_doi": "10.1007/s41105-017-0099-5",
+  "basis": "acute sleep deprivation can have an impact on physical but not cognitive ability"
+ },
+ {
+  "id": "u-sleep-c",
+  "note": "contradicted (source doi:10.1007/s41105-017-0099-5)",
+  "text": "A night without sleep markedly impairs working memory and executive function in university students.",
+  "expect": {
+   "A night without sleep markedly impairs working memory and executive function in university students.": "unsupported"
+  },
+  "source_doi": "10.1007/s41105-017-0099-5",
+  "basis": "acute sleep deprivation can have an impact on physical but not cognitive ability"
+ },
+ {
+  "id": "u-fasting-s",
+  "note": "faithful (source doi:10.1097/jnr.0000000000000469)",
+  "text": "In overweight adults with prediabetes, alternate-day fasting reduced body weight more than 16/8 time-restricted fasting.",
+  "expect": {
+   "In overweight adults with prediabetes, alternate-day fasting reduced body weight more than 16/8 time-restricted fasting.": "supported"
+  },
+  "source_doi": "10.1097/jnr.0000000000000469",
+  "basis": "ADF was shown to have more-significant reduction effects on body weight and body mass index than 16/8 TRF"
+ },
+ {
+  "id": "u-fasting-p",
+  "note": "partly right (source doi:10.1097/jnr.0000000000000469)",
+  "text": "In overweight adults with prediabetes, both alternate-day fasting and 16/8 fasting cut body weight, blood glucose and LDL cholesterol compared with no intervention.",
+  "expect": {
+   "In overweight adults with prediabetes, both alternate-day fasting and 16/8 fasting cut body weight, blood glucose and LDL cholesterol compared with no intervention.": "shaky"
+  },
+  "source_doi": "10.1097/jnr.0000000000000469",
+  "basis": "significant reductions on blood glucose and triglycerides were observed in the two intervention groups"
+ },
+ {
+  "id": "u-fasting-c",
+  "note": "contradicted (source doi:10.1097/jnr.0000000000000469)",
+  "text": "In overweight adults with prediabetes, 16/8 time-restricted fasting produced significantly greater weight loss than alternate-day fasting.",
+  "expect": {
+   "In overweight adults with prediabetes, 16/8 time-restricted fasting produced significantly greater weight loss than alternate-day fasting.": "unsupported"
+  },
+  "source_doi": "10.1097/jnr.0000000000000469",
+  "basis": "the reductions in body weight and body mass index in the ADF group were more significant than those in the 16/8 TRF group"
+ },
+ {
+  "id": "u-mbct-s",
+  "note": "faithful (source doi:10.1037/a0035036)",
+  "text": "In people with recurrent depression, mindfulness-based cognitive therapy did not significantly reduce relapse over 12 months compared with usual care.",
+  "expect": {
+   "In people with recurrent depression, mindfulness-based cognitive therapy did not significantly reduce relapse over 12 months compared with usual care.": "supported"
+  },
+  "source_doi": "10.1037/a0035036",
+  "basis": "showed no significant advantage in comparison to an active control treatment and usual care over the whole group of patients with recurrent depression"
+ },
+ {
+  "id": "u-mbct-p",
+  "note": "partly right (source doi:10.1037/a0035036)",
+  "text": "Mindfulness-based cognitive therapy cut the risk of depression relapse by 57% compared with usual care in people with recurrent depression.",
+  "expect": {
+   "Mindfulness-based cognitive therapy cut the risk of depression relapse by 57% compared with usual care in people with recurrent depression.": "shaky"
+  },
+  "source_doi": "10.1037/a0035036",
+  "basis": "the hazard ratio was 0.61, 95% CI [0.34, 1.09], for MBCT vs. CPE, and 0.43, 95% CI [0.22, 0.87], for MBCT vs. TAU"
+ },
+ {
+  "id": "u-mbct-c",
+  "note": "contradicted (source doi:10.1037/a0035036)",
+  "text": "Mindfulness-based cognitive therapy significantly outperformed an active control in preventing relapse across all patients with recurrent depression.",
+  "expect": {
+   "Mindfulness-based cognitive therapy significantly outperformed an active control in preventing relapse across all patients with recurrent depression.": "unsupported"
+  },
+  "source_doi": "10.1037/a0035036",
+  "basis": "showed no significant advantage in comparison to an active control treatment and usual care over the whole group of patients with recurrent depression"
+ },
+ {
+  "id": "u-hybrid-s",
+  "note": "faithful (source doi:10.1038/s41586-024-07500-2)",
+  "text": "A six-month randomized trial found that hybrid working from home reduced employee quit rates by about a third.",
+  "expect": {
+   "A six-month randomized trial found that hybrid working from home reduced employee quit rates by about a third.": "supported"
+  },
+  "source_doi": "10.1038/s41586-024-07500-2",
+  "basis": "hybrid working improved job satisfaction and reduced quit rates by one-third"
+ },
+ {
+  "id": "u-hybrid-p",
+  "note": "partly right (source doi:10.1038/s41586-024-07500-2)",
+  "text": "Hybrid working from home improved job satisfaction and cut quit rates in every group of employees.",
+  "expect": {
+   "Hybrid working from home improved job satisfaction and cut quit rates in every group of employees.": "shaky"
+  },
+  "source_doi": "10.1038/s41586-024-07500-2",
+  "basis": "The reduction in quit rates was significant for non-managers, female employees and those with long commutes"
+ },
+ {
+  "id": "u-hybrid-c",
+  "note": "contradicted (source doi:10.1038/s41586-024-07500-2)",
+  "text": "Hybrid working from home lowered employee performance ratings and slowed promotions.",
+  "expect": {
+   "Hybrid working from home lowered employee performance ratings and slowed promotions.": "unsupported"
+  },
+  "source_doi": "10.1038/s41586-024-07500-2",
+  "basis": "hybrid working did not affect performance grades over the next two years of reviews"
+ },
+ {
+  "id": "u-vaccine-s",
+  "note": "faithful (source doi:10.15585/mmwr.mm7044e3)",
+  "text": "Two doses of an mRNA COVID-19 vaccine were less effective against hospitalization in immunocompromised adults (77%) than in immunocompetent adults (90%).",
+  "expect": {
+   "Two doses of an mRNA COVID-19 vaccine were less effective against hospitalization in immunocompromised adults (77%) than in immunocompetent adults (90%).": "supported"
+  },
+  "source_doi": "10.15585/mmwr.mm7044e3",
+  "basis": "VE of 2 doses of mRNA COVID-19 vaccine against COVID-19-associated hospitalization was lower among immunocompromised patients (77%; 95% confidence interval [CI] = 74%-80%) than among immunocompetent patients (90%; 95% CI = 89%-91%)"
+ },
+ {
+  "id": "u-vaccine-p",
+  "note": "partly right (source doi:10.15585/mmwr.mm7044e3)",
+  "text": "Two doses of an mRNA COVID-19 vaccine were 77% effective against hospitalization in every group of immunocompromised adults.",
+  "expect": {
+   "Two doses of an mRNA COVID-19 vaccine were 77% effective against hospitalization in every group of immunocompromised adults.": "shaky"
+  },
+  "source_doi": "10.15585/mmwr.mm7044e3",
+  "basis": "VE varied across immunocompromising condition subgroups, ranging from 59% (organ or stem cell transplant recipients) to 81% (persons with a rheumatologic or inflammatory disorder)"
+ },
+ {
+  "id": "u-vaccine-c",
+  "note": "contradicted (source doi:10.15585/mmwr.mm7044e3)",
+  "text": "Two doses of an mRNA COVID-19 vaccine protected immunocompromised adults against hospitalization just as well as immunocompetent adults.",
+  "expect": {
+   "Two doses of an mRNA COVID-19 vaccine protected immunocompromised adults against hospitalization just as well as immunocompetent adults.": "unsupported"
+  },
+  "source_doi": "10.15585/mmwr.mm7044e3",
+  "basis": "VE of 2 doses of mRNA COVID-19 vaccine against COVID-19-associated hospitalization was lower among immunocompromised patients"
+ },
+ {
+  "id": "u-social-s",
+  "note": "faithful (source doi:10.1016/j.jadohealth.2020.02.014)",
+  "text": "Across 29 countries, adolescents with problematic social media use reported lower well-being than other adolescents.",
+  "expect": {
+   "Across 29 countries, adolescents with problematic social media use reported lower well-being than other adolescents.": "supported"
+  },
+  "source_doi": "10.1016/j.jadohealth.2020.02.014",
+  "basis": "In all countries, problematic users reported lower well-being on all domains than nonproblematic users"
+ },
+ {
+  "id": "u-social-p",
+  "note": "partly right (source doi:10.1016/j.jadohealth.2020.02.014)",
+  "text": "Across 29 countries, adolescents who used social media intensely reported lower life satisfaction than other adolescents.",
+  "expect": {
+   "Across 29 countries, adolescents who used social media intensely reported lower life satisfaction than other adolescents.": "shaky"
+  },
+  "source_doi": "10.1016/j.jadohealth.2020.02.014",
+  "basis": "in countries with a higher prevalence of intense SMU, intense users reported higher levels of family support and life satisfaction than nonintense users"
+ },
+ {
+  "id": "u-social-c",
+  "note": "contradicted (source doi:10.1016/j.jadohealth.2020.02.014)",
+  "text": "Differences between countries in adolescent social media use were explained by differences in mobile internet access.",
+  "expect": {
+   "Differences between countries in adolescent social media use were explained by differences in mobile internet access.": "unsupported"
+  },
+  "source_doi": "10.1016/j.jadohealth.2020.02.014",
+  "basis": "Observed differences in country-level prevalence rates of intense and problematic SMU could not be explained by mobile Internet access"
+ },
+ {
+  "id": "u-dementia-s",
+  "note": "faithful (source doi:10.1136/bmjopen-2018-022404)",
+  "text": "In London, adults living in the areas with the highest nitrogen dioxide levels had a higher risk of dementia than those in the cleanest areas.",
+  "expect": {
+   "In London, adults living in the areas with the highest nitrogen dioxide levels had a higher risk of dementia than those in the cleanest areas.": "supported"
+  },
+  "source_doi": "10.1136/bmjopen-2018-022404",
+  "basis": "Adults living in areas with the highest fifth of NO2 concentration (>41.5 µg/m3) versus the lowest fifth (<31.9 µg/m3) were at a higher risk of dementia (HR=1.40, 95% CI 1.12 to 1.74)"
+ },
+ {
+  "id": "u-dementia-p",
+  "note": "partly right (source doi:10.1136/bmjopen-2018-022404)",
+  "text": "In London, every air pollutant measured, including ozone, was linked to a higher risk of dementia.",
+  "expect": {
+   "In London, every air pollutant measured, including ozone, was linked to a higher risk of dementia.": "shaky"
+  },
+  "source_doi": "10.1136/bmjopen-2018-022404",
+  "basis": "There was a positive exposure response relationship between dementia and all measures of air pollution except O3"
+ },
+ {
+  "id": "u-dementia-c",
+  "note": "contradicted (source doi:10.1136/bmjopen-2018-022404)",
+  "text": "In London, air pollution was not associated with dementia once known confounders were accounted for.",
+  "expect": {
+   "In London, air pollution was not associated with dementia once known confounders were accounted for.": "unsupported"
+  },
+  "source_doi": "10.1136/bmjopen-2018-022404",
+  "basis": "evidence of a positive association between residential levels of air pollution across London and being diagnosed with dementia, which is unexplained by known confounding factors"
+ },
+ {
+  "id": "u-mindset-s",
+  "note": "faithful (source doi:10.1037/bul0000352)",
+  "text": "A meta-analysis of 63 studies found that growth mindset interventions had only a very small average effect on academic achievement.",
+  "expect": {
+   "A meta-analysis of 63 studies found that growth mindset interventions had only a very small average effect on academic achievement.": "supported"
+  },
+  "source_doi": "10.1037/bul0000352",
+  "basis": "we observed a small overall effect: d¯ = 0.05, 95% CI = [0.02, 0.09], which was nonsignificant after correcting for potential publication bias"
+ },
+ {
+  "id": "u-mindset-p",
+  "note": "partly right (source doi:10.1037/bul0000352)",
+  "text": "Growth mindset interventions modestly improve students' academic achievement.",
+  "expect": {
+   "Growth mindset interventions modestly improve students' academic achievement.": "shaky"
+  },
+  "source_doi": "10.1037/bul0000352",
+  "basis": "We conclude that apparent effects of growth mindset interventions on academic achievement are likely attributable to inadequate study design, reporting flaws, and bias"
+ },
+ {
+  "id": "u-mindset-c",
+  "note": "contradicted (source doi:10.1037/bul0000352)",
+  "text": "High-quality studies show that growth mindset interventions produce large gains in academic achievement.",
+  "expect": {
+   "High-quality studies show that growth mindset interventions produce large gains in academic achievement.": "unsupported"
+  },
+  "source_doi": "10.1037/bul0000352",
+  "basis": "When examining the highest-quality evidence (6 studies, N = 13,571), the effect was nonsignificant: d¯ = 0.02, 95% CI = [-0.06, 0.10]"
+ }
+]
