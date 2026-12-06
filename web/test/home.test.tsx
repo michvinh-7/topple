@@ -35,7 +35,7 @@ test("home shows the two-part headline, the tally caption and all five legend st
 test("the Your paper tab is a link to #check and the upload section carries that id", async () => {
   const { container } = render(await Home());
   expect(screen.getByRole("link", { name: "Your paper" })).toHaveAttribute("href", "#check");
-  expect(screen.getByRole("link", { name: "Example paper" })).toHaveAttribute("aria-current", "true");
+  expect(screen.getByRole("button", { name: "Retraction topples it" })).toHaveAttribute("aria-pressed", "true");
   expect(container.querySelector("section#check")).not.toBeNull();
   expect(screen.queryByText(/Paper with a/)).toBeNull();
 });
