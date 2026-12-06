@@ -6,7 +6,7 @@ import LivePage from "../app/live/page";
 import Home from "../app/page";
 import { SHOTS } from "../components/LiveShowcase";
 import SiteHeader from "../components/SiteHeader";
-import { LIVE_CREDIT, LIVE_DECK_URL } from "../lib/site";
+import { LIVE_CREDIT, LIVE_DECK_URL, LIVE_ZIP_URL } from "../lib/site";
 
 test("the page explains the three steps and the four verdicts in the extension's own words", () => {
   render(<LivePage />);
@@ -40,10 +40,20 @@ test("credits Kishan and links the deck, which exists", () => {
   expect(existsSync(join(process.cwd(), "public", LIVE_DECK_URL))).toBe(true);
 });
 
-test("install steps say it is not on the Web Store and how to load it", () => {
+test("install steps say it is not on the Web Store and how to load the download", () => {
   render(<LivePage />);
   expect(screen.getByText(/isn.t on the Chrome Web Store yet/)).toBeInTheDocument();
-  expect(screen.getByText("extension/dist")).toBeInTheDocument();
+  const zip = screen.getByRole("link", { name: /Download Topple Live/ });
+  expect(zip).toHaveAttribute("href", LIVE_ZIP_URL);
+  expect(zip).toHaveAttribute("download");
+  expect(existsSync(join(process.cwd(), "public", LIVE_ZIP_URL))).toBe(true);
+  expect(screen.getByText(/Load unpacked/)).toBeInTheDocument();
+  expect(screen.queryByText("npm ci")).toBeNull();
+});
+
+test("install says where the checked text goes", () => {
+  render(<LivePage />);
+  expect(screen.getByText(/sends the text you check to the public Topple server/)).toBeInTheDocument();
 });
 
 test("no accuracy figure appears on the page", () => {

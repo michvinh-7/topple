@@ -30,7 +30,7 @@ const EDGE_LABEL: Record<string, string> = {
   cant_verify: "Doesn't settle it",
 };
 
-const STATUS_LABEL: Record<string, string> = {
+export const STATUS_LABEL: Record<string, string> = {
   corrected: "Corrected after publication",
   concern: "Expression of concern",
   retracted: "Retracted",
@@ -269,6 +269,8 @@ export interface RenderOptions {
   mountTower?: MountTower;
   /** Shown as "Try again" on an error with text to retry. */
   onRetry?: (text: string) => void;
+  /** Shown as "Copy results" on a finished check that found claims. */
+  onCopy?: () => void;
   now?: number;
 }
 
@@ -297,6 +299,12 @@ export function renderState(root: HTMLElement, state: LiveState, opts: RenderOpt
     return;
   }
   root.append(renderTally(doc, state.result.claims, state.result.usage?.seconds));
+  if (opts.onCopy && state.result.claims.length > 0) {
+    const copy = el(doc, "button", "button quiet small copy-results", "Copy results");
+    copy.type = "button";
+    copy.addEventListener("click", opts.onCopy);
+    root.append(copy);
+  }
   if (state.demo) {
     const banner = el(doc, "p", `notice demo${state.demo.illustrative ? " illustrative" : ""}`,
       state.demo.illustrative

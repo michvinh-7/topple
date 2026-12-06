@@ -8,6 +8,8 @@ export const DEMO_VIDEO_URL = "";
 /** Topple Live (the Chrome extension) and the pitch deck: who built them and where the files are. */
 export const LIVE_CREDIT = { name: "Kishan Rishik Kota", what: "built Topple Live, the Chrome extension, and the pitch deck" };
 export const LIVE_DECK_URL = "/live/topple-pitch.pdf";
+/** The built extension, zipped by `npm run pack -w extension`. A test holds it to the current source. */
+export const LIVE_ZIP_URL = "/live/topple-live.zip";
 export const REPO_URL = "https://github.com/michvinh-7/topple";
 
 /** Credit and context for the real paper behind public/papers/demo.json. Update both together. */

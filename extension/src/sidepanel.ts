@@ -1,6 +1,7 @@
 // Side panel: shows the current check and lets the user paste text to check.
 import { MAX_TEXT_CHARS } from "./api";
 import type { ClaimResult } from "./api";
+import { resultsText } from "./copy";
 import { clearHistory, deleteCheck, HISTORY_KEY, loadHistory } from "./history";
 import { renderHistory } from "./historyView";
 import { loadSample } from "./sample";
@@ -47,8 +48,23 @@ const checkText = (text: string) => void chrome.runtime.sendMessage({ type: "top
 
 let ticker: number | undefined;
 
+async function copyResults(): Promise<void> {
+  if (state.status !== "done") return;
+  const button = results.querySelector<HTMLButtonElement>(".copy-results");
+  try {
+    await navigator.clipboard.writeText(resultsText(state.result));
+    if (button) button.textContent = "Copied";
+  } catch {
+    if (button) button.textContent = "Couldn't copy";
+  }
+  window.setTimeout(() => {
+    const b = results.querySelector<HTMLButtonElement>(".copy-results");
+    if (b) b.textContent = "Copy results";
+  }, 2000);
+}
+
 function show(): void {
-  renderState(results, state, { focusedClaim: focused, mountTower, onRetry: checkText });
+  renderState(results, state, { focusedClaim: focused, mountTower, onRetry: checkText, onCopy: () => void copyResults() });
   button.disabled = state.status === "checking";
   button.textContent = state.status === "checking" ? "Checking\u2026" : "Check claims";
   window.clearInterval(ticker);

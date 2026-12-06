@@ -6,13 +6,21 @@ Each claim also gets a mini tower: its block on top of its sources. Click a sour
 
 ## Try it
 
+**Just use it:** download `topple-live.zip` from the website's Topple Live page (`/live`), unzip it, open `chrome://extensions`, turn on **Developer mode**, click **Load unpacked** and pick the `topple-live` folder. It uses the public Topple server (`https://topple-pipeline.onrender.com`) by default, so it works at once. Select text, right-click, **Check claims with Topple**.
+
+**From the source:**
+
 ```sh
 npm ci                        # from the repo root
 npm run build -w extension    # builds extension/dist
 topple serve                  # the API, on http://localhost:8000 (needs ANTHROPIC_API_KEY)
 ```
 
-In Chrome, open `chrome://extensions`, turn on **Developer mode**, click **Load unpacked** and pick `extension/dist`. To use a deployed server, or your own Anthropic or Gemini key, open the extension's **Settings**.
+Load `extension/dist` the same way, then open the extension's **Settings** and set the server to `http://localhost:8000`. To use your own Anthropic or Gemini key, set it there too.
+
+**The download** is `web/public/live/topple-live.zip`. After changing anything under `extension/`, run `npm run pack -w extension` and commit the new zip; a test fails when the zip is out of date.
+
+**Copy results** in the side panel puts the check on the clipboard as plain text: each claim's verdict, its sources, quotes and DOI links.
 
 ## Demo mode
 

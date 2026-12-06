@@ -99,6 +99,17 @@ export function parseResponse(body: unknown): CheckResponse {
   return usage ? { claims, usage } : { claims };
 }
 
+/** What to tell the reader when the server turns a check down, with what they can do next. */
+function refusal(status: number, detail: string | null): string {
+  if (status === 429) {
+    return `${detail ?? "You've reached this server's hourly limit"}. The limit is per hour, and your earlier checks stay in History.`;
+  }
+  if (status === 503 && detail && /budget/i.test(detail)) {
+    return `${detail}. The shared server's daily budget is used up. Your own Anthropic or Gemini key in Settings isn't counted against it.`;
+  }
+  return detail ?? `The Topple server answered ${status}`;
+}
+
 export async function checkClaims(
   settings: Settings, text: string, fetchImpl: typeof fetch = fetch, signal?: AbortSignal,
 ): Promise<CheckResponse> {
@@ -114,7 +125,7 @@ export async function checkClaims(
     });
   } catch (e) {
     if ((e as Error)?.name === "AbortError") throw e;
-    throw new CheckError(`Couldn't reach the Topple server at ${settings.apiUrl}. Start it with topple serve, or change the address in Settings.`);
+    throw new CheckError(`Couldn't reach the Topple server at ${settings.apiUrl}. Check your connection, or change the address in Settings. A server that has been idle can take a minute to wake.`);
   }
   let body: unknown = null;
   try {
@@ -124,7 +135,7 @@ export async function checkClaims(
   }
   if (!resp.ok) {
     const detail = (body as { detail?: unknown } | null)?.detail;
-    throw new CheckError(typeof detail === "string" ? detail : `The Topple server answered ${resp.status}`);
+    throw new CheckError(refusal(resp.status, typeof detail === "string" ? detail : null));
   }
   return parseResponse(body);
 }
