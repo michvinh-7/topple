@@ -69,11 +69,11 @@ describe("hovering a block", () => {
 });
 
 describe("a link's actions", () => {
-  test("sit behind one button, after Check a passage", async () => {
+  test("sit behind one button, after Check a passage and Argue this", async () => {
     vi.stubEnv("NEXT_PUBLIC_API_URL", "http://api.test");
     renderCard("clm_29");
     const row = document.querySelector('[data-edge="cit_41->clm_29"]') as HTMLElement;
-    expect(within(row).getAllByRole("button").map((b) => b.textContent!.replace("▾", "").trim())).toEqual(["Check a passage", "Edit link"]);
+    expect(within(row).getAllByRole("button").map((b) => b.textContent!.replace("▾", "").trim())).toEqual(["Check a passage", "Argue this", "Edit link"]);
     await userEvent.click(within(row).getByRole("button", { name: "Edit link" }));
     expect(screen.getAllByRole("menuitem").map((i) => i.textContent)).toEqual(
       ["Supported", "Partly", "Contradicted", "Can't verify", "Make central", "Delete link"],

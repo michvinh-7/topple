@@ -7,6 +7,7 @@ import { displayName } from "../lib/names";
 import EdgeOverrides from "./EdgeOverrides";
 import OverrideLog from "./OverrideLog";
 import OverrideMenu from "./OverrideMenu";
+import ArgueBox from "./ArgueBox";
 import FullTextCheck from "./FullTextCheck";
 import PassageCheck from "./PassageCheck";
 import { Badge, type BadgeTone } from "./ui/badge";
@@ -15,7 +16,7 @@ import { Sheet, SheetTitle } from "./ui/sheet";
 import { Hint } from "./ui/tooltip";
 import { retractionUnchecked } from "../lib/tally";
 import { READ_TOGETHER, readTogether } from "../lib/readTogether";
-import { fullTextQuote, passageQuote } from "../lib/passage";
+import { argueQuote, fullTextQuote, passageQuote } from "../lib/passage";
 import { VERDICT_WORDS } from "../lib/verdictWords";
 
 export interface BlockCardProps {
@@ -133,8 +134,8 @@ function CantVerifyPanel({ source, reason }: { source: GraphNode; reason: string
   );
 }
 
-function EdgeEvidence({ edge, source, pasted, fromFullText }: { edge: Edge; source: GraphNode | undefined; pasted: string | null; fromFullText: string | null }) {
-  const quote = pasted ?? fromFullText ?? edge.evidence?.quote;
+function EdgeEvidence({ edge, source, pasted, fromFullText, argued }: { edge: Edge; source: GraphNode | undefined; pasted: string | null; fromFullText: string | null; argued: string | null }) {
+  const quote = pasted ?? fromFullText ?? argued ?? edge.evidence?.quote;
   const url = noticeUrl(source);
   const retracted = source?.status === "retracted";
   const hasQuote = typeof quote === "string" && quote !== "";
@@ -146,6 +147,7 @@ function EdgeEvidence({ edge, source, pasted, fromFullText }: { edge: Edge; sour
         <blockquote className="card-quote m-0 mt-2 border-0 border-l-2 border-solid border-accent bg-stage px-3 py-2 font-serif text-[15px] italic leading-relaxed">{`“${quote}”`}</blockquote>
       )}
       {pasted && <p className="m-0 mt-1 text-sm text-muted">From a passage you pasted. Topple can&apos;t confirm it comes from this source.</p>}
+      {argued && !pasted && !fromFullText && <p className="m-0 mt-1 text-sm text-muted">From the source&apos;s abstract, after you argued the point. Topple re-read it with your reasoning.</p>}
       {fromFullText && <p className="m-0 mt-1 text-sm text-muted">From the article&apos;s open full text on Europe PMC, checked at your request.</p>}
       {retracted ? (
         <RetractedPanel url={url} />
@@ -186,6 +188,9 @@ export default function BlockCard({ state, id, sinking, onPull, onRestore, onClo
     src?.layer === "citation" && !["retracted", "not_found", "unresolved"].includes(src.status ?? "") && e.verdict !== "supported";
   const canReadFullText = (e: Edge, src: GraphNode | undefined) =>
     canPaste(e, src) && !!src?.doi && (!e.verdict || e.verdict === "cant_verify");
+  // Any verdict can be disputed, so unlike a pasted passage this is offered on a supported link too.
+  const canArgue = (src: GraphNode | undefined) =>
+    src?.layer === "citation" && !["retracted", "not_found", "unresolved"].includes(src.status ?? "") && !!src.doi;
   const result = state.results[id];
   const incoming = applied.edges.filter((e) => e.to === id);
   const above = applied.edges.filter((e) => e.from === id).map((e) => displayName(byId.get(e.to), e.to));
@@ -246,10 +251,11 @@ export default function BlockCard({ state, id, sinking, onPull, onRestore, onClo
                     <strong>{displayName(src, e.from)}</strong>
                     <span className="text-sm text-muted">({e.role})</span>
                   </div>
-                  <EdgeEvidence edge={e} source={src} pasted={passageQuote(state.graph, [e.from, e.to])} fromFullText={fullTextQuote(state.graph, [e.from, e.to])} />
+                  <EdgeEvidence edge={e} source={src} pasted={passageQuote(state.graph, [e.from, e.to])} fromFullText={fullTextQuote(state.graph, [e.from, e.to])} argued={argueQuote(state.graph, [e.from, e.to])} />
                   <div className="mt-2 flex flex-wrap items-start gap-2">
                     {apiUrl && claimText && canReadFullText(e, src) && <FullTextCheck apiUrl={apiUrl} claim={claimText} doi={src!.doi!} edge={e} onApply={onApply} />}
                     {apiUrl && claimText && canPaste(e, src) && <PassageCheck apiUrl={apiUrl} claim={claimText} edge={e} onApply={onApply} />}
+                    {apiUrl && claimText && canArgue(src) && <ArgueBox apiUrl={apiUrl} claim={claimText} doi={src!.doi!} edge={e} onApply={onApply} />}
                     <EdgeOverrides edge={e} source={src} onApply={onApply} />
                   </div>
                 </li>

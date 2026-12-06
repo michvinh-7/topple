@@ -37,9 +37,10 @@ from topple_pipeline.config import Settings, set_contact_override
 from topple_pipeline.fulltext import ARTICLE, clean_doi, open_full_text, section_of, select_passage
 from topple_pipeline.gemini import GeminiClient
 from topple_pipeline.doi_input import FETCH_FAILED, DoiInputError, fetch_open_pdf
-from topple_pipeline.grade import MAX_ABSTRACT, MAX_CLAIM, grade_passage
+from topple_pipeline.extract import RefInput
+from topple_pipeline.grade import MAX_ABSTRACT, MAX_ARGUMENT, MAX_CLAIM, grade_argument, grade_passage
 from topple_pipeline.http import UpstreamError, make_client
-from topple_pipeline.resolve import CACHE_TTL, normalise_doi
+from topple_pipeline.resolve import CACHE_TTL, add_abstracts, normalise_doi, resolve_reference
 from topple_pipeline.runner import EventBus, Runner
 from topple_pipeline.library import matches, summarize
 from topple_pipeline.store import DEMO_ID, PaperRow, Store
@@ -639,6 +640,41 @@ def create_app(settings: Settings, store: Store | None = None, client: httpx.Asy
         async with claim_slots:
             result = await grade_text(llm, model, claim, passage)
         return {"verdict": result.verdict, "quote": result.quote, "reason": result.reason}
+
+    @app.post("/claims/argue")
+    async def argue(request: Request):
+        """The reader disputes one link's verdict. The source's abstract is read again with their argument as
+        context, and the answer comes back with a short reply. Stateless: the web app applies the verdict."""
+        cfg, claim, raw_doi = await recheck_request(request, ("claim", "doi"),
+                                                    "{\"claim\": \"...\", \"doi\": \"...\", \"argument\": \"...\"}")
+        body = json.loads(await request.body())
+        argument, current = body.get("argument"), body.get("current")
+        if not isinstance(argument, str) or not argument.strip():
+            raise HTTPException(400, "Write what you think the source says")
+        if len(argument) > MAX_ARGUMENT:
+            raise HTTPException(413, f"Keep it to {MAX_ARGUMENT} characters")
+        doi = clean_doi(raw_doi)
+        if doi is None:
+            raise HTTPException(400, "That isn't a DOI")
+        count_recheck(request)
+        llm, model = recheck_model(cfg)
+        if claim_slots.locked():
+            raise HTTPException(503, BUSY)
+        async with claim_slots:
+            ref = RefInput(id="argue", raw=doi, doi=doi, pmid=None, title=None, year=None, venue=None, kind="other")
+            try:
+                source = await resolve_reference(client, store, ref)
+                await add_abstracts(client, [source])
+            except UpstreamError:
+                raise HTTPException(502, "The source couldn't be looked up — try again, or paste a passage") from None
+            if not (source.abstract or "").strip():
+                raise HTTPException(404, "Topple has no abstract for this source. You can paste a passage instead.")
+            with run_scope():
+                result = await grade_argument(llm, model, claim, source.abstract, argument.strip(),
+                                              current if isinstance(current, str) else None)
+        if result.unavailable:
+            raise HTTPException(502, "Claude couldn't weigh that — try again")
+        return {"verdict": result.verdict, "quote": result.quote, "reply": result.reply}
 
     @app.post("/sources/fulltext")
     async def check_full_text(request: Request):

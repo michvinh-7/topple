@@ -274,3 +274,17 @@ def test_an_abstract_quote_never_stands_beside_a_verdict_from_the_full_text():
     md = render_markdown(g)
     assert "Words from the abstract" not in md
     assert "Words from the article" in section(md, "Overrides")
+
+
+def test_an_abstract_quote_never_stands_beside_a_verdict_the_reader_argued_for():
+    g = load_graph(FIX / "mock_tower.json")
+    edge = next(e for e in g.edges if e.from_ == "ref3")
+    edge.evidence = {"quote": "Words from the first reading.", "source": "abstract"}
+    for n in g.nodes:
+        if n.id == "ref3":
+            n.status = "ok"
+    g.overrides = [Override(op="set_verdict", by="claude", edge=(edge.from_, edge.to), verdict="contradicted",
+                            reason="From the abstract, after you argued: “Words from the second reading.”")]
+    md = render_markdown(g)
+    assert "Words from the first reading" not in md
+    assert "Words from the second reading" in section(md, "Overrides")
