@@ -1,17 +1,40 @@
 import type { Graph } from "@topple/core";
-import { DEMO_PAPER } from "../lib/site";
+import { DEMO_PAPER, SECOND_PAPER } from "../lib/site";
 import demoJson from "../public/papers/demo.json";
-import ExampleTabs from "../components/ExampleTabs";
+import secondJson from "../public/papers/hcq.json";
+import Examples from "../components/Examples";
 import Hero from "../components/Hero";
 import HeroNumbers from "../components/HeroNumbers";
 import { loadEvalSummary } from "../lib/evalSummary";
 import { PAGE, RULED, RULED_ITEM, SECTION_TITLE, SPLIT } from "../lib/styles";
 import HomeUpload from "../components/HomeUpload";
-import PaperView from "../components/PaperView";
 import SiteHeader from "../components/SiteHeader";
 import TowerGuide from "../components/TowerGuide";
 
-const graph = demoJson as Graph;
+/** A shipped example: its saved run and the words around it. */
+function example(graph: Graph, paper: typeof SECOND_PAPER) {
+  const title = typeof graph.paper.title === "string" ? graph.paper.title : "Untitled paper";
+  return {
+    tab: paper.tab,
+    graph,
+    headline: paper.finding,
+    caption: (
+      <>
+        Real Topple run:{" "}
+        <a href={paper.url} className="text-accent">
+          {title}
+        </a>{" "}
+        ({paper.credit},{" "}
+        <a href={paper.license.url} className="text-accent">
+          {paper.license.name}
+        </a>
+        ). {paper.note} {paper.checked}
+      </>
+    ),
+  };
+}
+
+const EXAMPLES = [example(demoJson as Graph, DEMO_PAPER), example(secondJson as Graph, SECOND_PAPER)];
 
 const STEPS = [
   { title: "Read the paper", body: "Upload a PDF. We find the claims, the conclusions and every cited source, and flag hidden text." },
@@ -24,30 +47,12 @@ const STEPS = [
 
 export default async function Home() {
   const apiUrl = process.env.NEXT_PUBLIC_API_URL;
-  const title = typeof graph.paper.title === "string" ? graph.paper.title : "Untitled paper";
   return (
     <main className={PAGE}>
       <SiteHeader />
       <Hero />
       <section id="demo" className="scroll-mt-6 pb-4">
-        <PaperView
-          graph={graph}
-          tabs={<ExampleTabs />}
-          headline={DEMO_PAPER.finding}
-          caption={
-            <>
-              Real Topple run:{" "}
-              <a href={DEMO_PAPER.url} className="text-accent">
-                {title}
-              </a>{" "}
-              ({DEMO_PAPER.credit},{" "}
-              <a href={DEMO_PAPER.license.url} className="text-accent">
-                {DEMO_PAPER.license.name}
-              </a>
-              ). {DEMO_PAPER.note} {DEMO_PAPER.checked}
-            </>
-          }
-        />
+        <Examples examples={EXAMPLES} />
       </section>
       <HeroNumbers summary={loadEvalSummary()} />
       <p className="m-0 pt-6 text-[15px] text-muted">

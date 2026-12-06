@@ -197,3 +197,20 @@ def test_instruction_text_on_a_colored_band_is_still_flagged_as_instruction_like
     r = scan_hidden_text(parse_pdf(pdfs.build_pdf(
         extra=[(0, (72, 300), INJECT, 11, pdfs.WHITE)], bands=[(0, (60, 285, 500, 310), MAROON)])))
     assert reasons(r) == [(1, "instruction_like")]
+
+
+PLOS_FILLER = "a1111111111"  # white placeholder lines PLOS ONE's page template leaves on page 1
+
+
+def test_the_publishers_white_filler_is_not_hidden_text():
+    assert scan([(0, (36, 250), PLOS_FILLER, 10, pdfs.WHITE)]) == {"status": "clean", "hidden_text": []}
+
+
+@pytest.mark.parametrize("text", [PLOS_FILLER + " secret", "a1111111112", "a111111111"])
+def test_other_white_text_that_resembles_the_filler_is_still_flagged(text):
+    assert reasons(scan([(0, (36, 250), text, 10, pdfs.WHITE)])) == [(1, "white_text")]
+
+
+@pytest.mark.parametrize("pos,size,reason", [((36, 250), 1, "tiny_text"), ((-500, 250), 10, "off_page")])
+def test_the_filler_is_excused_only_for_being_white(pos, size, reason):
+    assert reasons(scan([(0, pos, PLOS_FILLER, size, pdfs.BLACK)])) == [(1, reason)]

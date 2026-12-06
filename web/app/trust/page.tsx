@@ -92,7 +92,7 @@ export function TrustView({ summary }: { summary: EvalSummary | null }) {
         <ul className={RULED}>
           <Item title="Abstracts only">Grading uses the abstract, never the full text. A source whose abstract is behind a paywall comes out &quot;can&apos;t verify&quot;. If you have the source, you can paste a passage from it and ask again; Topple checks the quote is in your text, but can&apos;t confirm the text comes from that source.</Item>
           <Item title="Can't verify is left out, not counted against anyone">
-            Those links are shown hatched grey and excluded from the score, so missing evidence never props a block up or knocks it down.
+            Those links are excluded from the score, so missing evidence never props a block up or knocks it down. A claim left unscored is shown purple when a source was found but couldn&apos;t verify it, and hatched grey when no source was found.
           </Item>
           <Item title="Only as good as the registries">Retractions Topple can see are the ones the registries record. A problem nobody has recorded won&apos;t show up.</Item>
           <Item title="Public limits">PDFs up to 20 MB and 300 pages, 60 references per paper, 3 new papers per visitor per hour, and a daily cap on Claude spend. Links beyond the limits are left ungraded and shown as can&apos;t verify.</Item>

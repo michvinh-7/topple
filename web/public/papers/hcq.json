@@ -1,0 +1,1172 @@
+{
+  "paper": {
+    "id": "p_hcqexample01",
+    "title": "Hydroxychloroquine for prophylaxis of COVID-19 in health workers: A randomized clinical trial",
+    "demo": true
+  },
+  "integrity": {
+    "status": "clean",
+    "hidden_text": []
+  },
+  "nodes": [
+    {
+      "id": "cit_1",
+      "layer": "citation",
+      "label": "Barranco 2020",
+      "doi": "10.1177/0025817220923694",
+      "status": "ok",
+      "excluded": false,
+      "health": 1.0
+    },
+    {
+      "id": "cit_2",
+      "layer": "citation",
+      "label": "Wei 2020",
+      "doi": "10.3390/ijerph17197149",
+      "status": "ok",
+      "excluded": false,
+      "health": 1.0
+    },
+    {
+      "id": "cit_3",
+      "layer": "citation",
+      "label": "Colaneri 2020",
+      "doi": "10.1093/pubmed/fdaa195",
+      "status": "ok",
+      "excluded": false,
+      "health": 1.0
+    },
+    {
+      "id": "cit_4",
+      "layer": "citation",
+      "label": "COVID-19 has infected some 570,000 healt",
+      "status": "unresolved",
+      "evidence": {
+        "lookup_reason": "No record matches the title",
+        "reference": "COVID-19 has infected some 570,000 health workers and killed 2,500 in the Americas, PAHO Director says—PAHO/WHO. Accessed March 7, 2021.",
+        "extracted_title": "COVID-19 has infected some 570,000 health workers and killed 2,500 in the Americas, PAHO Director says",
+        "extracted_kind": "web"
+      },
+      "excluded": false
+    },
+    {
+      "id": "cit_5",
+      "layer": "citation",
+      "label": "Agren 2020",
+      "doi": "10.1016/s0140-6736(20)31955-3",
+      "status": "ok",
+      "excluded": false,
+      "health": 1.0
+    },
+    {
+      "id": "cit_6",
+      "layer": "citation",
+      "label": "Dy 2020",
+      "doi": "10.1007/s13721-020-00258-3",
+      "status": "ok",
+      "excluded": false,
+      "health": 1.0
+    },
+    {
+      "id": "cit_7",
+      "layer": "citation",
+      "label": "The Association between the Perceived Ad",
+      "status": "unresolved",
+      "evidence": {
+        "lookup_reason": "A record has this title with a subtitle that the reference does not print",
+        "reference": "The Association between the Perceived Adequacy of Workplace Infection Control Procedures and Personal Protective Equipment with Mental Health Symptoms: A Cross-sectional Survey of Canadian Health-care Workers during the COVID-19 Pandemic.",
+        "extracted_title": "The Association between the Perceived Adequacy of Workplace Infection Control Procedures and Personal Protective Equipment with Mental Health Symptoms",
+        "extracted_kind": "other"
+      },
+      "excluded": false
+    },
+    {
+      "id": "cit_8",
+      "layer": "citation",
+      "label": "Gohar 2020",
+      "doi": "10.1093/occmed/kqaa093",
+      "status": "ok",
+      "excluded": false,
+      "health": 1.0
+    },
+    {
+      "id": "cit_9",
+      "layer": "citation",
+      "label": "Wang 2020",
+      "doi": "10.1016/j.jhin.2020.03.002",
+      "status": "ok",
+      "excluded": false,
+      "health": 1.0
+    },
+    {
+      "id": "cit_10",
+      "layer": "citation",
+      "label": "Oliver 2020",
+      "doi": "10.15585/mmwr.mm6950e2",
+      "status": "ok",
+      "excluded": false,
+      "health": 1.0
+    },
+    {
+      "id": "cit_11",
+      "layer": "citation",
+      "label": "White 2020",
+      "doi": "10.1371/journal.pmed.1003252",
+      "status": "corrected",
+      "evidence": {
+        "notice_url": "https://doi.org/10.1371/journal.pmed.1003445"
+      },
+      "excluded": false,
+      "health": 0.7
+    },
+    {
+      "id": "cit_12",
+      "layer": "citation",
+      "label": "Nicol 2020",
+      "doi": "10.1002/cpt.1993",
+      "status": "ok",
+      "excluded": false,
+      "health": 1.0
+    },
+    {
+      "id": "cit_13",
+      "layer": "citation",
+      "label": "Gies 2020",
+      "doi": "10.3389/fimmu.2020.01409",
+      "status": "ok",
+      "excluded": false,
+      "health": 1.0
+    },
+    {
+      "id": "cit_14",
+      "layer": "citation",
+      "label": "Mehta 2020",
+      "doi": "10.1016/j.jgar.2020.07.022",
+      "status": "ok",
+      "excluded": false,
+      "health": 1.0
+    },
+    {
+      "id": "cit_15",
+      "layer": "citation",
+      "label": "Schulz 2010",
+      "doi": "10.1136/bmj.c332",
+      "status": "ok",
+      "excluded": false,
+      "health": 1.0
+    },
+    {
+      "id": "cit_16",
+      "layer": "citation",
+      "label": "Bykerk VP, Haraoui B. Synthetic disease-",
+      "status": "unresolved",
+      "evidence": {
+        "lookup_reason": "No record matches the title",
+        "reference": "Bykerk VP, Haraoui B. Synthetic disease-modifying antirheumatic drugs and leflunomide. In: Rheumatology. Seventh Edition. Elsevier; 2019. p. 499–509.",
+        "extracted_title": "Synthetic disease-modifying antirheumatic drugs and leflunomide",
+        "extracted_kind": "book",
+        "extracted_year": 2019
+      },
+      "excluded": false
+    },
+    {
+      "id": "cit_17",
+      "layer": "citation",
+      "label": "InDRE. CRITERIOS PARA LA ACEPTACIÓN DE P",
+      "status": "unresolved",
+      "evidence": {
+        "lookup_reason": "No record matches the title",
+        "reference": "InDRE. CRITERIOS PARA LA ACEPTACIÓN DE PRUEBAS MOLECULARES ÚTILES PARA EL DIAGNÓSTICO DE SARS-CoV-2 DURANTE LA CONTINGENCIA DE COVID-19 EN MÉXICO. 2020.",
+        "extracted_title": "Criterios para la aceptación de pruebas moleculares útiles para el diagnóstico de SARS-CoV-2 durante la contingencia de COVID-19 en México",
+        "extracted_kind": "other",
+        "extracted_year": 2020
+      },
+      "excluded": false
+    },
+    {
+      "id": "cit_18",
+      "layer": "citation",
+      "label": "Glantz SA. How to analyze survival data.",
+      "status": "unresolved",
+      "evidence": {
+        "lookup_reason": "No record matches the title",
+        "reference": "Glantz SA. How to analyze survival data. In: Primer of Biostatistics. Seventh Edition. McGraw-Hill; 2012. p. 229–45.",
+        "extracted_title": "How to analyze survival data",
+        "extracted_kind": "book",
+        "extracted_year": 2012
+      },
+      "excluded": false
+    },
+    {
+      "id": "cit_19",
+      "layer": "citation",
+      "label": "Mehra 2020",
+      "doi": "10.1016/s0140-6736(20)31180-6",
+      "status": "retracted",
+      "evidence": {
+        "notice_url": "https://doi.org/10.1016/s0140-6736(20)31174-0"
+      },
+      "excluded": false,
+      "health": 0.0
+    },
+    {
+      "id": "cit_20",
+      "layer": "citation",
+      "label": "Rosenberg 2020",
+      "doi": "10.1001/jama.2020.8630",
+      "status": "ok",
+      "excluded": false,
+      "health": 1.0
+    },
+    {
+      "id": "cit_21",
+      "layer": "citation",
+      "label": "Horby 2020",
+      "doi": "10.1056/nejmoa2022926",
+      "status": "ok",
+      "excluded": false,
+      "health": 1.0
+    },
+    {
+      "id": "cit_22",
+      "layer": "citation",
+      "label": "Karlsen 2020",
+      "doi": "10.1371/journal.pone.0237903",
+      "status": "ok",
+      "excluded": false,
+      "health": 1.0
+    },
+    {
+      "id": "cit_23",
+      "layer": "citation",
+      "label": "Singh 2020",
+      "doi": "10.1002/14651858.cd013587.pub2",
+      "status": "ok",
+      "excluded": false,
+      "health": 1.0
+    },
+    {
+      "id": "cit_24",
+      "layer": "citation",
+      "label": "Lewis 2021",
+      "doi": "10.1371/journal.pone.0244778",
+      "status": "ok",
+      "excluded": false,
+      "health": 1.0
+    },
+    {
+      "id": "cit_25",
+      "layer": "citation",
+      "label": "Rajasingham 2020",
+      "doi": "10.1093/cid/ciaa1571",
+      "status": "ok",
+      "excluded": false,
+      "health": 1.0
+    },
+    {
+      "id": "cit_26",
+      "layer": "citation",
+      "label": "Abella 2020",
+      "doi": "10.1001/jamainternmed.2020.6319",
+      "status": "ok",
+      "excluded": false,
+      "health": 1.0
+    },
+    {
+      "id": "cit_27",
+      "layer": "citation",
+      "label": "Furst 1996",
+      "doi": "10.1177/0961203396005001041",
+      "status": "ok",
+      "excluded": false,
+      "health": 1.0
+    },
+    {
+      "id": "cit_28",
+      "layer": "citation",
+      "label": "Bandyopadhyay 2020",
+      "doi": "10.1136/bmjgh-2020-003097",
+      "status": "ok",
+      "excluded": false,
+      "health": 1.0
+    },
+    {
+      "id": "cit_29",
+      "layer": "citation",
+      "label": "DOF—Diario Oficial de la Federación. Acc",
+      "status": "unresolved",
+      "evidence": {
+        "lookup_reason": "A record has this title with a subtitle that the reference does not print",
+        "reference": "DOF—Diario Oficial de la Federación. Accessed March 21, 2021.",
+        "extracted_title": "Diario Oficial de la Federación",
+        "extracted_kind": "web"
+      },
+      "excluded": false
+    },
+    {
+      "id": "cit_30",
+      "layer": "citation",
+      "label": "Booth 2021",
+      "doi": "10.1371/journal.pone.0247461",
+      "status": "ok",
+      "excluded": false,
+      "health": 1.0
+    },
+    {
+      "id": "cit_31",
+      "layer": "citation",
+      "label": "Doyno 2020",
+      "doi": "10.1080/15563650.2020.1817479",
+      "status": "ok",
+      "excluded": false,
+      "health": 1.0
+    },
+    {
+      "id": "cit_32",
+      "layer": "citation",
+      "label": "Another study finds hydroxychloroquine d",
+      "status": "unresolved",
+      "evidence": {
+        "lookup_reason": "No record matches the title",
+        "reference": "Another study finds hydroxychloroquine does not help Covid-19 patients—CNN. Accessed March 21, 2021.",
+        "extracted_title": "Another study finds hydroxychloroquine does not help Covid-19 patients",
+        "extracted_kind": "web"
+      },
+      "excluded": false
+    },
+    {
+      "id": "cit_33",
+      "layer": "citation",
+      "label": "¿Por qué suspendió la OMS los ensayos de",
+      "status": "unresolved",
+      "evidence": {
+        "lookup_reason": "No record matches the title",
+        "reference": "¿Por qué suspendió la OMS los ensayos de la hidroxicloroquina?—AS México. Accessed March 21, 2021.",
+        "extracted_title": "¿Por qué suspendió la OMS los ensayos de la hidroxicloroquina?",
+        "extracted_kind": "web"
+      },
+      "excluded": false
+    },
+    {
+      "id": "clm_1",
+      "layer": "claim",
+      "text": "Health care workers have a high risk of being infected with SARS-CoV2.",
+      "page": 2,
+      "kind": "cited",
+      "excluded": false
+    },
+    {
+      "id": "clm_2",
+      "layer": "claim",
+      "text": "In Italy, about 20% of health care workers attending COVID-19 patients were infected.",
+      "page": 2,
+      "kind": "cited",
+      "excluded": false
+    },
+    {
+      "id": "clm_3",
+      "layer": "claim",
+      "text": "In vitro activity of HCQ against SARS-CoV2 is superior to chloroquine.",
+      "page": 2,
+      "kind": "cited",
+      "excluded": false
+    },
+    {
+      "id": "clm_4",
+      "layer": "claim",
+      "text": "In China, as early as March 2020, at least 3300 health care workers had been infected, and in Italy, about 20% of health care workers attending COVID-19 patients were infected.",
+      "page": 2,
+      "kind": "cited",
+      "excluded": false
+    },
+    {
+      "id": "clm_5",
+      "layer": "claim",
+      "text": "The Americas, as recognized by the director of the Pan American Health Organization (PAHO), has the highest number of infected health workers in the world and Mexico, the highest death toll.",
+      "page": 2,
+      "kind": "cited",
+      "excluded": false
+    },
+    {
+      "id": "clm_6",
+      "layer": "claim",
+      "text": "The high infection and death rate in health workers may be explained by the difficulty to supply personal protective equipment (PPE) and the inherent high exposure to SARS-CoV2 that health care workers working in the frontlines have on daily basis.",
+      "page": 2,
+      "kind": "cited",
+      "excluded": false
+    },
+    {
+      "id": "clm_7",
+      "layer": "claim",
+      "text": "In addition, stress and fatigue are intense, because of difficult decisions, long working hours, and risk of infection for them and their families.",
+      "page": 2,
+      "kind": "cited",
+      "excluded": false
+    },
+    {
+      "id": "clm_8",
+      "layer": "claim",
+      "text": "COVID-19 infection of health care workers could be associated with absenteeism and limited human resources to manage the pandemic.",
+      "page": 2,
+      "kind": "cited",
+      "excluded": false
+    },
+    {
+      "id": "clm_9",
+      "layer": "claim",
+      "text": "In this context, the evaluation of prophylaxis strategies against COVID-19 in health care workers is an urgent need.",
+      "page": 2,
+      "kind": "cited",
+      "excluded": false
+    },
+    {
+      "id": "clm_10",
+      "layer": "claim",
+      "text": "Although the first effective vaccines against COVID-19 have been approved, there is still a long way to go to vaccinate all health care workers.",
+      "page": 2,
+      "kind": "cited",
+      "excluded": false
+    },
+    {
+      "id": "clm_11",
+      "layer": "claim",
+      "text": "Moreover, anti-malarial agents have immunomodulatory effects that may have a clinical benefit in COVID-19 patients.",
+      "page": 2,
+      "kind": "cited",
+      "excluded": false
+    },
+    {
+      "id": "clm_12",
+      "layer": "claim",
+      "text": "HCQ is a well-known drug with a good safety profile, low cost and affordable.",
+      "page": 2,
+      "kind": "cited",
+      "excluded": false
+    },
+    {
+      "id": "clm_13",
+      "layer": "claim",
+      "text": "This report follows the CONSORT guidelines.",
+      "page": 2,
+      "kind": "cited",
+      "excluded": false
+    },
+    {
+      "id": "clm_14",
+      "layer": "claim",
+      "text": "The dosage was based on the recommended dose for rheumatoid arthritis patients, considering a base of 5 mg/kg/day to avoid any possible adverse event due to a higher dose.",
+      "page": 3,
+      "kind": "cited",
+      "excluded": false
+    },
+    {
+      "id": "clm_15",
+      "layer": "claim",
+      "text": "At baseline, a nasopharyngeal swab sample was taken for RT-PCR for SARS-CoV2 (Berlin Protocol, with our laboratories standardized by the Mexican National Reference Laboratory INDRE).",
+      "page": 3,
+      "kind": "cited",
+      "excluded": false
+    },
+    {
+      "id": "clm_16",
+      "layer": "claim",
+      "text": "Sample size assumed a 20% infection rate in the control group, as reported from Italy, vs 10% in the experimental group.",
+      "page": 4,
+      "kind": "cited",
+      "excluded": false
+    },
+    {
+      "id": "clm_17",
+      "layer": "claim",
+      "text": "Based on the time to an event analysis using a Log Rank test, we used the following formula to estimate a total of 400 subjects to be randomized, 200 per group.",
+      "page": 4,
+      "kind": "cited",
+      "excluded": false
+    },
+    {
+      "id": "clm_18",
+      "layer": "claim",
+      "text": "One subject (1.6%) in the HCQ group and 6 (9.2%) in the placebo group presented COVID-19 during follow-up (Log Rank p = 0.07); no severe cases.",
+      "page": 5,
+      "kind": "own_data",
+      "excluded": false
+    },
+    {
+      "id": "clm_19",
+      "layer": "claim",
+      "text": "Adverse events, including gastrointestinal, were similar between groups; one severe adverse event in placebo group.",
+      "page": 5,
+      "kind": "own_data",
+      "excluded": false
+    },
+    {
+      "id": "clm_20",
+      "layer": "claim",
+      "text": "Other trials with the same drug and population found lower numbers of infections in HCQ groups without statistical significance; Rajasingham found HR 0.72/0.74 and Abella found 4 cases in both groups.",
+      "page": 8,
+      "kind": "cited",
+      "excluded": false
+    },
+    {
+      "id": "clm_21",
+      "layer": "claim",
+      "text": "The effect size was high, even higher than in other RCTs with the same drug.",
+      "page": 8,
+      "kind": "own_data",
+      "excluded": false
+    },
+    {
+      "id": "clm_22",
+      "layer": "claim",
+      "text": "Other trials with the same drug and population have found a lower number of infections in the HCQ groups, but without statistical significance in the analysis.",
+      "page": 8,
+      "kind": "cited",
+      "excluded": false
+    },
+    {
+      "id": "clm_23",
+      "layer": "claim",
+      "text": "Rajasingham reported a randomized clinical trial with 1483 high risk healthcare workers, studying hydroxychloroquine 400 mg once or twice weekly for 12 weeks, finding a hazard ratio of 0.72 for once weekly and 0.74 for twice weekly with a non significant reduction in COVID-19 events; Abella reported a randomized trial with 125 evaluable subjects that investigated hydroxychloroquine 600 mg daily for 8 weeks, finding 4 cases in both the study drug and placebo group.",
+      "page": 8,
+      "kind": "cited",
+      "excluded": false
+    },
+    {
+      "id": "clm_24",
+      "layer": "claim",
+      "text": "As HCQ plasma levels equilibrate after 3–4 months, it is possible that a therapy for 60 days or less is insufficient to achieve steady-state concentrations or concentrations too low for prevention.",
+      "page": 8,
+      "kind": "cited",
+      "excluded": false
+    },
+    {
+      "id": "clm_25",
+      "layer": "claim",
+      "text": "The number of infections in our participants was lower than expected, since only seven out of 127 subjects (5.5%) were infected.",
+      "page": 8,
+      "kind": "cited",
+      "excluded": false
+    },
+    {
+      "id": "clm_26",
+      "layer": "claim",
+      "text": "This may be due to a better use of PPE and a lower incidence of disease when compared to that reported at the beginning of the pandemic in China and Italy.",
+      "page": 8,
+      "kind": "cited",
+      "excluded": false
+    },
+    {
+      "id": "clm_27",
+      "layer": "claim",
+      "text": "The population recruited were young subjects with low risk of complications or severe COVID-19, due to a Mexican policy of sending home older health care workers and those with comorbidities.",
+      "page": 8,
+      "kind": "cited",
+      "excluded": false
+    },
+    {
+      "id": "clm_28",
+      "layer": "claim",
+      "text": "Reports of suspension of HCQ trials undermined trust and led participants to leave the study.",
+      "page": 9,
+      "kind": "cited",
+      "excluded": false
+    },
+    {
+      "id": "clm_29",
+      "layer": "claim",
+      "text": "Women seem to have a more benign course of COVID19, but it is unknown if this may have affected the frequency of symptomatic COVID-19.",
+      "page": 9,
+      "kind": "cited",
+      "excluded": false
+    },
+    {
+      "id": "clm_30",
+      "layer": "claim",
+      "text": "Even though gastrointestinal adverse effects are common with HCQ, the equal distribution along the randomization group and the low effect size for HCQ (0.138) don't seem to point to an effect of HCQ.",
+      "page": 9,
+      "kind": "cited",
+      "excluded": false
+    },
+    {
+      "id": "clm_31",
+      "layer": "claim",
+      "text": "The reports of suspension of studies of HCQ in COVID-19 patients began with the publication of an article in Lancet (later retracted) that reported severe adverse effects and low efficacy for treatment.",
+      "page": 9,
+      "kind": "cited",
+      "excluded": false
+    },
+    {
+      "id": "clm_32",
+      "layer": "claim",
+      "text": "This, and later reports of other suspensions, undermined the general population's trust in HCQ, since the reports were made public in general media.",
+      "page": 9,
+      "kind": "cited",
+      "excluded": false
+    },
+    {
+      "id": "clm_33",
+      "layer": "claim",
+      "text": "Information of these suspended trials traveled by newspapers and media including in Mexico.",
+      "page": 9,
+      "kind": "cited",
+      "excluded": false
+    },
+    {
+      "id": "clm_34",
+      "layer": "claim",
+      "text": "Dozens of trials including HCQ as treatment were registered in Clinical Trials, and it is likely that several ended up short, as ours did.",
+      "page": 9,
+      "kind": "cited",
+      "excluded": false
+    },
+    {
+      "id": "clm_35",
+      "layer": "claim",
+      "text": "Duration of planned prophylaxis for 2 months was based on the observed duration of the first outbreak in China.",
+      "page": 9,
+      "kind": "cited",
+      "excluded": false
+    },
+    {
+      "id": "con_1",
+      "layer": "conclusion",
+      "text": "HCQ effect size was higher than placebo for symptomatic COVID-19 in health personnel, but not statistically significant; trial underpowered due to failure to complete sample size.",
+      "excluded": false
+    }
+  ],
+  "edges": [
+    {
+      "from": "clm_18",
+      "to": "con_1",
+      "role": "central"
+    },
+    {
+      "from": "clm_21",
+      "to": "con_1",
+      "role": "context"
+    },
+    {
+      "from": "clm_16",
+      "to": "con_1",
+      "role": "context"
+    },
+    {
+      "from": "cit_1",
+      "to": "clm_1",
+      "role": "context",
+      "verdict": "partly",
+      "evidence": {
+        "quote": "In some countries doctors are working with insufficient protection and are constantly at risk of contracting Covid-19.",
+        "source": "abstract",
+        "reason": "The source says health-care workers are constantly at risk in some countries, but it gives no data showing a high infection risk."
+      }
+    },
+    {
+      "from": "cit_3",
+      "to": "clm_2",
+      "role": "context",
+      "verdict": "cant_verify",
+      "evidence": {
+        "reason": "The source reports 11.33% cumulative incidence among screened HCWs at one hospital, not about 20% of HCWs attending COVID-19 patients across Italy."
+      }
+    },
+    {
+      "from": "cit_12",
+      "to": "clm_3",
+      "role": "context",
+      "verdict": "cant_verify",
+      "evidence": {
+        "reason": "The abstract does not compare the in vitro activity of hydroxychloroquine and chloroquine against SARS-CoV-2."
+      }
+    },
+    {
+      "from": "cit_2",
+      "to": "clm_4",
+      "role": "context",
+      "verdict": "cant_verify",
+      "evidence": {
+        "reason": "The source reports HCW attack rates in Wuhan (up to 11.9%) but gives no count of 3300 infected HCWs in China and no Italian figures."
+      }
+    },
+    {
+      "from": "cit_3",
+      "to": "clm_4",
+      "role": "context",
+      "verdict": "cant_verify",
+      "evidence": {
+        "reason": "The abstract reports an 11.33% cumulative incidence among 1447 screened HCWs at one hospital. It gives no figures for China (3300 infected) or Italy (20% of HCWs)."
+      }
+    },
+    {
+      "from": "cit_4",
+      "to": "clm_5",
+      "role": "context",
+      "verdict": "cant_verify",
+      "evidence": {
+        "reason": "No abstract or open text available"
+      }
+    },
+    {
+      "from": "cit_5",
+      "to": "clm_5",
+      "role": "context",
+      "verdict": "cant_verify",
+      "evidence": {
+        "reason": "No abstract or open text available"
+      }
+    },
+    {
+      "from": "cit_6",
+      "to": "clm_6",
+      "role": "context",
+      "verdict": "partly",
+      "evidence": {
+        "quote": "Frontline health care workers are faced with imminent risks of getting infected.",
+        "source": "abstract",
+        "reason": "The source models infection risk from exposure and PPE availability/effectiveness, but doesn't address observed infection and death rates or PPE supply difficulty."
+      }
+    },
+    {
+      "from": "cit_7",
+      "to": "clm_7",
+      "role": "context",
+      "verdict": "cant_verify",
+      "evidence": {
+        "reason": "No abstract or open text available"
+      }
+    },
+    {
+      "from": "cit_8",
+      "to": "clm_8",
+      "role": "context",
+      "verdict": "partly",
+      "evidence": {
+        "quote": "Exposure to contaminants like airway infections is common in healthcare settings, which directly affects front-line employees. When a worker feels ill and seeks time off, it may add pressure to the remaining staff by either working short-staffed or having to work unplanned shifts.",
+        "source": "abstract",
+        "reason": "The source links illness from airway infections to sick leave and staff shortages, but it does not directly tie COVID-19 infection of health care workers to absenteeism. It also says the rise in absence may not be entirely related to the virus."
+      }
+    },
+    {
+      "from": "cit_9",
+      "to": "clm_9",
+      "role": "context",
+      "verdict": "cant_verify",
+      "evidence": {
+        "reason": "No abstract or open text available"
+      }
+    },
+    {
+      "from": "cit_10",
+      "to": "clm_10",
+      "role": "context",
+      "verdict": "cant_verify",
+      "evidence": {
+        "reason": "The source covers the FDA EUA and ACIP recommendation for the Pfizer vaccine. It says nothing about how many health care workers have been vaccinated or how far vaccination still has to go."
+      }
+    },
+    {
+      "from": "cit_13",
+      "to": "clm_11",
+      "role": "context",
+      "verdict": "supported",
+      "evidence": {
+        "quote": "Given the antiviral and anti-inflammatory properties of chloroquine and hydroxychloroquine, there is a rational to use them against SARS-CoV2 infection.",
+        "source": "abstract",
+        "reason": "The source describes immune-modulatory properties of chloroquine and hydroxychloroquine and a rationale for clinical use in COVID-19, though it also notes possible detriment and limited potency."
+      }
+    },
+    {
+      "from": "cit_14",
+      "to": "clm_12",
+      "role": "context",
+      "verdict": "partly",
+      "evidence": {
+        "quote": "there is rationale behind this potentiality in terms of demonstrated in-vitro effect of HCQ against SARS-CoV-2, safety profile of HCQ in healthy individuals",
+        "source": "abstract",
+        "reason": "The source mentions a safety profile of HCQ in healthy individuals but says nothing about HCQ being well known, low cost or affordable."
+      }
+    },
+    {
+      "from": "cit_15",
+      "to": "clm_13",
+      "role": "context",
+      "verdict": "cant_verify",
+      "evidence": {
+        "reason": "The source describes the CONSORT 2010 guideline itself and says nothing about whether the citing report followed it."
+      }
+    },
+    {
+      "from": "cit_16",
+      "to": "clm_14",
+      "role": "context",
+      "verdict": "cant_verify",
+      "evidence": {
+        "reason": "No abstract or open text available"
+      }
+    },
+    {
+      "from": "cit_17",
+      "to": "clm_15",
+      "role": "context",
+      "verdict": "cant_verify",
+      "evidence": {
+        "reason": "No abstract or open text available"
+      }
+    },
+    {
+      "from": "cit_3",
+      "to": "clm_16",
+      "role": "central",
+      "verdict": "cant_verify",
+      "evidence": {
+        "reason": "The source reports an 11.33% cumulative infection incidence among Italian HCWs. It says nothing about a 20% control-group rate or a sample size assumption."
+      }
+    },
+    {
+      "from": "cit_18",
+      "to": "clm_16",
+      "role": "context",
+      "verdict": "cant_verify",
+      "evidence": {
+        "reason": "No abstract or open text available"
+      }
+    },
+    {
+      "from": "cit_18",
+      "to": "clm_17",
+      "role": "context",
+      "verdict": "cant_verify",
+      "evidence": {
+        "reason": "No abstract or open text available"
+      }
+    },
+    {
+      "from": "cit_22",
+      "to": "clm_20",
+      "role": "context",
+      "verdict": "cant_verify",
+      "evidence": {
+        "reason": "The source is a registry survey of planned COVID-19 trials. It reports no results from the Rajasingham or Abella HCQ prophylaxis trials."
+      }
+    },
+    {
+      "from": "cit_23",
+      "to": "clm_20",
+      "role": "context",
+      "verdict": "cant_verify",
+      "evidence": {
+        "reason": "The source is a Cochrane review abstract. It doesn't mention Rajasingham's HR values or Abella's 4 cases per group, and it doesn't describe the trials the claim refers to."
+      }
+    },
+    {
+      "from": "cit_24",
+      "to": "clm_20",
+      "role": "context",
+      "verdict": "partly",
+      "evidence": {
+        "quote": "The use of hydroxychloroquine, compared to placebo, did not reduce the risks of developing COVID-19 (RR 0.82, 95% CI 0.65 to 1.04, moderate certainty)",
+        "source": "abstract",
+        "reason": "The pooled result is a non-significant lower infection risk with HCQ, which fits the general claim. The abstract does not mention Rajasingham's HR or Abella's case counts."
+      }
+    },
+    {
+      "from": "cit_25",
+      "to": "clm_20",
+      "role": "context",
+      "verdict": "partly",
+      "evidence": {
+        "quote": "For once-weekly hydroxychloroquine prophylaxis, the hazard ratio was .72 (95% CI, .44-1.16; P = .18) and for twice-weekly was .74 (95% CI, .46-1.19; P = .22) compared with placebo.",
+        "source": "abstract",
+        "reason": "The source (Rajasingham) supports the HR 0.72/0.74 with non-significance, but it says nothing about the Abella trial's 4 cases per group."
+      }
+    },
+    {
+      "from": "cit_26",
+      "to": "clm_20",
+      "role": "context",
+      "verdict": "partly",
+      "evidence": {
+        "quote": "There was no significant difference in infection rates in participants randomized to receive hydroxychloroquine compared with placebo (4 of 64 [6.3%] vs 4 of 61 [6.6%]; P > .99).",
+        "source": "abstract",
+        "reason": "The source (Abella) supports the Abella part, with 4 cases in each group and no significant difference. It says nothing about Rajasingham's hazard ratios or other trials."
+      }
+    },
+    {
+      "from": "cit_22",
+      "to": "clm_22",
+      "role": "central",
+      "verdict": "cant_verify",
+      "evidence": {
+        "reason": "The source is a review of trial registry entries. It reports no trial results on infection counts in HCQ groups or on statistical significance."
+      }
+    },
+    {
+      "from": "cit_23",
+      "to": "clm_22",
+      "role": "central",
+      "verdict": "cant_verify",
+      "evidence": {
+        "reason": "The abstract does not report other trials finding fewer infections in HCQ groups that were not statistically significant. It only says the exposure trials had very uncertain effects or no difference, and the text is cut off."
+      }
+    },
+    {
+      "from": "cit_24",
+      "to": "clm_22",
+      "role": "central",
+      "verdict": "supported",
+      "evidence": {
+        "quote": "The use of hydroxychloroquine, compared to placebo, did not reduce the risks of developing COVID-19 (RR 0.82, 95% CI 0.65 to 1.04, moderate certainty)",
+        "source": "abstract",
+        "reason": "The pooled RCT result shows a lower point estimate of COVID-19 infection with HCQ (RR 0.82) that was not statistically significant, which fits the claim. The abstract doesn't describe individual trials, so this is a pooled summary."
+      }
+    },
+    {
+      "from": "cit_25",
+      "to": "clm_23",
+      "role": "central",
+      "verdict": "partly",
+      "evidence": {
+        "quote": "For once-weekly hydroxychloroquine prophylaxis, the hazard ratio was .72 (95% CI, .44-1.16; P = .18) and for twice-weekly was .74 (95% CI, .46-1.19; P = .22) compared with placebo.",
+        "source": "abstract",
+        "reason": "The source confirms the Rajasingham part of the claim but does not mention the Abella trial, so that part is unverified."
+      }
+    },
+    {
+      "from": "cit_26",
+      "to": "clm_23",
+      "role": "central",
+      "verdict": "partly",
+      "evidence": {
+        "quote": "There was no significant difference in infection rates in participants randomized to receive hydroxychloroquine compared with placebo (4 of 64 [6.3%] vs 4 of 61 [6.6%]; P > .99).",
+        "source": "abstract",
+        "reason": "The source is the Abella trial and supports that half of the claim (125 evaluable, 600 mg daily for 8 weeks, 4 cases in each arm). It says nothing about the Rajasingham trial, so that half can't be checked."
+      }
+    },
+    {
+      "from": "cit_27",
+      "to": "clm_24",
+      "role": "context",
+      "verdict": "partly",
+      "evidence": {
+        "quote": "Both HCQ and CQ have prolonged half-lives, between 40 and 50 days, and low blood clearance",
+        "source": "abstract",
+        "reason": "The long half-life of 40–50 days is consistent with slow attainment of steady state, but the source never mentions the 3–4 month equilibration, 60-day therapy or prevention."
+      }
+    },
+    {
+      "from": "cit_3",
+      "to": "clm_25",
+      "role": "context",
+      "verdict": "cant_verify",
+      "evidence": {
+        "reason": "The source reports an 11.33% cumulative incidence among 1447 HCWs. It says nothing about a sample of 127 subjects with 7 infections, so it can't confirm the claim."
+      }
+    },
+    {
+      "from": "cit_28",
+      "to": "clm_26",
+      "role": "context",
+      "verdict": "cant_verify",
+      "evidence": {
+        "reason": "The abstract does not discuss PPE use or compare disease incidence with the early pandemic in China and Italy, so it can't confirm the claimed explanation."
+      }
+    },
+    {
+      "from": "cit_29",
+      "to": "clm_27",
+      "role": "context",
+      "verdict": "cant_verify",
+      "evidence": {
+        "reason": "No abstract or open text available"
+      }
+    },
+    {
+      "from": "cit_19",
+      "to": "clm_28",
+      "role": "context",
+      "verdict": "cant_verify",
+      "evidence": {
+        "reason": "The source is a registry analysis of HCQ/chloroquine safety and mortality; it says nothing about trial suspension, trust, or participant dropout."
+      }
+    },
+    {
+      "from": "cit_20",
+      "to": "clm_28",
+      "role": "context",
+      "verdict": "cant_verify",
+      "evidence": {
+        "reason": "The source is a retrospective cohort study of hospitalized patients. It says nothing about trial suspensions, trust, or participants leaving a study."
+      }
+    },
+    {
+      "from": "cit_21",
+      "to": "clm_28",
+      "role": "context",
+      "verdict": "cant_verify",
+      "evidence": {
+        "reason": "The abstract reports RECOVERY trial results and says nothing about trial suspension reports, trust, or participants leaving."
+      }
+    },
+    {
+      "from": "cit_30",
+      "to": "clm_29",
+      "role": "context",
+      "verdict": "partly",
+      "evidence": {
+        "quote": "male sex (OR: 2.05, 95% CI: 1.39-3.04)",
+        "source": "abstract",
+        "reason": "Male sex is linked to higher risk of adverse outcome, which implies a more benign course in women, but the source says nothing about the frequency of symptomatic COVID-19."
+      }
+    },
+    {
+      "from": "cit_31",
+      "to": "clm_30",
+      "role": "context",
+      "verdict": "cant_verify",
+      "evidence": {
+        "reason": "The source is a toxicity review. It says GI effects are common with HCQ, but it has no randomization data or effect size (0.138) to support the claim's trial-specific inference."
+      }
+    },
+    {
+      "from": "cit_19",
+      "to": "clm_31",
+      "role": "context",
+      "verdict": "partly",
+      "evidence": {
+        "quote": "Each of these drug regimens was associated with decreased in-hospital survival and an increased frequency of ventricular arrhythmias when used for treatment of COVID-19.",
+        "source": "abstract",
+        "reason": "The source reports the adverse outcomes and no confirmed benefit, but it doesn't mention retraction or that study suspensions began with this article."
+      }
+    },
+    {
+      "from": "cit_20",
+      "to": "clm_32",
+      "role": "context",
+      "verdict": "cant_verify",
+      "evidence": {
+        "reason": "The source is a clinical cohort study of HCQ outcomes. It says nothing about suspensions, media reports or public trust in HCQ."
+      }
+    },
+    {
+      "from": "cit_21",
+      "to": "clm_32",
+      "role": "context",
+      "verdict": "cant_verify",
+      "evidence": {
+        "reason": "The source is the RECOVERY trial abstract. It reports efficacy results and says nothing about media coverage or public trust in HCQ."
+      }
+    },
+    {
+      "from": "cit_32",
+      "to": "clm_32",
+      "role": "context",
+      "verdict": "cant_verify",
+      "evidence": {
+        "reason": "No abstract or open text available"
+      }
+    },
+    {
+      "from": "cit_33",
+      "to": "clm_33",
+      "role": "context",
+      "verdict": "cant_verify",
+      "evidence": {
+        "reason": "No abstract or open text available"
+      }
+    },
+    {
+      "from": "cit_22",
+      "to": "clm_34",
+      "role": "context",
+      "verdict": "partly",
+      "evidence": {
+        "quote": "The five most frequently tested uni-modal interventions were: chloroquine/hydroxychloroquine (113 trials with 199,841 participants)",
+        "source": "abstract",
+        "reason": "The source shows over a hundred registered HCQ/chloroquine trials, which supports \"dozens registered\", but it says nothing about trials ending short or underenrolling."
+      }
+    },
+    {
+      "from": "cit_9",
+      "to": "clm_35",
+      "role": "context",
+      "verdict": "cant_verify",
+      "evidence": {
+        "reason": "No abstract or open text available"
+      }
+    }
+  ],
+  "overrides": [],
+  "pulled": [],
+  "model": "claude-sonnet-5-5",
+  "stability": {
+    "cit_1": 1.0,
+    "cit_2": 1.0,
+    "cit_3": 1.0,
+    "cit_4": null,
+    "cit_5": 1.0,
+    "cit_6": 1.0,
+    "cit_7": null,
+    "cit_8": 1.0,
+    "cit_9": 1.0,
+    "cit_10": 1.0,
+    "cit_11": 0.7,
+    "cit_12": 1.0,
+    "cit_13": 1.0,
+    "cit_14": 1.0,
+    "cit_15": 1.0,
+    "cit_16": null,
+    "cit_17": null,
+    "cit_18": null,
+    "cit_19": 0.0,
+    "cit_20": 1.0,
+    "cit_21": 1.0,
+    "cit_22": 1.0,
+    "cit_23": 1.0,
+    "cit_24": 1.0,
+    "cit_25": 1.0,
+    "cit_26": 1.0,
+    "cit_27": 1.0,
+    "cit_28": 1.0,
+    "cit_29": null,
+    "cit_30": 1.0,
+    "cit_31": 1.0,
+    "cit_32": null,
+    "cit_33": null,
+    "clm_1": 0.6,
+    "clm_2": null,
+    "clm_3": null,
+    "clm_4": null,
+    "clm_5": null,
+    "clm_6": 0.6,
+    "clm_7": null,
+    "clm_8": 0.6,
+    "clm_9": null,
+    "clm_10": null,
+    "clm_11": 1.0,
+    "clm_12": 0.6,
+    "clm_13": null,
+    "clm_14": null,
+    "clm_15": null,
+    "clm_16": null,
+    "clm_17": null,
+    "clm_18": 1.0,
+    "clm_19": 1.0,
+    "clm_20": 0.6,
+    "clm_21": 1.0,
+    "clm_22": 1.0,
+    "clm_23": 0.6,
+    "clm_24": 0.6,
+    "clm_25": null,
+    "clm_26": null,
+    "clm_27": null,
+    "clm_28": 0.0,
+    "clm_29": 0.6,
+    "clm_30": null,
+    "clm_31": 0.0,
+    "clm_32": null,
+    "clm_33": null,
+    "clm_34": 0.6,
+    "clm_35": null,
+    "con_1": 1.0
+  }
+}

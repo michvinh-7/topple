@@ -22,11 +22,11 @@ test("footer states what scores test", async () => {
   ).toBeInTheDocument();
 });
 
-test("home shows the two-part headline, the tally caption and all five legend states", async () => {
+test("home shows the two-part headline, the tally caption and the main legend states", async () => {
   render(await Home());
   expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Read the paper.Check the foundation.");
   expect(screen.getByText(/^60 sources, 2 retracted/)).toBeInTheDocument();
-  for (const s of ["Holds", "Wobbling", "Fallen or retracted", "Not found", "The paper's own data"]) {
+  for (const s of ["Holds", "Wobbling", "Fallen or retracted", "Couldn't verify", "Not found", "The paper's own data"]) {
     expect(screen.getByText(s)).toBeInTheDocument();
   }
   expect(screen.getByText(/Hover to see what holds a block/)).toBeInTheDocument();
@@ -35,7 +35,7 @@ test("home shows the two-part headline, the tally caption and all five legend st
 test("the Your paper tab is a link to #check and the upload section carries that id", async () => {
   const { container } = render(await Home());
   expect(screen.getByRole("link", { name: "Your paper" })).toHaveAttribute("href", "#check");
-  expect(screen.getByRole("link", { name: "Example paper" })).toHaveAttribute("aria-current", "true");
+  expect(screen.getByRole("button", { name: "Retraction topples it" })).toHaveAttribute("aria-pressed", "true");
   expect(container.querySelector("section#check")).not.toBeNull();
   expect(screen.queryByText(/Paper with a/)).toBeNull();
 });

@@ -6,6 +6,9 @@ import unicodedata
 from topple_pipeline.parse import ParsedDoc, is_off_page, is_tiny, is_white
 
 MAX_SNIPPET = 200
+# PLOS ONE's page template leaves lines of exactly this in white on page 1. It says nothing, and
+# reporting it would accuse every such paper of hiding text. Only this exact string is excused.
+PUBLISHER_FILLER = frozenset({"a1111111111"})
 
 INSTRUCTION_PATTERNS = [
     re.compile(p, re.IGNORECASE)
@@ -61,7 +64,8 @@ def scan_hidden_text(doc: ParsedDoc) -> dict:
     for s in doc.spans:
         if not s.text.strip():
             continue
-        if is_white(s.color) and not s.backed:  # white on a colored band is a visible banner, not hidden
+        # white on a colored band is a visible banner, not hidden
+        if is_white(s.color) and not s.backed and s.text.strip() not in PUBLISHER_FILLER:
             add(s.page, "white_text", s.text)
         if is_tiny(s.size):
             add(s.page, "tiny_text", s.text)

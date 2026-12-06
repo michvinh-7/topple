@@ -5,7 +5,7 @@ import { READ_TOGETHER } from "../lib/readTogether";
 import { retractionUnchecked } from "../lib/tally";
 
 /** How a block stands, in the legend's words. */
-function standing(node: GraphNode, result: BlockResult, pulled: boolean): string {
+function standing(node: GraphNode, result: BlockResult, pulled: boolean, unverified: boolean): string {
   if (pulled) return "Pulled";
   if (node.status === "retracted") return "Retracted";
   if (node.status === "corrected") return "Corrected";
@@ -22,6 +22,9 @@ function standing(node: GraphNode, result: BlockResult, pulled: boolean): string
       return "Excluded";
     case "unresolved":
       return "Couldn't be checked";
+    case "unscored":
+      if (unverified) return "Couldn't verify";
+      return node.layer === "claim" ? "Source not found" : "Not scored";
     default:
       return "Not scored";
   }
@@ -32,13 +35,14 @@ function standing(node: GraphNode, result: BlockResult, pulled: boolean): string
  * Hidden from screen readers: the block's own name already says it.
  */
 export default function BlockTip({
-  box, node, result, pulled, shared, width, height,
+  box, node, result, pulled, shared, unverified, width, height,
 }: {
   box: BlockBox;
   node: GraphNode;
   result: BlockResult;
   pulled: boolean;
   shared: boolean;
+  unverified: boolean;
   /** The drawing's size, which `box` is measured in. */
   width: number;
   height: number;
@@ -58,7 +62,7 @@ export default function BlockTip({
       className="pointer-events-none absolute z-40 w-[min(320px,70%)] rounded-lg border border-solid border-line bg-panel px-3 py-2 text-left text-ink shadow-lg"
       style={{ ...across, ...down }}
     >
-      <p className="m-0 text-xs font-semibold text-muted">{standing(node, result, pulled)}</p>
+      <p className="m-0 text-xs font-semibold text-muted">{standing(node, result, pulled, unverified)}</p>
       <p className="m-0 mt-1 text-sm leading-snug [overflow-wrap:anywhere]">{displayName(node, box.id)}</p>
       {reference && <p className="m-0 mt-1 line-clamp-3 text-xs text-muted [overflow-wrap:anywhere]">{reference}</p>}
       {shared && <p className="m-0 mt-1 text-xs text-muted">{READ_TOGETHER}</p>}
