@@ -10,6 +10,7 @@ import Block from "./Block";
 import BlockTip from "./BlockTip";
 import ErrorBanner from "./ErrorBanner";
 import { readTogether } from "../lib/readTogether";
+import { couldNotVerify } from "../lib/couldNotVerify";
 
 const ROW_LABELS: [string, string][] = [
   ["conclusion", "conclusions"],
@@ -70,6 +71,7 @@ export default function Tower({ state, selected, highlight = [], onSelect, onPul
   const pulledIds = useMemo(() => new Set(state.graph.pulled ?? []), [state.graph]);
   const lit = useMemo(() => (hover ? supportPath(edges, hover) : null), [edges, hover]);
   const marked = useMemo(() => new Set(highlight), [highlight]);
+  const unverified = useMemo(() => couldNotVerify(state.graph, state.results), [state.graph, state.results]);
 
   const hidden = hiddenCount(state.graph.integrity);
   const cracked = hidden !== null;
@@ -150,6 +152,7 @@ export default function Tower({ state, selected, highlight = [], onSelect, onPul
               pinned={pinned.has(box.id)}
               pulled={pulledIds.has(box.id)}
               shared={readTogether(state.graph, box.id, result)}
+              unverified={unverified.has(box.id)}
               onSelect={onSelect}
               onPull={onPull}
               onHover={setHover}
@@ -190,6 +193,7 @@ export default function Tower({ state, selected, highlight = [], onSelect, onPul
           result={tipResult}
           pulled={pulledIds.has(tipBox.id)}
           shared={readTogether(state.graph, tipBox.id, tipResult)}
+          unverified={unverified.has(tipBox.id)}
           width={layout.width}
           height={height}
         />

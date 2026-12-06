@@ -32,6 +32,8 @@ export interface BlockProps {
   pulled?: boolean;
   /** Several sources, each covering part of the claim: shown for a person to read, scoring unchanged. */
   shared?: boolean;
+  /** Unscored although a source was read: its own colour and word. */
+  unverified?: boolean;
   onSelect(id: string): void;
   onPull(id: string): void;
   onHover(id: string | null): void;
@@ -47,13 +49,14 @@ export default function Block({
   pinned = false,
   pulled = false,
   shared = false,
+  unverified = false,
   onSelect,
   onPull,
   onHover,
 }: BlockProps) {
   const { id, x, y, w, h, layer } = box;
   const theme = useTheme();
-  const style = stateStyle(result.state, node.kind ?? undefined, theme);
+  const style = stateStyle(result.state, node.kind ?? undefined, theme, unverified);
   const full = displayName(node);
   const ownData = layer === "claim" && node.kind === "own_data";
   const textFill = inkFor(theme);
@@ -88,7 +91,7 @@ export default function Block({
       data-highlight={highlighted ? "true" : undefined}
       role="button"
       tabIndex={0}
-      aria-label={`${full} — ${result.state}${shared ? ", read its sources together" : ""}${unchecked ? ", not checked for retraction" : ""}${pinned ? ", pinned" : ""}`}
+      aria-label={`${full} — ${unverified ? "couldn't verify" : result.state}${shared ? ", read its sources together" : ""}${unchecked ? ", not checked for retraction" : ""}${pinned ? ", pinned" : ""}`}
       aria-pressed={selected}
       opacity={style.opacity * (dimmed ? 0.3 : 1)}
       className="block"

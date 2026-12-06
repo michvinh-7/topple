@@ -9,7 +9,7 @@ export default function TallyPanel({ tally, className = "" }: { tally: Tally; cl
     { n: tally.notFound, text: `${tally.notFound} ${noun(tally.notFound, "source", "sources")} not found`, bg: "var(--block-unscored)" },
     { n: tally.unresolved, text: `${tally.unresolved} ${noun(tally.unresolved, "source", "sources")} couldn't be looked up`, bg: "var(--block-unscored)" },
     { n: tally.unchecked, text: `${tally.unchecked} ${noun(tally.unchecked, "source", "sources")} not checked for retraction`, bg: "var(--block-holds)", dashed: true },
-    { n: tally.cantVerify, text: `${tally.cantVerify} ${noun(tally.cantVerify, "link", "links")} can't verify`, bg: "var(--block-wobbling)" },
+    { n: tally.cantVerify, text: `${tally.cantVerify} ${noun(tally.cantVerify, "link", "links")} can't verify`, bg: "var(--block-unverified)" },
   ].filter((r) => r.n > 0);
   const risk = tally.conclusionsAtRisk > 0;
   // Nothing was looked up at all: "no conclusions at risk" would be a false all-clear.

@@ -56,6 +56,8 @@ describe.each(["dark", "light"] as const)("%s theme", (theme) => {
     expect(stateStyle("unscored", undefined, theme).fill).toBe(t["block-unscored"]);
     expect(stateStyle("unscored", undefined, theme).stripe).toBe(t["block-unscored-stripe"]);
     expect(stateStyle("stable", "own_data", theme).fill).toBe(t["block-own"]);
+    expect(stateStyle("unscored", undefined, theme, true).fill).toBe(t["block-unverified"]);
+    expect(contrastRatio(t["block-unverified"]!, t["block-ink"]!)).toBeGreaterThanOrEqual(4.5);
   });
 
   test("text colours pass 4.5:1 on ground and panel", () => {

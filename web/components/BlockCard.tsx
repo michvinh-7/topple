@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { applyOverrides, type CitationStatus, type Edge, type GraphNode, type Override, type Verdict } from "@topple/core";
+import { couldNotVerify } from "../lib/couldNotVerify";
 import type { TowerState } from "../lib/towerState";
 import { displayName } from "../lib/names";
 import EdgeOverrides from "./EdgeOverrides";
@@ -159,7 +160,8 @@ export default function BlockCard({ state, id, sinking, onPull, onRestore, onClo
   const ownUrl = layer === "citation" ? noticeUrl(node) : null;
   // "stable" would read as a clean bill of health, which nobody gave this source.
   const unchecked = result?.state === "stable" && retractionUnchecked(node);
-  const stateWord = unchecked ? "not checked" : (result?.state ?? "unknown");
+  const unverified = couldNotVerify(state.graph, state.results).has(id);
+  const stateWord = unchecked ? "not checked" : unverified ? "couldn't verify" : (result?.state ?? "unknown");
 
   return (
     <Sheet open onClose={onClose} label="Block details">
