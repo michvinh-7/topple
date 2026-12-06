@@ -6,6 +6,8 @@
 
 **Live site:** [topple-topaz.vercel.app](https://topple-topaz.vercel.app) · [what you can and can't trust](https://topple-topaz.vercel.app/trust)
 
+It works on research papers. Sources are looked up in research databases, so web pages cited as sources are not checked.
+
 Topple turns a research paper into a tower: its cited sources at the bottom, the claims that cite them in the middle, and the paper's conclusions on top. It checks every source (does it exist, has it been retracted or corrected, does it actually say what the claim says it does) and passes the damage upward. Pull out a weak source and you see exactly which conclusions wobble or fall.
 
 Scores test the paper's **sources**, not its own experiments.
@@ -37,8 +39,9 @@ Built for SlayHacks 2026 (submissions due Mon 7 Dec 2026, 5:00 pm EST).
 **The stability rule, in one sentence:** a claim is only as strong as the weakest source it depends on; background sources can only dent it.
 
 - Source health comes from databases, never the model: ok 1.0 · corrected 0.7 · expression of concern 0.5 · retracted 0.0 · not found 0.0.
-- "Not found" needs positive evidence (a dead DOI, or a journal article that matches nothing). Everything else that fails to resolve is *unresolved* and shown grey, never counted as a failure.
-- "Can't verify" (paywalls, no abstract) is shown hatched grey and left out of the score, so missing evidence never props a block up or knocks it down.
+- "Not found" needs positive evidence (a dead DOI, or a journal article that matches nothing). Everything else that fails to resolve is *unresolved* and shown hatched grey, never counted as a failure.
+- "Can't verify" links (no abstract, or an abstract that doesn't settle the claim) are left out of the score, so missing evidence never props a block up or knocks it down. A claim left unscored is purple when a source was found, and hatched grey when none was.
+- A whole-paper check grades from abstracts. On a link that can't be verified you can ask again: Topple reads the closest paragraphs of the article if it is in Europe PMC's open-access set, or checks a passage you paste. Either way a verdict needs a word-for-word quote, and nothing changes unless you apply it.
 - Paper text is treated as data, never instructions, and hidden text is flagged on the paper's foundation slab.
 
 You can step in when the machine is wrong: change a verdict, flip a source between central and context, pin a score with a reason, reclassify a claim, or type an instruction and let **Ask Claude to adjust** propose a change you preview before accepting. Every change is logged in the report.
@@ -48,15 +51,15 @@ You can step in when the machine is wrong: change a verdict, flip a source betwe
 | Part | State |
 |---|---|
 | **Core engine** (`core/`, `core-ts/`) | ✅ Done. Graph contract, weakest-link scoring, overrides, Markdown report. Python and TypeScript parity-tested on shared fixture towers. |
-| **Web app** (`web/`) | ✅ Done. Tower, evidence cards, pull/restore, overrides, Ask Claude to adjust, upload, live progress, phone layout, bring-your-own-key settings, history, searchable library and trust page. |
+| **Web app** (`web/`) | ✅ Done. Tower, evidence cards, pull/restore, overrides, Ask Claude to adjust, upload, live progress, full-text and pasted-passage checks, phone layout, bring-your-own-key settings, history, searchable library and trust page. |
 | **Pipeline service** (`pipeline/`) | ✅ Done. Parse, hidden-text scan, extraction, lookups (OpenAlex, Crossref, PubMed, Europe PMC), retraction checks, grading, runner, API, DOI input, spend cap, rate limits, `topple` CLI. |
 | **Topple Live** (`extension/`) | ✅ Chrome extension for checking claims in text you select. Load it unpacked; see [`extension/README.md`](extension/README.md). |
-| **Demo paper** | ✅ The home page shows a real Topple run (checked 3 Dec). |
+| **Example papers** | ✅ The home page shows two real Topple runs (checked 5 Dec): in [one](https://doi.org/10.1186/s12967-023-04582-w) a retraction topples every conclusion; in [the other](https://doi.org/10.1371/journal.pone.0261980) a paper cites a retracted study only as background, so its conclusion holds. |
 | **Eval numbers** | ✅ Retraction and fabrication checks, and claim grading. See [Evaluation](#evaluation). Hidden-text detection is not measured. |
 | **Deployment** | ✅ Web on Vercel, API on Render. |
 | **Claude Skill** | ⏳ Not built. |
 
-Tests passing on 5 Dec: core 97 · pipeline 973 (4 skipped) · core-ts 45 · web 305 · extension 77.
+Tests passing on 5 Dec: core 99 · pipeline 1086 (4 skipped) · core-ts 45 · web 388 · extension 77.
 
 ## Evaluation
 
@@ -161,6 +164,7 @@ CI runs all of these on every push, and fails if the Python and TypeScript engin
 | `fixtures/towers/` | Hand-checked test towers both engines must agree on, plus `reject/` graphs both must refuse. |
 | `pipeline/` | `topple_pipeline`: FastAPI service, one module per stage, the `topple` CLI, Dockerfile. See [`pipeline/README.md`](pipeline/README.md). |
 | `web/` | Next.js app. See [`web/README.md`](web/README.md). |
+| `extension/` | Topple Live, the Chrome extension. See [`extension/README.md`](extension/README.md). |
 | `eval/` | Format and instructions for the labelled eval set. See [`eval/README.md`](eval/README.md). |
 | `render.yaml` | Render blueprint for the pipeline service. |
 | `docs/superpowers/` | Design spec and implementation plans. |
@@ -183,4 +187,4 @@ The project was planned under its working name, Jenga, so the file names still s
 
 Python, FastAPI, PyMuPDF, pydantic · TypeScript, Next.js, React, Tailwind · OpenAlex, Crossref, PubMed, Europe PMC, Retraction Watch data · Claude (extraction, grading and adjustments), with development done alongside Claude Code.
 
-By [Michael Nguyen](https://github.com/michvinh-7).
+By [Michael Nguyen](https://github.com/michvinh-7). Topple Live (the Chrome extension) and the pitch deck are by Kishan Rishik Kota.
