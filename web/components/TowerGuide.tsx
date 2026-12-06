@@ -85,6 +85,7 @@ const GROUPS: Group[] = [
       </Glyph>
     ),
     actions: [
+      ["Check the full text", "For open articles, Claude reads the closest paragraphs"],
       ["Check a passage", "Paste source text and Claude checks that link again"],
       ["Edit link", "Change a verdict, its weight, or delete it"],
       ["Change this block", "Reclassify, pin a score or exclude"],

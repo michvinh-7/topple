@@ -6,6 +6,7 @@ import { displayName } from "../lib/names";
 import EdgeOverrides from "./EdgeOverrides";
 import OverrideLog from "./OverrideLog";
 import OverrideMenu from "./OverrideMenu";
+import FullTextCheck from "./FullTextCheck";
 import PassageCheck from "./PassageCheck";
 import { Badge, type BadgeTone } from "./ui/badge";
 import { Button } from "./ui/button";
@@ -13,7 +14,8 @@ import { Sheet, SheetTitle } from "./ui/sheet";
 import { Hint } from "./ui/tooltip";
 import { retractionUnchecked } from "../lib/tally";
 import { READ_TOGETHER, readTogether } from "../lib/readTogether";
-import { passageQuote } from "../lib/passage";
+import { fullTextQuote, passageQuote } from "../lib/passage";
+import { VERDICT_WORDS } from "../lib/verdictWords";
 
 export interface BlockCardProps {
   state: TowerState;
@@ -24,13 +26,6 @@ export interface BlockCardProps {
   onClose(): void;
   onApply(ops: Override[]): void;
 }
-
-const VERDICT_WORDS: Record<Verdict, string> = {
-  supported: "Supported",
-  partly: "Partly supported",
-  contradicted: "Contradicted",
-  cant_verify: "Can't verify",
-};
 
 const STATUS_WORDS: Record<CitationStatus, string> = {
   ok: "No notices",
@@ -90,29 +85,54 @@ function RetractedPanel({ url }: { url: string | null }) {
   );
 }
 
-function CantVerifyPanel() {
+/** What was and wasn't read for a link with no verdict, in the order the checks happen. */
+function whyUnverified(source: GraphNode, reason: string): [string, string] {
+  if (source.status === "unresolved") return ["This source couldn't be matched in the registries, so nothing was read.", ""];
+  if (source.status === "not_found") return ["No work was found for this reference, so nothing was read.", ""];
+  if (reason.startsWith("No abstract")) return ["Topple found no abstract for this source, so nothing was read.", ""];
+  if (reason.startsWith("Not graded")) return [reason, ""];
+  if (/^(Grading unavailable|Could not be checked)/.test(reason)) return ["This link wasn't graded.", reason];
+  if (reason.startsWith("Quote ")) return ["The quote offered wasn't found word for word in the abstract, so no verdict was kept.", ""];
+  if (reason.startsWith("Only the abstract")) return [reason, ""];
+  if (reason) return ["Only the abstract was read, and it doesn't settle this claim.", reason];
+  return ["Nothing has been graded for this link.", ""];
+}
+
+function doiUrl(doi: string): string {
+  return `https://doi.org/${encodeURI(doi).replace(/[?#]/g, encodeURIComponent)}`;
+}
+
+function CantVerifyPanel({ source, reason }: { source: GraphNode; reason: string }) {
+  const [what, why] = whyUnverified(source, reason);
   return (
     <div role="note" className="mt-2 rounded-lg border border-solid border-line bg-stage p-3 text-sm text-muted">
       <p className="m-0 font-semibold text-ink">Can&apos;t verify</p>
-      <p className="m-0 mt-1">
-        No text we can read was available for this source (a paywall, or no abstract), so nothing was graded. It is left out of the score and never props this block up or knocks it down.
-      </p>
+      <p className="m-0 mt-1">{what}</p>
+      {why && <p className="m-0 mt-1">{why}</p>}
+      <p className="m-0 mt-1">It is left out of the score and never props this block up or knocks it down.</p>
+      {source.doi && (
+        <p className="m-0 mt-1">
+          <a href={doiUrl(source.doi)} target="_blank" rel="noopener noreferrer" className="font-semibold text-accent underline">Open the source</a>
+        </p>
+      )}
     </div>
   );
 }
 
-function EdgeEvidence({ edge, source, pasted }: { edge: Edge; source: GraphNode | undefined; pasted: string | null }) {
-  const quote = pasted ?? edge.evidence?.quote;
+function EdgeEvidence({ edge, source, pasted, fromFullText }: { edge: Edge; source: GraphNode | undefined; pasted: string | null; fromFullText: string | null }) {
+  const quote = pasted ?? fromFullText ?? edge.evidence?.quote;
   const url = noticeUrl(source);
   const retracted = source?.status === "retracted";
   const hasQuote = typeof quote === "string" && quote !== "";
   const unverifiable = source?.layer === "citation" && (!edge.verdict || edge.verdict === "cant_verify");
+  const reason = typeof edge.evidence?.reason === "string" ? edge.evidence.reason : "";
   return (
     <>
       {hasQuote && (
         <blockquote className="card-quote m-0 mt-2 border-0 border-l-2 border-solid border-accent bg-stage px-3 py-2 font-serif text-[15px] italic leading-relaxed">{`“${quote}”`}</blockquote>
       )}
       {pasted && <p className="m-0 mt-1 text-sm text-muted">From a passage you pasted. Topple can&apos;t confirm it comes from this source.</p>}
+      {fromFullText && <p className="m-0 mt-1 text-sm text-muted">From the article&apos;s open full text on Europe PMC, checked at your request.</p>}
       {retracted ? (
         <RetractedPanel url={url} />
       ) : (
@@ -122,7 +142,7 @@ function EdgeEvidence({ edge, source, pasted }: { edge: Edge; source: GraphNode 
               <Notice url={url} />
             </p>
           )}
-          {!hasQuote && !url && unverifiable && <CantVerifyPanel />}
+          {!hasQuote && !url && unverifiable && <CantVerifyPanel source={source} reason={reason} />}
           {!hasQuote && !url && source?.layer === "citation" && !unverifiable && <p className="m-0 mt-2 text-sm text-muted">No quote recorded</p>}
         </>
       )}
@@ -149,6 +169,8 @@ export default function BlockCard({ state, id, sinking, onPull, onRestore, onClo
   // A retracted or missing source stays sunk whatever a passage says, so there is nothing to ask.
   const canPaste = (e: Edge, src: GraphNode | undefined) =>
     src?.layer === "citation" && src.status !== "retracted" && src.status !== "not_found" && e.verdict !== "supported";
+  const canReadFullText = (e: Edge, src: GraphNode | undefined) =>
+    canPaste(e, src) && !!src?.doi && src.status !== "unresolved" && (!e.verdict || e.verdict === "cant_verify");
   const result = state.results[id];
   const incoming = applied.edges.filter((e) => e.to === id);
   const above = applied.edges.filter((e) => e.from === id).map((e) => displayName(byId.get(e.to), e.to));
@@ -209,8 +231,9 @@ export default function BlockCard({ state, id, sinking, onPull, onRestore, onClo
                     <strong>{displayName(src, e.from)}</strong>
                     <span className="text-sm text-muted">({e.role})</span>
                   </div>
-                  <EdgeEvidence edge={e} source={src} pasted={passageQuote(state.graph, [e.from, e.to])} />
+                  <EdgeEvidence edge={e} source={src} pasted={passageQuote(state.graph, [e.from, e.to])} fromFullText={fullTextQuote(state.graph, [e.from, e.to])} />
                   <div className="mt-2 flex flex-wrap items-start gap-2">
+                    {apiUrl && claimText && canReadFullText(e, src) && <FullTextCheck apiUrl={apiUrl} claim={claimText} doi={src!.doi!} edge={e} onApply={onApply} />}
                     {apiUrl && claimText && canPaste(e, src) && <PassageCheck apiUrl={apiUrl} claim={claimText} edge={e} onApply={onApply} />}
                     <EdgeOverrides edge={e} source={src} onApply={onApply} />
                   </div>
