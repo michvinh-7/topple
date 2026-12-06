@@ -6,6 +6,7 @@ import { useTower } from "../lib/towerState";
 import { useLiveStream, usePersist, type Live } from "../lib/useLivePaper";
 import AdjustPanel from "./AdjustPanel";
 import BlockCard from "./BlockCard";
+import ExportMenu from "./ExportMenu";
 import OverrideLog from "./OverrideLog";
 import ProgressStrip from "./ProgressStrip";
 import Stage from "./Stage";
@@ -40,7 +41,6 @@ export default function PaperView({
   useEffect(() => {
     onSnapshot?.({ graph: tower.graph, results: tower.results, done, failed });
   }, [onSnapshot, tower.graph, tower.results, done, failed]);
-  const reportHref = live?.source.reportUrl(live.paperId, "md") ?? null;
   const [selected, setSelected] = useState<string | null>(null);
   const [highlight, setHighlight] = useState<string[]>([]);
   const logHeading = useId();
@@ -63,17 +63,13 @@ export default function PaperView({
       {saveError && <p role="alert">{saveError}</p>}
       {/* The open card shows the same error itself; show it here only when no card is open. */}
       {tower.error && !cardOpen && <p role="alert">{tower.error}</p>}
-      {reportHref && (
-        <p>
-          <a href={reportHref}>Download report (Markdown)</a>
-        </p>
-      )}
       <div className="paper-main">
         <Stage
           state={tower}
           tabs={tabs}
           caption={caption}
           headline={headline}
+          actions={<ExportMenu graph={tower.graph} results={tower.results} disabled={live !== undefined && !done} />}
           adjust={
             <AdjustPanel
               state={tower}
