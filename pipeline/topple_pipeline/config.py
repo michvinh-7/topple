@@ -48,6 +48,9 @@ class Settings:
     # Per-run cost bounds: Claude spend one run may use for grading, links graded, links kept.
     run_budget_usd: float = field(default_factory=lambda: float(_str("RUN_BUDGET_USD", "2.00")))
     max_graded_links: int = field(default_factory=lambda: int(_str("MAX_GRADED_LINKS", "200")))
+    # For a local eval server only: Topple Live regrades every claim instead of reusing a cached grade, so
+    # repeating a sample measures the model's own consistency. Never set on a public server (it costs more).
+    eval_uncached: bool = field(default_factory=lambda: _str("TOPPLE_EVAL_UNCACHED", "") == "1")
     max_links: int = field(default_factory=lambda: int(_str("MAX_LINKS", "400")))
 
 

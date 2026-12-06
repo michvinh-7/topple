@@ -557,7 +557,8 @@ def create_app(settings: Settings, store: Store | None = None, client: httpx.Asy
             extract_model = cfg.extract_model or settings.extract_model
             grade_model = cfg.grade_model or settings.grade_model_public
             budget = cfg.run_budget_usd if cfg.run_budget_usd is not None else CLAIMS_RUN_BUDGET_USD
-        checker = ClaimsChecker(store, client, llm, extract_model, grade_model, budget)
+        checker = ClaimsChecker(store, client, llm, extract_model, grade_model, budget,
+                                fresh_grades=settings.eval_uncached)
         if claim_slots.locked():
             raise HTTPException(503, BUSY)
         async with claim_slots:

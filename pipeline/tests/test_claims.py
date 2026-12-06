@@ -83,10 +83,10 @@ def _fast(monkeypatch):
     monkeypatch.setattr(http, "RETRY_DELAY", 0)
 
 
-def make_app(tmp_path, world: LiveWorld, api_key: str | None = "sk-test"):
+def make_app(tmp_path, world: LiveWorld, api_key: str | None = "sk-test", **extra):
     settings = Settings(database_url="sqlite:///:memory:", anthropic_api_key=api_key,
                         upload_dir=str(tmp_path / "up"), allowed_origins=["http://localhost:3000"],
-                        daily_spend_cap_usd=10.0)
+                        daily_spend_cap_usd=10.0, **extra)
     app = create_app(settings, Store(settings.database_url), world.client(), pdf_client=world.client())
     return httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://t")
 

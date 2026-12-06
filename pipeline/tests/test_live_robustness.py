@@ -58,3 +58,31 @@ async def test_every_claim_in_a_normal_run_has_a_valid_verdict_and_score(tmp_pat
     async with make_app(tmp_path, LiveWorld()) as c:
         body = (await post(c, TEXT)).json()
     assert check_invariants(TEXT, body["claims"]) == []
+
+
+async def test_by_default_a_repeat_check_reuses_the_cached_grade(tmp_path):
+    from test_claims import TEXT
+    world = LiveWorld()
+    async with make_app(tmp_path, world) as c:
+        await post(c, TEXT)
+        first = world.calls.count("grade")
+        await post(c, TEXT)
+    assert world.calls.count("grade") == first
+
+
+async def test_an_eval_server_regrades_every_time_so_repeats_measure_the_model(tmp_path):
+    from test_claims import TEXT
+    world = LiveWorld()
+    async with make_app(tmp_path, world, eval_uncached=True) as c:
+        await post(c, TEXT)
+        first = world.calls.count("grade")
+        await post(c, TEXT)
+    assert first > 0 and world.calls.count("grade") == 2 * first
+
+
+def test_the_switch_is_off_unless_the_environment_sets_it(monkeypatch):
+    from topple_pipeline.config import Settings
+    monkeypatch.delenv("TOPPLE_EVAL_UNCACHED", raising=False)
+    assert Settings().eval_uncached is False
+    monkeypatch.setenv("TOPPLE_EVAL_UNCACHED", "1")
+    assert Settings().eval_uncached is True

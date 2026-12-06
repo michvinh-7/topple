@@ -29,9 +29,13 @@ The last lines of every run are a scorecard: verdict accuracy, a confusion matri
 # 30 human-labelled claims from eval/edges.jsonl (supported / partly / contradicted), labels mixed
 python -m topple_pipeline.live_eval --edges eval/edges.jsonl --limit 30 --json eval/live/baseline.json
 
-# repeatability: the same text three times; reports which samples changed verdict
+# repeatability: the same text three times; reports which samples changed verdict.
+# Start the server with TOPPLE_EVAL_UNCACHED=1, or repeats just replay the cached grade.
+TOPPLE_EVAL_UNCACHED=1 topple serve
 python -m topple_pipeline.live_eval --repeat 3
 ```
+
+The results file keeps each claim's full graph, so the grader's quote and reason for every source are under `graph.edges[].evidence`. Read those before deciding a miss is the model's fault: some labels are arguable.
 
 A `partly` label should come back `shaky`, a `contradicted` one `unsupported`. About 30 checks cost a few dollars; add `--repeat` and it multiplies. The free checks (structure, hostile text, capped claim counts) run in the normal pipeline tests (`tests/test_live_metrics.py`, `tests/test_live_robustness.py`).
 
