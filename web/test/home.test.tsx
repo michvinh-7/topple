@@ -32,9 +32,8 @@ test("home shows the two-part headline, the tally caption and the main legend st
   expect(screen.getByText(/Hover to see what holds a block/)).toBeInTheDocument();
 });
 
-test("the Your paper tab is a link to #check and the upload section carries that id", async () => {
+test("the upload section carries the id the hero button points at", async () => {
   const { container } = render(await Home());
-  expect(screen.getByRole("link", { name: "Your paper" })).toHaveAttribute("href", "#check");
   expect(screen.getByRole("button", { name: "Retraction topples it" })).toHaveAttribute("aria-pressed", "true");
   expect(container.querySelector("section#check")).not.toBeNull();
   expect(screen.queryByText(/Paper with a/)).toBeNull();

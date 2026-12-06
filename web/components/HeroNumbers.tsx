@@ -1,4 +1,4 @@
-import { percent, type EvalSummary } from "../lib/evalSummary";
+import type { EvalSummary } from "../lib/evalSummary";
 import { SECTION_TITLE, SPLIT } from "../lib/styles";
 
 /** The headline ids, in display order. A row appears only if the summary has its measure. */
@@ -17,10 +17,9 @@ export default function HeroNumbers({ summary }: { summary: EvalSummary | null }
             {tiles.map((m) => (
               <tr key={m.id} className="border-0 border-y border-solid border-line">
                 <th scope="row" className="py-3 pr-4 text-left font-medium">{m.label}</th>
-                <td className="whitespace-nowrap py-3 pr-4 text-right text-lg font-bold [font-stretch:115%] max-sm:text-base">
+                <td className="whitespace-nowrap py-3 text-right text-lg font-bold [font-stretch:115%] max-sm:text-base">
                   {m.numerator} of {m.denominator}
                 </td>
-                <td className="w-16 py-3 text-right text-sm text-muted">{percent(m.numerator, m.denominator)}</td>
               </tr>
             ))}
           </tbody>

@@ -22,6 +22,7 @@ export default function PaperView({
   tabs,
   caption,
   headline,
+  compact = false,
   onSnapshot,
 }: {
   graph: Graph;
@@ -32,6 +33,8 @@ export default function PaperView({
   caption?: ReactNode;
   /** One-sentence result above the tower (the demo). */
   headline?: string;
+  /** Home page: fold the colour key, the Ask Claude bar and an empty override log away, so the tower leads. */
+  compact?: boolean;
   /** Called when the graph, scores or run status change (live mode uses it to keep the history entry current). */
   onSnapshot?(s: { graph: Graph; results: Record<string, BlockResult>; done: boolean; failed: boolean }): void;
 }) {
@@ -46,8 +49,18 @@ export default function PaperView({
   const [selected, setSelected] = useState<string | null>(null);
   const [highlight, setHighlight] = useState<string[]>([]);
   const logHeading = useId();
+  const adjustId = useId();
+  const [adjustOpen, setAdjustOpen] = useState(false);
   const overrides = tower.graph.overrides ?? [];
   const cardOpen = selected !== null && applyOverrides(tower.graph).graph.nodes.some((n) => n.id === selected);
+  const adjustPanel = (
+    <AdjustPanel
+      state={tower}
+      paperId={live?.paperId ?? String(tower.graph.paper.id)}
+      onAccept={(ops) => tower.dispatch({ type: "apply", ops })}
+      onPreview={(changed) => setHighlight(changed ?? [])}
+    />
+  );
   return (
     <div className="paper-view">
       {live && (
@@ -77,13 +90,26 @@ export default function PaperView({
               {live && <CopyLink id={live.paperId} />}
             </div>
           }
+          compact={compact}
           adjust={
-            <AdjustPanel
-              state={tower}
-              paperId={live?.paperId ?? String(tower.graph.paper.id)}
-              onAccept={(ops) => tower.dispatch({ type: "apply", ops })}
-              onPreview={(changed) => setHighlight(changed ?? [])}
-            />
+            compact ? (
+              <div className="flex flex-col gap-3 border-0 border-t border-solid border-line px-3.5 py-3 md:px-5">
+                <Button
+                  className="self-start"
+                  aria-expanded={adjustOpen}
+                  aria-controls={adjustId}
+                  onClick={() => setAdjustOpen((o) => !o)}
+                >
+                  Ask Claude to adjust
+                </Button>
+                {/* Hidden, not unmounted: a half-typed instruction or a pending proposal survives closing it. */}
+                <div id={adjustId} hidden={!adjustOpen} className="-mx-3.5 -mb-3 md:-mx-5">
+                  {adjustPanel}
+                </div>
+              </div>
+            ) : (
+              adjustPanel
+            )
           }
         >
           <Tower
@@ -106,17 +132,20 @@ export default function PaperView({
           />
         )}
       </div>
-      <HowToRead />
+      {!compact && <HowToRead />}
       <div className="mt-6">
         <WhatHappened graph={tower.graph} />
       </div>
-      <section aria-labelledby={logHeading} className="mt-8">
-        <h2 id={logHeading} className="mb-2 mt-0 text-base font-bold [font-stretch:100%]">Override log</h2>
-        <OverrideLog overrides={overrides} />
-        <Button className="mt-3" disabled={overrides.length === 0} onClick={() => tower.dispatch({ type: "undo" })}>
-          Undo last change
-        </Button>
-      </section>
+      {/* On the home page the log appears with the first change; on a paper's page it is always there. */}
+      {(!compact || overrides.length > 0) && (
+        <section aria-labelledby={logHeading} className="mt-8">
+          <h2 id={logHeading} className="mb-2 mt-0 text-base font-bold [font-stretch:100%]">Override log</h2>
+          <OverrideLog overrides={overrides} />
+          <Button className="mt-3" disabled={overrides.length === 0} onClick={() => tower.dispatch({ type: "undo" })}>
+            Undo last change
+          </Button>
+        </section>
+      )}
     </div>
   );
 }

@@ -4,6 +4,7 @@ import { useMemo, type ReactNode } from "react";
 import { applyOverrides } from "@topple/core";
 import { tally, tallyCaption, webPagesNote } from "../lib/tally";
 import type { TowerState } from "../lib/towerState";
+import HowToRead from "./HowToRead";
 import Legend from "./Legend";
 import TallyPanel from "./TallyPanel";
 
@@ -14,6 +15,7 @@ export default function Stage({
   caption,
   actions,
   headline,
+  compact = false,
   children,
 }: {
   state: TowerState;
@@ -27,6 +29,8 @@ export default function Stage({
   actions?: ReactNode;
   /** The result in one sentence, in place of the counts until the reader changes the tower. */
   headline?: string;
+  /** Home page: the colour key and tally fold into "How to read this tower" so the tower fits the first screen. */
+  compact?: boolean;
   /** The tower. */
   children: ReactNode;
 }) {
@@ -43,13 +47,27 @@ export default function Stage({
         <p className={`m-0 text-[15px] tabular-nums text-muted sm:pb-2.5 ${finding ? "sm:hidden" : ""}`}>{tallyCaption(t)}</p>
       </div>
       <div className={`relative border border-solid border-line bg-stage ${tabs ? "rounded-b-lg rounded-tr-lg" : "rounded-lg"}`}>
-        <div className="flex items-start justify-between gap-6 px-3.5 pt-3.5 md:px-5 md:pt-4">
-          <Legend />
-          <TallyPanel tally={t} className="hidden sm:block" />
-        </div>
+        {compact ? (
+          <div className="px-3.5 md:px-5">
+            <HowToRead
+              inStage
+              legend={
+                <>
+                  <Legend />
+                  <TallyPanel tally={t} className="[&]:max-w-none md:[&]:max-w-[260px]" />
+                </>
+              }
+            />
+          </div>
+        ) : (
+          <div className="flex items-start justify-between gap-6 px-3.5 pt-3.5 md:px-5 md:pt-4">
+            <Legend />
+            <TallyPanel tally={t} className="hidden sm:block" />
+          </div>
+        )}
         {/* The summary panel is hidden on phones; this reason must not be. */}
         {why && <p className="m-0 px-3.5 pt-3 text-[13px] text-muted sm:hidden">{why}</p>}
-        <div className="px-3 pb-5 pt-6 md:pl-[148px] md:pr-5 md:pt-8">{children}</div>
+        <div className={`px-3 pb-5 md:pl-[148px] md:pr-5 ${compact ? "pt-2 md:pt-1" : "pt-6 md:pt-8"}`}>{children}</div>
         {adjust && <div className="stage-bar">{adjust}</div>}
       </div>
       {(caption || actions) && (
