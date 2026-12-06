@@ -10,12 +10,10 @@ import demoJson from "../public/papers/demo.json";
 const demo = demoJson as Graph;
 
 describe("the home page's first screen", () => {
-  test("has one Check button, in the hero, and none in the header", async () => {
+  test("the hero and the header both lead to the check page", async () => {
     render(await Home());
-    const checks = screen.getAllByRole("link", { name: /^Check (a|your) paper$/ });
-    expect(checks).toHaveLength(1);
-    expect(checks[0]).toHaveAttribute("href", "#check");
-    expect(within(screen.getByRole("banner")).queryByRole("link", { name: /^Check/ })).toBeNull();
+    expect(screen.getByRole("link", { name: "Check your paper" })).toHaveAttribute("href", "/check");
+    expect(within(screen.getByRole("banner")).getByRole("link", { name: "Check a paper" })).toHaveAttribute("href", "/check");
   });
 
   test("folds the colour key and the tally into How to read this tower", async () => {
@@ -61,7 +59,7 @@ describe("a paper's own page keeps everything open", () => {
 describe("the header", () => {
   test("shows Check a paper by default, so other pages keep their main action", () => {
     render(<SiteHeader />);
-    expect(screen.getByRole("link", { name: "Check a paper" })).toHaveAttribute("href", "/#check");
+    expect(screen.getByRole("link", { name: "Check a paper" })).toHaveAttribute("href", "/check");
   });
 
   test("a phone reaches every page through the Menu, and Escape closes it", async () => {
@@ -72,7 +70,7 @@ describe("the header", () => {
     expect(menu).toHaveAttribute("aria-expanded", "true");
     const list = document.getElementById("phone-menu")!;
     expect(within(list).getAllByRole("link").map((a) => a.textContent)).toEqual([
-      "Demo", "How it works", "Topple Live", "Trust", "History", "Settings",
+      "Demo", "How it works", "Topple Live", "Trust", "About", "History", "Settings",
     ]);
     await userEvent.keyboard("{Escape}");
     expect(document.getElementById("phone-menu")).toBeNull();

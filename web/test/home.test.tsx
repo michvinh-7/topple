@@ -8,11 +8,10 @@ afterEach(() => {
   else process.env.NEXT_PUBLIC_API_URL = original;
 });
 
-test("demo-only mode hides uploads and explains why", async () => {
-  delete process.env.NEXT_PUBLIC_API_URL;
+test("the home page no longer carries the upload form; it links to the check page", async () => {
   render(await Home());
-  expect(screen.getByText(/Uploads open when the pipeline is live/)).toBeInTheDocument();
   expect(screen.queryByLabelText(/DOI/)).toBeNull();
+  expect(screen.queryByRole("button", { name: "Build tower" })).toBeNull();
 });
 
 test("footer states what scores test", async () => {
@@ -32,15 +31,16 @@ test("home shows the two-part headline, the tally caption and the main legend st
   expect(screen.getByText(/Hover to see what holds a block/)).toBeInTheDocument();
 });
 
-test("the upload section carries the id the hero button points at", async () => {
+test("the demo is the first section, and the closing band links to the check page", async () => {
   const { container } = render(await Home());
   expect(screen.getByRole("button", { name: "Retraction topples it" })).toHaveAttribute("aria-pressed", "true");
-  expect(container.querySelector("section#check")).not.toBeNull();
+  expect(container.querySelector("section#demo")).not.toBeNull();
+  for (const l of screen.getAllByRole("link", { name: "Check a paper" })) expect(l).toHaveAttribute("href", "/check");
   expect(screen.queryByText(/Paper with a/)).toBeNull();
 });
 
 test("Watch the demo is absent while no demo video URL is set", async () => {
   render(await Home());
   expect(screen.queryByText(/Watch the demo/)).toBeNull();
-  expect(screen.getByRole("link", { name: "Check your paper" })).toHaveAttribute("href", "#check");
+  expect(screen.getByRole("link", { name: "Check your paper" })).toHaveAttribute("href", "/check");
 });

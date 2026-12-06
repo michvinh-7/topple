@@ -1,5 +1,6 @@
 import type { Graph } from "@topple/core";
 import { DEMO_PAPER, SECOND_PAPER } from "../lib/site";
+import { STEPS } from "../lib/steps";
 import demoJson from "../public/papers/demo.json";
 import secondJson from "../public/papers/hcq.json";
 import Examples from "../components/Examples";
@@ -7,8 +8,8 @@ import Hero from "../components/Hero";
 import HeroNumbers from "../components/HeroNumbers";
 import { loadEvalSummary } from "../lib/evalSummary";
 import { PAGE, RULED, RULED_ITEM } from "../lib/styles";
-import HomeUpload from "../components/HomeUpload";
-import SiteHeader from "../components/SiteHeader";
+import Link from "next/link";
+import SiteHeader, { btnPrimary } from "../components/SiteHeader";
 import TowerGuide from "../components/TowerGuide";
 
 /** A shipped example: its saved run and the words around it. */
@@ -36,27 +37,22 @@ function example(graph: Graph, paper: typeof SECOND_PAPER) {
 
 const EXAMPLES = [example(demoJson as Graph, DEMO_PAPER), example(secondJson as Graph, SECOND_PAPER)];
 
-const STEPS = [
-  { title: "Read the paper", body: "Upload a PDF. We find the claims, the conclusions and every cited source, and flag hidden text." },
-  { title: "Check every source", body: "Each reference is looked up in public registries and checked for retractions and corrections." },
-  {
-    title: "Make Claude show its evidence",
-    body: "A verdict only stands if its quote appears word for word in the source. Otherwise it says \"can't verify\".",
-  },
-];
-
 export default async function Home() {
-  const apiUrl = process.env.NEXT_PUBLIC_API_URL;
   return (
     <main>
       <div className={PAGE}>
-        <SiteHeader showCheck={false} />
+        <SiteHeader />
         <Hero />
       </div>
       {/* The stage is a full-width band: the tower is what the page is about. */}
       <section id="demo" className="scroll-mt-6 border-0 border-y border-solid border-line bg-stage pb-4 pt-8">
         <div className={PAGE}>
           <Examples examples={EXAMPLES} />
+          <p className="m-0 pt-4">
+            <Link href="/check" className="inline-flex min-h-11 items-center font-semibold text-accent no-underline hover:underline">
+              Check your own paper →
+            </Link>
+          </p>
         </div>
       </section>
       <HeroNumbers summary={loadEvalSummary()} />
@@ -90,10 +86,13 @@ export default async function Home() {
           </details>
         </section>
       </div>
-      <section id="check" className="mt-24 scroll-mt-6 border-0 border-t border-solid border-line bg-stage py-16 md:mt-32 md:py-24">
+      <section className="mt-24 border-0 border-t border-solid border-line bg-stage py-16 md:mt-32 md:py-24">
         <div className={PAGE}>
-          <h2 className="m-0 mb-10 text-[clamp(32px,4.6vw,64px)] font-extrabold leading-none tracking-[-0.025em] [font-stretch:114%]">Check your own paper</h2>
-          {apiUrl ? <HomeUpload apiUrl={apiUrl} /> : <p className="m-0">Uploads open when the pipeline is live</p>}
+          <h2 className="m-0 text-[clamp(32px,4.6vw,64px)] font-extrabold leading-none tracking-[-0.025em] [font-stretch:114%]">Check your own paper</h2>
+          <p className="m-0 mb-8 mt-4 max-w-[30em] font-serif text-lg leading-relaxed text-muted">Upload a PDF, or paste text, a DOI or a reference list.</p>
+          <Link href="/check" className={btnPrimary}>
+            Check a paper
+          </Link>
         </div>
       </section>
       <div className={PAGE}>

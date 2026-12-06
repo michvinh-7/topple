@@ -78,8 +78,10 @@ describe("the example tabs", () => {
   });
 });
 
-test("only the two examples are tabs; the hero button is the one way to the upload section", async () => {
+test("only the two examples are tabs; every way to check a paper leads to the check page", async () => {
   render(await Home());
   expect(screen.queryByRole("link", { name: "Your paper" })).toBeNull();
-  expect(screen.getAllByRole("link", { name: /^Check (a|your) paper$/ })).toHaveLength(1);
+  const links = screen.getAllByRole("link", { name: /^Check (a|your|your own) paper/ });
+  expect(links).toHaveLength(4); // the header, the hero, under the demo, and the closing band
+  for (const l of links) expect(l).toHaveAttribute("href", "/check");
 });

@@ -25,7 +25,7 @@ export default function HeroNumbers({ summary }: { summary: EvalSummary | null }
                 <th scope="row" className="mt-4 max-w-[15em] p-0 text-left text-[17px] font-medium leading-snug text-band-muted">
                   {m.label}
                 </th>
-                <td className="whitespace-nowrap p-0 text-[clamp(44px,5.6vw,88px)] font-light leading-[0.95] tracking-[-0.04em] [font-stretch:108%]">
+                <td className="whitespace-nowrap p-0 text-[clamp(40px,5.6vw,72px)] font-light leading-[0.95] tracking-[-0.04em] [font-stretch:108%]">
                   {m.numerator} of {m.denominator}
                 </td>
               </tr>

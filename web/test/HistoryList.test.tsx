@@ -9,7 +9,7 @@ beforeEach(() => localStorage.clear());
 test("empty state explains what will appear and links to checking a paper", async () => {
   render(<HistoryList />);
   expect(await screen.findByText("No papers checked yet")).toBeInTheDocument();
-  expect(screen.getByRole("link", { name: "Check a paper" })).toHaveAttribute("href", "/#check");
+  expect(screen.getByRole("link", { name: "Check a paper" })).toHaveAttribute("href", "/check");
 });
 
 test("lists checked papers newest first with status, summary and an Open link", async () => {
