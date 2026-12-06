@@ -8,6 +8,7 @@ const NAV = [
   { href: "/#how", label: "How it works" },
   { href: "/live", label: "Topple Live" },
   { href: "/trust", label: "Trust" },
+  { href: "/about", label: "About" },
 ];
 
 const MORE = [
@@ -31,9 +32,9 @@ function Mark() {
   );
 }
 
-/** `showCheck` is off on the home page, where the hero already has the button. */
+/** `showCheck` is off on the check page itself. */
 export default function SiteHeader({ showCheck = true }: { showCheck?: boolean }) {
-  const phoneLinks = [...(showCheck ? [{ href: "/#check", label: "Check a paper" }] : []), ...NAV, ...MORE];
+  const phoneLinks = [...(showCheck ? [{ href: "/check", label: "Check a paper" }] : []), ...NAV, ...MORE];
   return (
     <header className="flex items-center justify-between gap-3 border-0 border-b border-solid border-line py-3.5 sm:flex-wrap sm:gap-4">
       <div className="flex items-center gap-3">
@@ -66,7 +67,7 @@ export default function SiteHeader({ showCheck = true }: { showCheck?: boolean }
         <ThemeToggle />
         {/* Phones get it in the menu. */}
         {showCheck && (
-          <Link href="/#check" className={`${btnPrimary} px-5 max-sm:hidden`}>
+          <Link href="/check" className={`${btnPrimary} px-5 max-sm:hidden`}>
             Check a paper
           </Link>
         )}

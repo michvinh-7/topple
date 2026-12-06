@@ -45,7 +45,7 @@ export default function HistoryList() {
         <p className="m-0 text-muted">
           Papers you check from this device will show up here, with a one-line result, so you can open a tower again.
         </p>
-        <Link href="/#check" className={btnPrimary}>
+        <Link href="/check" className={btnPrimary}>
           Check a paper
         </Link>
       </div>

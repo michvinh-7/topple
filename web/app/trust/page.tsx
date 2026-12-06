@@ -157,7 +157,7 @@ export function TrustView({ summary }: { summary: EvalSummary | null }) {
       <section className="mt-24 border-0 border-t border-solid border-line bg-stage py-16 md:mt-32 md:py-20">
         <div className={PAGE}>
           <h2 className="m-0 mb-7 text-[clamp(32px,4.6vw,64px)] font-extrabold leading-none tracking-[-0.025em] [font-stretch:114%]">Check your own paper</h2>
-          <Link href="/#check" className={btnPrimary}>
+          <Link href="/check" className={btnPrimary}>
             Check a paper
           </Link>
         </div>

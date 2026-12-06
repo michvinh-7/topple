@@ -12,7 +12,7 @@ export default function Hero() {
       <div className="rise rise-late mt-7 grid gap-5 min-[960px]:grid-cols-[minmax(0,1fr)_auto] min-[960px]:items-end min-[960px]:gap-16">
         <p className={LEDE}>{TAGLINE}</p>
         <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-          <a href="#check" className={`${btnPrimary} w-full sm:w-auto`}>
+          <a href="/check" className={`${btnPrimary} w-full sm:w-auto`}>
             Check your paper
           </a>
           {DEMO_VIDEO_URL && (
