@@ -61,7 +61,7 @@ You can step in when the machine is wrong: change a verdict, flip a source betwe
 | **Pipeline service** (`pipeline/`) | ✅ Done. Parse, hidden-text scan, extraction, lookups (OpenAlex, Crossref, PubMed, Europe PMC), retraction checks, grading, runner, API, DOI input, spend cap, rate limits, `topple` CLI. |
 | **Topple Live** (`extension/`) | ✅ Chrome extension for checking claims in text you select. Load it unpacked; see [`extension/README.md`](extension/README.md). |
 | **Example papers** | ✅ The home page shows two real Topple runs (checked 5 Dec): in [one](https://doi.org/10.1186/s12967-023-04582-w) a retraction topples every conclusion; in [the other](https://doi.org/10.1371/journal.pone.0261980) a paper cites a retracted study only as background, so its conclusion holds. |
-| **Eval numbers** | ✅ Retraction and fabrication checks, and claim grading. See [Evaluation](#evaluation). Hidden-text detection is not measured. |
+| **Eval numbers** | ✅ Retraction and fabrication checks, and claim grading. See [Evaluation](#evaluation). Hidden-text detection is measured on 40 generated PDFs (17 of 19 planted flagged, 3 of 21 clean flagged) and checked against 65 real arXiv papers (1 false alarm). See `eval/README.md`. |
 | **Deployment** | ✅ Web on Vercel, API on Render. |
 | **Claude Skill** | ⏳ Not built. |
 

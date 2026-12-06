@@ -26,3 +26,6 @@ docs/topple-winning-plan.pdf
 
 # macOS
 .DS_Store
+
+# generated hidden-text eval PDFs (python -m topple_pipeline.hidden_corpus)
+eval/hidden/

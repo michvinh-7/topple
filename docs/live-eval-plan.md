@@ -41,6 +41,15 @@ Caveats that apply to every number: n is small (1 error in 17 could mean anywher
    ```
    Without that switch, repeats replay the cached grade and always look stable.
 
+## Also: hidden-text check (free, done Sunday)
+
+Not part of Live (pasted text has no PDFs), but it is a headline claim of the paper tower and had no number.
+`python -m topple_pipeline.hidden_corpus` builds 40 PDFs; `python -m topple_pipeline.eval` scores them. First
+run: 12 of 16 planted flagged, 1 of 9 clean flagged. After fixing the misses and the false alarms found on real papers: 17 of 19 planted
+(15 of the original 16), 3 of 21 clean (0 of the original 9). Real arXiv papers: the first scanner raised 5 false alarms on
+43; the fixed one raised 1 on 65, and 0 on 22 papers it had not seen when tuned. Publish counts, and list the gaps (paraphrased
+instructions, a sentence at 3.5 to 4 pt, broad phrases flagging prose, papers over 200,000 characters cannot be scanned).
+
 ## Phase 1: finding the right paper (uncited claims)
 
 Free to measure with `python -m topple_pipeline.live_retrieval`, which asks OpenAlex only.

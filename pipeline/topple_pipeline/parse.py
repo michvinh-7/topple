@@ -25,6 +25,11 @@ WORKER_ERROR = "Couldn't read this PDF"
 MAX_SPANS = 400_000
 MAX_TITLE = 300
 TINY_PT = 2
+# Between TINY_PT and this, text is only suspicious as a sentence: real figure labels are this small,
+# but a hidden instruction needs words around it.
+SMALL_PT = 3.5
+SMALL_MIN_WORDS = 8
+SMALL_MIN_CHARS = 40
 WHITE_MIN = 0xF0
 MAX_PASTED_TITLE = 120
 
@@ -57,14 +62,49 @@ def _color_bands(page: "pymupdf.Page") -> list[Rect]:
     return bands
 
 
-def _on_band(bbox: Rect, bands: list[Rect], slack: float = 1.0) -> bool:
+def _on_band(bbox: Rect, bands: list[Rect], min_cover: float = 0.6) -> bool:
+    """True if one band covers most of the span's box. A line box is taller than its letters, so a
+    glyph that is plainly inside a dark circle can poke out of it by a point or two."""
     x0, y0, x1, y1 = bbox
-    return any(b[0] - slack <= x0 and b[1] - slack <= y0 and x1 <= b[2] + slack and y1 <= b[3] + slack
-               for b in bands)
+    area = max(x1 - x0, 0.0) * max(y1 - y0, 0.0)
+    if area <= 0:
+        return False
+    for b in bands:
+        w, h = min(x1, b[2]) - max(x0, b[0]), min(y1, b[3]) - max(y0, b[1])
+        if w > 0 and h > 0 and w * h / area >= min_cover:
+            return True
+    return False
+
+
+_IMAGE_DARK_BELOW = 200  # grey level (0-255) under which an image is dark enough to read white lettering on
+
+
+def _on_image(page: "pymupdf.Page", bbox: Rect) -> bool:
+    """White lettering over a photo or cover image: readable if the picture there is not itself near-white."""
+    try:
+        boxes = [tuple(i["bbox"]) for i in page.get_image_info()]
+        if not _on_band(bbox, boxes):
+            return False
+        pix = page.get_pixmap(clip=pymupdf.Rect(bbox), dpi=24, colorspace=pymupdf.csGRAY, annots=False)
+        samples = pix.samples
+        # The white lettering is in the sample too, so read the darker fifth, which is the picture behind it.
+        return bool(samples) and sorted(samples)[len(samples) // 5] < _IMAGE_DARK_BELOW
+    except Exception:
+        return False
 
 
 def is_tiny(size: float) -> bool:
     return size < TINY_PT
+
+
+def is_sentence(text: str) -> bool:
+    """Long enough to be a sentence rather than a figure label."""
+    t = text.strip()
+    return len(t) >= SMALL_MIN_CHARS and len(t.split()) >= SMALL_MIN_WORDS
+
+
+def is_small_prose(size: float, text: str) -> bool:
+    return TINY_PT <= size < SMALL_PT and is_sentence(text)
 
 
 def is_off_page(bbox: Rect, page_rect: Rect) -> bool:
@@ -90,6 +130,8 @@ class ParsedDoc:
     pages: list[str] = field(default_factory=list)  # raw per-page text, no markers
     spans: list[Span] = field(default_factory=list)
     title: str | None = None
+    metadata: dict[str, str] = field(default_factory=dict)  # the PDF's document-information fields, as text
+    covered: list[tuple[int, str]] = field(default_factory=list)  # (page, text) hidden under a later opaque shape
     # Set by parse_pdf_safe: the hidden-text scan, done in the worker, which returns no spans.
     integrity: dict | None = None
 
@@ -110,6 +152,8 @@ def parse_text(text: str) -> ParsedDoc:
     return _assemble([text], [], title)
 
 
+_TEXT_METADATA = frozenset({"title", "author", "subject", "keywords", "creator", "producer"})
+
 # What export tools write into the title field when nobody chose a title.
 _PLACEHOLDER_TITLE = re.compile(
     r"(?:microsoft word - .*|(?:untitled|output|new document|document|doc|print|presentation|title)[\s_-]*\d*)",
@@ -123,6 +167,36 @@ def _metadata_title(doc: pymupdf.Document) -> str | None:
     return title[:MAX_TITLE]
 
 
+MAX_SHAPES = 3000  # pages with more filled shapes than this (dense vector figures) skip the cover check
+_COVER_MIN = 0.9
+
+
+def _covered_text(page: "pymupdf.Page") -> list[str]:
+    """Text a later, fully opaque filled shape paints over. Drawn first, covered after: invisible on the page,
+    still in the text layer. Shapes drawn before the text (a banner under its lettering) are the normal case."""
+    # Only paper-colored shapes count. A coloured shape drawn over text is routine in vector figures (labels
+    # re-drawn as outlines, boxes stacked on boxes), but painting paper over text is how a sentence is erased.
+    shapes = [(d["seqno"], d["rect"]) for d in page.get_drawings()
+              if d.get("fill") and all(c >= WHITE_MIN / 255 for c in d["fill"][:3])
+              and d.get("fill_opacity", 1) >= 0.99 and d.get("seqno") is not None]
+    if not shapes or len(shapes) > MAX_SHAPES:
+        return []
+    found: list[str] = []
+    for t in page.get_texttrace():
+        text = "".join(chr(c[0]) for c in t.get("chars", ())).strip()
+        if not is_sentence(text) or t.get("type") == 3 or t.get("opacity", 1) < 0.99:
+            continue
+        box = pymupdf.Rect(t["bbox"])
+        area = box.get_area()
+        if area <= 0:
+            continue
+        for seq, rect in shapes:
+            if seq > t["seqno"] and (box & rect).get_area() / area >= _COVER_MIN:
+                found.append(text)
+                break
+    return found
+
+
 def parse_pdf(data: bytes) -> ParsedDoc:
     try:
         doc = pymupdf.open(stream=data, filetype="pdf")
@@ -131,6 +205,7 @@ def parse_pdf(data: bytes) -> ParsedDoc:
     try:
         pages: list[str] = []
         spans: list[Span] = []
+        covered: list[tuple[int, str]] = []
         total_chars = 0
         best_line: tuple[float, str] | None = None  # largest-font line on page 1
         if doc.page_count > MAX_PAGES:
@@ -142,6 +217,7 @@ def parse_pdf(data: bytes) -> ParsedDoc:
                 raise ParseError("Paper is too long")
             pages.append(page_text)
             total_chars += len(page_text)
+            covered += [(number, t) for t in _covered_text(page)]
             bands: list[Rect] | None = None  # computed only if the page has white text
             for block in page.get_text("dict", flags=_NO_CLIP, clip=_NO_CLIP_RECT)["blocks"]:
                 for line in block.get("lines", ()):
@@ -155,7 +231,7 @@ def parse_pdf(data: bytes) -> ParsedDoc:
                         if is_white(s["color"]):
                             if bands is None:
                                 bands = _color_bands(page)
-                            backed = _on_band(bbox, bands)
+                            backed = _on_band(bbox, bands) or _on_image(page, bbox)
                         spans.append(Span(number, s["text"], s["size"], s["color"], bbox, page_rect, backed))
                         if not (is_white(s["color"]) or is_tiny(s["size"]) or is_off_page(bbox, page_rect)):
                             title_text += s["text"]
@@ -165,13 +241,16 @@ def parse_pdf(data: bytes) -> ParsedDoc:
                     if number == 1 and title_text.strip() and (best_line is None or title_size > best_line[0]):
                         best_line = (title_size, title_text.strip())
         title = _metadata_title(doc) or (best_line[1][:MAX_TITLE] if best_line else None)
+        metadata = {k: v for k, v in (doc.metadata or {}).items() if k in _TEXT_METADATA and isinstance(v, str) and v.strip()}
     except ParseError:
         raise
     except Exception as exc:
         raise ParseError("Couldn't read this file as a PDF") from exc
     finally:
         doc.close()
-    return _assemble(pages, spans, title)
+    parsed = _assemble(pages, spans, title)
+    parsed.metadata, parsed.covered = metadata, covered
+    return parsed
 
 
 # ---- isolated parsing -------------------------------------------------------------------------
