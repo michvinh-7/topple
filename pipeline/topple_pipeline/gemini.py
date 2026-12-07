@@ -38,6 +38,15 @@ def _generation_config(model: str, max_tokens: int, effort: str) -> dict:
     return config
 
 
+def _reason(resp: httpx.Response, key: str) -> str:
+    """Google's error message, with the key removed and cut short."""
+    try:
+        said = str(resp.json()["error"]["message"])
+    except (ValueError, KeyError, TypeError):
+        said = resp.text
+    return " ".join(said.replace(key, "[key]").split())[:500]
+
+
 class GeminiClient:
     def __init__(self, client: httpx.AsyncClient, api_key: str | None, meter: SpendMeter):
         self.client = client
@@ -134,5 +143,7 @@ class GeminiClient:
                 reason = f"Gemini answered HTTP {resp.status_code}"
                 delay = http.retry_delay(resp)
                 continue
+            # The operator needs Google's reason; visitors get only the status.
+            log.warning("Gemini rejected the request: %s", _reason(resp, headers["x-goog-api-key"]))
             raise ClaudeError(f"Gemini answered HTTP {resp.status_code}", "http")
         raise ClaudeError(reason, "http")
