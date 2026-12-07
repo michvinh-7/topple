@@ -1,37 +1,37 @@
 {
-  "date": "2026-12-05",
+  "date": "2026-12-06",
   "measures": [
     {
       "id": "retraction_recall",
       "label": "Retractions caught",
-      "numerator": 197,
-      "denominator": 197,
-      "how": "197 retracted papers, labelled from Crossref's own retraction records. It shows the pipeline reads those records end to end, not that Topple finds retractions nobody has recorded.",
-      "group": "Retraction and fabrication checks (435 references)"
+      "numerator": 597,
+      "denominator": 597,
+      "how": "597 retracted papers in two sets (197, then 400 new ones), labelled from Crossref's own retraction records. It shows the pipeline reads those records end to end, not that Topple finds retractions nobody has recorded.",
+      "group": "Retraction and fabrication checks (1315 references)"
     },
     {
       "id": "clean_flagged",
       "label": "Clean papers wrongly flagged as retracted",
       "numerator": 0,
-      "denominator": 228,
-      "how": "228 papers with no retraction, matched to the retracted ones by field and year.",
-      "group": "Retraction and fabrication checks (435 references)"
+      "denominator": 625,
+      "how": "625 papers with no retraction we know of, from the same journals and years as retracted ones. 627 were labelled clean; 2 of them were flagged, turned out to be retracted, and are left out of this count.",
+      "group": "Retraction and fabrication checks (1315 references)"
     },
     {
       "id": "fabrication_caught",
       "label": "Made-up references caught",
-      "numerator": 10,
-      "denominator": 10,
-      "how": "Only 10 fabricated references, taken from a fixed list, so read this as a sanity check, not a rate.",
-      "group": "Retraction and fabrication checks (435 references)"
+      "numerator": 91,
+      "denominator": 91,
+      "how": "10 from a fixed list and 81 more written by Claude, each kept only if the registries did not know it. Read this as a consistency check, not a rate for any AI-invented citation.",
+      "group": "Retraction and fabrication checks (1315 references)"
     },
     {
       "id": "real_not_found",
       "label": "Real references wrongly called not found",
       "numerator": 0,
-      "denominator": 425,
-      "how": "425 real references (retracted and clean).",
-      "group": "Retraction and fabrication checks (435 references)"
+      "denominator": 1224,
+      "how": "1224 real references (retracted and clean).",
+      "group": "Retraction and fabrication checks (1315 references)"
     },
     {
       "id": "scifact_two_way",
@@ -180,8 +180,9 @@
   ],
   "limits": [
     "Retraction labels come from Crossref's retraction records, which Topple also reads.",
-    "Only 10 fabricated references. The count is shown next to the rate.",
-    "About 24 of the 435 reference rows were checked by hand.",
+    "The made-up references are ours: 10 from a fixed list and 81 written by Claude, filtered with the same registries Topple checks.",
+    "Two papers labelled clean were flagged as retracted. Both have publisher retraction notices that Crossref did not link; Topple caught them through OpenAlex. Other clean-labelled papers could be retracted without either source knowing.",
+    "About 24 of the 1315 reference rows were checked by hand, plus the 2 flagged ones.",
     "Claim grading is judged on abstracts only.",
     "SciFact is public and dates from 2020, so the model may have seen it in training. Its runs test grading alone.",
     "The SciFact dev and train sets are parts of one dataset, not two independent tests.",

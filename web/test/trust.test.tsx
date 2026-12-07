@@ -99,7 +99,7 @@ test("the shipped summary carries the reported figures, with the baseline and th
     return m && `${m.numerator}/${m.denominator}`;
   };
   expect(["retraction_recall", "clean_flagged", "fabrication_caught", "real_not_found"].map(figure))
-    .toEqual(["197/197", "0/228", "10/10", "0/425"]);
+    .toEqual(["597/597", "0/625", "91/91", "0/1224"]);
   const claim = ["two_way", "baseline", "false_supported", "supported_flagged", "exact"];
   expect(claim.map((k) => figure(`scifact_${k}`))).toEqual(["286/339", "201/339", "2/201", "51/138", "246/339"]);
   expect(claim.map((k) => figure(`scifact_train_${k}`))).toEqual(["748/919", "549/919", "9/549", "162/370", "638/919"]);
@@ -108,5 +108,7 @@ test("the shipped summary carries the reported figures, with the baseline and th
   expect(limits).toMatch(/abstract/);
   expect(limits).toMatch(/training/);
   expect(limits).toMatch(/not two independent tests/);
+  expect(limits).toMatch(/Two papers labelled clean were flagged/);
+  expect(limits).toMatch(/written by Claude/);
   expect(limits).not.toMatch(/Claim grading[^.]*not measured/);
 });

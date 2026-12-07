@@ -40,8 +40,8 @@ describe("the home page's first screen", () => {
   test("the measured-results table shows counts and no percentages", async () => {
     render(await Home());
     const table = screen.getByRole("table");
-    expect(within(table).getByText("197 of 197")).toBeInTheDocument();
-    expect(within(table).getByText("0 of 228")).toBeInTheDocument();
+    expect(within(table).getByText("597 of 597")).toBeInTheDocument();
+    expect(within(table).getByText("0 of 625")).toBeInTheDocument();
     expect(table.textContent).not.toMatch(/%/);
   });
 });
