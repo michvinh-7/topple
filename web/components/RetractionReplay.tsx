@@ -18,6 +18,8 @@ export default function RetractionReplay({
   onShowAll?(): void;
 }) {
   const { fell, total } = plan.conclusions;
+  const standing = plan.standing.length === total ? (total === 1 ? " The conclusion still stands." : ` All ${total} still stand.`) : "";
+  const outcome = fell > 0 ? `${fell} of ${total} conclusions fell.` : `No conclusion fell.${standing}`;
   return (
     <div className="flex min-h-11 flex-wrap items-center gap-x-4 gap-y-2 pb-2">
       {phase === "before" ? (
@@ -30,7 +32,7 @@ export default function RetractionReplay({
       {phase === "after" && onShowAll && <Button onClick={onShowAll}>Show the whole tower</Button>}
       {/* Wide screens show the finding beside this, which already says it; screen readers still hear the count. */}
       <p role="status" className="m-0 text-lg font-bold tabular-nums text-ink lg:sr-only">
-        {phase === "after" ? `${fell} of ${total} conclusions fell.` : ""}
+        {phase === "after" ? outcome : ""}
       </p>
       {phase === "after" && plan.notice && (
         <a href={plan.notice} className="inline-flex min-h-11 items-center text-accent">

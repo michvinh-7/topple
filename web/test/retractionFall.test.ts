@@ -22,9 +22,17 @@ describe("planning the replay", () => {
     expect(demo.nodes.find((n) => n.id === "cit_19")!.status).toBe("retracted");
   });
 
-  test("offers nothing when the retraction sinks no conclusion", () => {
+  test("shows what a retraction knocks down even when the conclusion stays up", () => {
     const g = secondJson as unknown as Graph;
-    expect(planFall(g, computeStability(g))).toBeNull();
+    const p = planFall(g, computeStability(g))!;
+    expect(p.conclusions).toEqual({ fell: 0, total: 1 });
+    expect(p.steps).toEqual([["cit_19"], ["clm_28", "clm_31"]]);
+    expect(p.standing).toEqual(["con_1"]);
+  });
+
+  test("offers nothing when the retraction moves no claim or conclusion", () => {
+    const alone = { ...demo, edges: demo.edges.filter((e) => e.from !== "cit_19" && e.from !== "cit_12") };
+    expect(planFall(alone, computeStability(alone))).toBeNull();
   });
 
   test("falls bottom up: sources, then claims, then one conclusion at a time", () => {

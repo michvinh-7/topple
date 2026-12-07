@@ -65,7 +65,7 @@ export default function PaperView({
   const fall = useRetractionFall(tower, replay);
   const [wholeTower, setWholeTower] = useState(false);
   const focus = useMemo(
-    () => (fall.plan && (fall.phase === "falling" || fall.phase === "after") && !wholeTower ? new Set(fall.plan.steps.flat()) : null),
+    () => (fall.plan && (fall.phase === "falling" || fall.phase === "after") && !wholeTower ? new Set([...fall.plan.steps.flat(), ...fall.plan.standing]) : null),
     [fall.plan, fall.phase, wholeTower],
   );
   // A paper's own page opens on its result and offers the replay, once the check has finished.
@@ -91,7 +91,9 @@ export default function PaperView({
   };
   const stageHeadline =
     fall.plan && fall.phase !== "after"
-      ? `Before the retraction, all ${fall.plan.conclusions.total} conclusions stand.`
+      ? fall.plan.conclusions.total === 1
+        ? "Before the retraction, the conclusion stands."
+        : `Before the retraction, all ${fall.plan.conclusions.total} conclusions stand.`
       : headline;
   // Not on the home page, and not while a live check is still looking sources up.
   const grey = compact || (live && !done) ? null : greyNote(applyOverrides(tower.graph).graph, tower.results);
