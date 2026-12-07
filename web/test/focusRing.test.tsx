@@ -25,3 +25,8 @@ test("the group itself has no outline, and the ring shows only for keyboard focu
   expect(css).toMatch(/\.focus-ring \{ display: none;/);
   expect(css).toMatch(/\.block:focus-visible \.focus-ring \{ display: inline; \}/);
 });
+
+// Safari outlines a clicked SVG group on plain :focus, so hiding it only for keyboard focus is not enough.
+test("a clicked block gets no browser outline either", () => {
+  expect(css).toMatch(/\.block:focus, \.block:focus-visible \{ outline: none; \}/);
+});

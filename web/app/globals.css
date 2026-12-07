@@ -113,8 +113,9 @@ h1, h2 { font-stretch: 115%; }
   .cause-link { stroke-dasharray: 1; animation: draw-cause 0.45s cubic-bezier(0.23, 1, 0.32, 1) both; }
 }
 @keyframes draw-cause { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
-/* The ring is a rect of its own: an outline on the group would also span the clipped part of a long label. */
-.block:focus-visible { outline: none; }
+/* The ring is a rect of its own: an outline on the group would also span the clipped part of a long label.
+   Plain :focus too, because some browsers outline a clicked SVG group. */
+.block:focus, .block:focus-visible { outline: none; }
 .focus-ring { display: none; fill: none; stroke: var(--accent); stroke-width: 2; pointer-events: none; }
 .block:focus-visible .focus-ring { display: inline; }
 .block text { pointer-events: none; user-select: none; }
