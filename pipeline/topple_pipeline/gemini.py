@@ -20,7 +20,9 @@ _DROP = {"additionalProperties", "$schema", "$id", "$defs", "definitions", "titl
 def to_gemini_schema(schema: object) -> object:
     """The tool's JSON Schema with the keywords Gemini rejects removed, recursively."""
     if isinstance(schema, dict):
-        return {k: to_gemini_schema(v) for k, v in schema.items() if k not in _DROP}
+        # Under "properties" the keys are field names (a paper's "title"), not keywords.
+        return {k: {name: to_gemini_schema(s) for name, s in v.items()} if k == "properties" else to_gemini_schema(v)
+                for k, v in schema.items() if k not in _DROP}
     if isinstance(schema, list):
         return [to_gemini_schema(v) for v in schema]
     return schema
