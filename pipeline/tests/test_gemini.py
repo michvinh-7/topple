@@ -58,8 +58,28 @@ async def test_request_shape_key_in_header_and_result(store):
     assert r.headers["x-goog-api-key"] == KEY and KEY not in str(r.url)
     assert b["toolConfig"]["functionCallingConfig"] == {"mode": "ANY", "allowedFunctionNames": ["emit"]}
     assert b["contents"][0]["parts"][0]["text"] == "USER"
-    assert b["generationConfig"]["maxOutputTokens"] == 500
     assert "additionalProperties" not in json.dumps(b["tools"])
+
+
+@pytest.mark.parametrize("model,effort,asked,sent,level", [
+    ("gemini-3.5-flash", "low", 64, 64 + 8192, "low"),       # the connection test
+    ("gemini-3.5-flash", "medium", 2000, 2000 + 8192, "medium"),
+    ("gemini-3.1-pro-preview", "low", 60000, 65536, "low"),  # never above the model maximum
+    ("gemini-2.5-flash", "low", 500, 500 + 8192, None),      # older models reject thinkingLevel
+])
+async def test_thinking_gets_its_own_room(store, model, effort, asked, sent, level):
+    # Gemini counts thinking against maxOutputTokens, so a limit sized for the answer alone cuts it off.
+    seen = {}
+
+    def h(r):
+        seen["b"] = json.loads(r.content)
+        return ok()
+
+    gc, _ = make(store, h)
+    await gc.call_tool(model, "s", "u", TOOL, asked, effort=effort)
+    cfg = seen["b"]["generationConfig"]
+    assert cfg["maxOutputTokens"] == sent
+    assert cfg.get("thinkingConfig") == ({"thinkingLevel": level} if level else None)
 
 
 async def test_spend_counts_thinking_tokens_as_output(store):

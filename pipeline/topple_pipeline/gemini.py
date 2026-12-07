@@ -26,6 +26,18 @@ def to_gemini_schema(schema: object) -> object:
     return schema
 
 
+# Gemini counts thinking against maxOutputTokens; callers size max_tokens for the answer alone.
+_THINKING_ROOM = 8192
+_MAX_OUTPUT = 65536
+
+
+def _generation_config(model: str, max_tokens: int, effort: str) -> dict:
+    config: dict = {"maxOutputTokens": min(max_tokens + _THINKING_ROOM, _MAX_OUTPUT)}
+    if model.startswith("gemini-3"):  # older models reject thinkingLevel
+        config["thinkingConfig"] = {"thinkingLevel": effort}
+    return config
+
+
 class GeminiClient:
     def __init__(self, client: httpx.AsyncClient, api_key: str | None, meter: SpendMeter):
         self.client = client
@@ -51,7 +63,7 @@ class GeminiClient:
                 "parameters": to_gemini_schema(tool.get("input_schema", {"type": "object"})),
             }]}],
             "toolConfig": {"functionCallingConfig": {"mode": "ANY", "allowedFunctionNames": [name]}},
-            "generationConfig": {"maxOutputTokens": max_tokens},
+            "generationConfig": _generation_config(model, max_tokens, effort),
         }
         # The key travels in a header, never in the URL, so it can't end up in a logged URL.
         headers = {"x-goog-api-key": self._api_key, "content-type": "application/json"}

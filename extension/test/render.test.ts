@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from "vitest";
 
-import { doiHref, numbersNote, pct, renderState, sourcesOf, summary, tickElapsed } from "../src/render";
+import { doiHref, numbersNote, pct, renderSource, renderState, sourcesOf, summary, tickElapsed } from "../src/render";
 import { namedClaim, RESPONSE, uncitedClaim } from "./fixtures";
 
 const root = () => document.createElement("main");
@@ -149,5 +149,23 @@ describe("the couldn't-verify note", () => {
     expect(unverified.querySelector(".unverified-note")?.textContent).toContain("doesn't mean it's wrong");
     const supported = renderClaim(document, namedClaim({ verdict: "supported", state: "stable" }));
     expect(supported.querySelector(".unverified-note")).toBeNull();
+  });
+});
+
+describe("the square beside a source", () => {
+  const dotFor = (status: string, verdict: "supported" | "partly" | "contradicted") => {
+    const claim = namedClaim();
+    claim.graph.nodes[0] = { ...claim.graph.nodes[0], status: status as never };
+    claim.graph.edges[0] = { ...claim.graph.edges[0], verdict };
+    return renderSource(document, sourcesOf(claim)[0]).querySelector(".dot")!.className;
+  };
+
+  it("matches the tower block: a problem with the paper beats a supporting abstract", () => {
+    expect(dotFor("ok", "supported")).toBe("dot dot-stable");
+    expect(dotFor("corrected", "supported")).toBe("dot dot-wobbling");
+    expect(dotFor("concern", "supported")).toBe("dot dot-wobbling");
+    expect(dotFor("retracted", "supported")).toBe("dot dot-fallen");
+    expect(dotFor("corrected", "contradicted")).toBe("dot dot-fallen");
+    expect(dotFor("ok", "partly")).toBe("dot dot-wobbling");
   });
 });
