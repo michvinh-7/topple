@@ -19,7 +19,7 @@ test("the check page has the title, the form, the three steps and the limits", (
   expect(screen.getByRole("heading", { name: "What happens next" })).toBeInTheDocument();
   expect(screen.getByText("Read the paper")).toBeInTheDocument();
   expect(screen.getByText(/PDFs up to 20 MB and 300 pages/)).toBeInTheDocument();
-  expect(screen.getByRole("link", { name: /What this does and doesn't show/ })).toHaveAttribute("href", "/trust");
+  expect(screen.getByRole("link", { name: /What this does and doesn't show/ })).toHaveAttribute("href", "/evidence");
 });
 
 test("the check page has no Check button in its header, since you are already here", () => {

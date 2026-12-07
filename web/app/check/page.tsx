@@ -44,7 +44,7 @@ export default function CheckPage() {
           </ol>
           <p className="m-0 mt-14 max-w-[52em] border-0 border-y border-solid border-line py-5 text-[15px] text-muted">
             PDFs up to 20 MB and 300 pages, 60 references per paper, 3 new papers per visitor per hour.{" "}
-            <a href="/trust" className="text-accent">
+            <a href="/evidence" className="text-accent">
               What this does and doesn&apos;t show
             </a>
           </p>

@@ -40,11 +40,11 @@ Project settings:
 - **Themes:** dark by default, light through the toggle. The theme is the `data-theme` attribute on `<html>`, set before first paint by `lib/themeScript.ts`.
 - **Tokens:** colours, block colours and fonts are CSS variables at the top of `app/globals.css` (`--ground`, `--panel`, `--line`, `--text`, `--accent`, `--block-holds` and so on), exposed to Tailwind as `bg-panel`, `text-muted`, `border-line` and friends. Change a colour there, not in components. `test/contrast.test.ts` checks text on every block colour in both themes.
 - **Product name and copy:** `lib/site.ts` (wordmark, tagline, demo video link, the Topple Live credit and links). Setting `DEMO_VIDEO_URL` shows the hero's "Watch the demo" button.
-- **Routes:** `/` (demo tower, upload), `/p/[id]` (a live paper), `/settings` (provider, own key, models, spend limits), `/trust` (what Claude does and doesn't do, measured results), `/live` (the Topple Live extension).
+- **Routes:** `/` (demo tower, upload), `/p/[id]` (a live paper), `/settings` (provider, own key, models, spend limits), `/evidence` (how it is built, measured results, known limits; `/about` and `/trust` redirect there), `/live` (the Topple Live extension).
 
 ## Measured results (`public/eval-summary.json`)
 
-The home page's number tiles and the table on `/trust` read `public/eval-summary.json`. If the file is missing or fails the strict check in `lib/evalSummary.ts`, none of it renders, so nothing unmeasured is ever shown. Shape:
+The home page's results figure and the figure and tables on `/evidence` read `public/eval-summary.json`. If the file is missing or fails the strict check in `lib/evalSummary.ts`, none of it renders, so nothing unmeasured is ever shown. Shape:
 
 ```json
 {
@@ -57,7 +57,7 @@ The home page's number tiles and the table on `/trust` read `public/eval-summary
 }
 ```
 
-Tiles show only measures with the ids `retraction_recall`, `clean_flagged` and `fabrication_caught`. Build the file from the reports in `eval/` (`results.md`, `results-edges.md`, `results-scifact.md`) after each run, keep the limits from `eval/HANDOFF.md`, and do not add a measure that was not run. A measure may name a `group`; `/trust` shows one table per group.
+The figure needs the ids `scifact_two_way`, `scifact_baseline`, `scifact_false_supported` and `scifact_supported_flagged` (the home page also `retraction_recall` and `clean_flagged`). Build the file from the reports in `eval/` (`results.md`, `results-edges.md`, `results-scifact.md`) after each run, keep the limits from `eval/HANDOFF.md`, and do not add a measure that was not run. A measure may name a `group`; `/evidence` shows one table per group.
 
 ## Checking the UI
 

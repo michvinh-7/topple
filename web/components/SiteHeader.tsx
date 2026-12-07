@@ -5,8 +5,7 @@ import { ThemeToggle } from "./ThemeToggle";
 
 const NAV = [
   { href: "/live", label: "Topple Live" },
-  { href: "/trust", label: "Trust" },
-  { href: "/about", label: "About" },
+  { href: "/evidence", label: "Evidence" },
 ];
 
 const MORE = [

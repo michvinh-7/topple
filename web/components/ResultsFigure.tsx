@@ -3,7 +3,8 @@ import type { EvalSummary } from "../lib/evalSummary";
 import PlayOnce from "./PlayOnce";
 
 /** Every figure drawn here. If the results file lacks one, nothing is shown. */
-const IDS = ["scifact_false_supported", "scifact_supported_flagged", "scifact_two_way", "scifact_baseline", "retraction_recall", "clean_flagged"] as const;
+const CLAIMS = ["scifact_false_supported", "scifact_supported_flagged", "scifact_two_way", "scifact_baseline"];
+const RETRACTIONS = ["retraction_recall", "clean_flagged"];
 
 /** One square per claim; the first `marked` are the ones the figure is about. */
 function Squares({ total, marked, color, label }: { total: number; marked: number; color: string; label: string }) {
@@ -25,10 +26,10 @@ function Squares({ total, marked, color, label }: { total: number; marked: numbe
   );
 }
 
-function Count({ n, d, children }: { n: number; d: number; children: string }) {
+function Count({ n, d, size, children }: { n: number; d: number; size: string; children: string }) {
   return (
     <>
-      <p className="m-0 text-[clamp(48px,6vw,72px)] font-light leading-none tracking-[-0.03em] tabular-nums">
+      <p className={`m-0 ${size} font-light leading-none tracking-[-0.03em] tabular-nums`}>
         {n} of {d}
       </p>
       <p className="m-0 mt-2.5 max-w-[22em] text-[19px] font-semibold leading-snug">{children}</p>
@@ -36,27 +37,23 @@ function Count({ n, d, children }: { n: number; d: number; children: string }) {
   );
 }
 
-/** The two claim-grading errors drawn claim by claim, then the retraction check in one line. */
-export default function ResultsFigure({ summary, evidenceLink = true }: { summary: EvalSummary | null; evidenceLink?: boolean }) {
-  if (!summary) return null;
-  const found = IDS.map((id) => summary.measures.find((m) => m.id === id));
+/** The two claim-grading errors drawn claim by claim, with what they are compared against. */
+export function ClaimFigure({ summary, size = "text-[clamp(48px,6vw,72px)]" }: { summary: EvalSummary; size?: string }) {
+  const found = CLAIMS.map((id) => summary.measures.find((m) => m.id === id));
   if (!found.every((m) => m !== undefined)) return null;
-  const [passed, flagged, sorted, baseline, caught, clean] = found;
+  const [passed, flagged, sorted, baseline] = found;
   return (
-    <section aria-labelledby="results" className="py-16 md:py-24">
-      <h2 id="results" className="m-0 mb-10 text-[clamp(28px,3.4vw,44px)] font-bold leading-[1.05] tracking-[-0.02em]">
-        It rarely passes a bad citation.
-      </h2>
+    <>
       <PlayOnce>
         <div className="grid gap-x-16 gap-y-12 md:grid-cols-2">
           <div className="min-w-0">
-            <Count n={passed.numerator} d={passed.denominator}>
+            <Count n={passed.numerator} d={passed.denominator} size={size}>
               unsupported claims slipped through as supported
             </Count>
             <Squares total={passed.denominator} marked={passed.numerator} color="bg-block-fallen" label={`Passed: ${passed.denominator} squares, ${passed.numerator} highlighted`} />
           </div>
           <div className="min-w-0">
-            <Count n={flagged.numerator} d={flagged.denominator}>
+            <Count n={flagged.numerator} d={flagged.denominator} size={size}>
               good claims were flagged for a second look. That is the price of caution.
             </Count>
             <Squares total={flagged.denominator} marked={flagged.numerator} color="bg-block-wobbling" label={`Flagged: ${flagged.denominator} squares, ${flagged.numerator} highlighted`} />
@@ -70,6 +67,22 @@ export default function ResultsFigure({ summary, evidenceLink = true }: { summar
         </strong>
         . Flagging everything without reading would score {baseline.numerator} of {baseline.denominator}. SciFact dev set, Claude Sonnet 5.5, abstracts only.
       </p>
+    </>
+  );
+}
+
+/** The home page's results: the claim figure, then the retraction check in one line. */
+export default function ResultsFigure({ summary }: { summary: EvalSummary | null }) {
+  if (!summary) return null;
+  const found = [...CLAIMS, ...RETRACTIONS].map((id) => summary.measures.find((m) => m.id === id));
+  if (!found.every((m) => m !== undefined)) return null;
+  const [caught, clean] = found.slice(CLAIMS.length);
+  return (
+    <section aria-labelledby="results" className="py-16 md:py-24">
+      <h2 id="results" className="m-0 mb-10 text-[clamp(28px,3.4vw,44px)] font-bold leading-[1.05] tracking-[-0.02em]">
+        It rarely passes a bad citation.
+      </h2>
+      <ClaimFigure summary={summary} />
       <div className="mt-10 flex flex-wrap items-baseline gap-x-12 gap-y-3 border-0 border-t border-solid border-line pt-6">
         <p className="m-0 text-lg">
           <strong>
@@ -82,11 +95,9 @@ export default function ResultsFigure({ summary, evidenceLink = true }: { summar
           clean papers flagged.
         </p>
         <p className="m-0 text-[15px] text-muted">Checked against Crossref&apos;s own records, which Topple reads.</p>
-        {evidenceLink && (
-          <Link href="/trust" className="text-base text-accent">
-            All the evidence and its limits
-          </Link>
-        )}
+        <Link href="/evidence" className="text-base text-accent">
+          All the evidence and its limits
+        </Link>
       </div>
     </section>
   );
