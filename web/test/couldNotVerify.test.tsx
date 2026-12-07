@@ -75,7 +75,7 @@ describe("how the two are shown", () => {
 
   test("the legend lists it apart from what was not checked, and not-found is with the red blocks", async () => {
     render(await Home());
-    const items = within(screen.getByRole("list", { name: "Legend states" })).getAllByRole("listitem").map((li) => li.textContent);
+    const items = within(screen.getByRole("list", { name: "Legend states" })).getAllByRole("listitem").map((li) => li.querySelector("[data-label]")?.textContent);
     expect(items).toContain("Couldn't verify");
     expect(items).toContain("Not checked or not scored");
     expect(items).toContain("Fallen, retracted or not found");

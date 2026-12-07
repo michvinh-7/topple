@@ -1,12 +1,12 @@
 const hatch = "repeating-linear-gradient(135deg, var(--block-unscored-stripe) 0 3px, var(--block-unscored) 3px 6px)";
 
-export const LEGEND_STATES: { label: string; bg: string; dashed?: boolean }[] = [
+export const LEGEND_STATES: { label: string; bg: string; dashed?: boolean; meaning?: string }[] = [
   { label: "Holds", bg: "var(--block-holds)" },
   { label: "Dashed: retraction not checked", bg: "var(--block-holds)", dashed: true },
-  { label: "Wobbling", bg: "var(--block-wobbling)" },
+  { label: "Wobbling", bg: "var(--block-wobbling)", meaning: "a source is weak or only partly backs it" },
   { label: "Magnifier: read the sources together", bg: "var(--block-wobbling)" },
-  { label: "Fallen, retracted or not found", bg: "var(--block-fallen)" },
-  { label: "Couldn't verify", bg: "var(--block-unverified)" },
+  { label: "Fallen, retracted or not found", bg: "var(--block-fallen)", meaning: "or a source says otherwise" },
+  { label: "Couldn't verify", bg: "var(--block-unverified)", meaning: "the abstract couldn't confirm it" },
   { label: "Not checked or not scored", bg: hatch },
   { label: "The paper's own data", bg: "var(--block-own)" },
 ];
