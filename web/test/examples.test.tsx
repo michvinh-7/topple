@@ -58,9 +58,10 @@ describe("the example tabs", () => {
     await userEvent.click(tab(SECOND_PAPER.tab));
     expect(tab(SECOND_PAPER.tab)).toHaveAttribute("aria-pressed", "true");
     expect(tab(SECOND_PAPER.tab)).toHaveFocus();
-    expect(screen.getByText(SECOND_PAPER.finding)).toBeInTheDocument();
+    // Like the first example, it opens before the retraction; the finding is what applying it shows.
+    expect(screen.getByText("Before the retraction, the conclusion stands.")).toBeInTheDocument();
     expect(screen.queryByText(DEMO_PAPER.finding)).toBeNull();
-    expect(screen.getByText(/^33 sources, 1 retracted/)).toBeInTheDocument();
+    expect(screen.getByText(/^33 sources/)).toBeInTheDocument();
     expect(screen.getByRole("link", { name: String(second.paper.title) })).toHaveAttribute("href", SECOND_PAPER.url);
     const caption = screen.getByText(/Real Topple run/).textContent!;
     expect(caption).toContain("Rojas-Serrano et al., PLOS ONE 2022, CC BY 4.0");
@@ -72,7 +73,7 @@ describe("the example tabs", () => {
     await userEvent.dblClick(screen.getAllByRole("button", { name: /^Sung 2021/ })[0]);
     expect(screen.queryByText(DEMO_PAPER.finding)).toBeNull();
     await userEvent.click(tab(SECOND_PAPER.tab));
-    expect(screen.getByText(SECOND_PAPER.finding)).toBeInTheDocument();
+    expect(screen.getByText("Before the retraction, the conclusion stands.")).toBeInTheDocument();
     await userEvent.click(tab(DEMO_PAPER.tab));
     // Afresh means before the retraction again, with the replay ready.
     expect(screen.getByRole("button", { name: "Apply the retraction" })).toBeInTheDocument();

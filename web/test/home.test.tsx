@@ -28,7 +28,7 @@ test("home shows the two-part headline, the tally caption and the main legend st
   for (const s of ["Holds", "Wobbling", "Fallen, retracted or not found", "Couldn't verify", "Not checked or not scored", "The paper's own data"]) {
     expect(screen.getByText(s)).toBeInTheDocument();
   }
-  expect(screen.getByText(/Hover to see what holds a block/)).toBeInTheDocument();
+  expect(screen.getByText("to see what holds a block")).toBeInTheDocument();
 });
 
 test("the demo is the first section, and the closing band links to the check page", async () => {

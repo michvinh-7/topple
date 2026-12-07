@@ -68,15 +68,7 @@ export default function Stage({
       >
         {compact ? (
           <div className="md:px-0">
-            <HowToRead
-              inStage
-              legend={
-                <>
-                  <Legend />
-                  <TallyPanel tally={t} className="[&]:max-w-none md:[&]:max-w-[260px]" />
-                </>
-              }
-            />
+            <HowToRead inStage tally={<TallyPanel tally={t} row />} />
           </div>
         ) : (
           <div className="flex items-start justify-between gap-6 px-3.5 pt-3.5 md:px-5 md:pt-4">

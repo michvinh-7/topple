@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import Home from "../app/page";
-import { DEMO_PAPER } from "../lib/site";
+import { DEMO_PAPER, SECOND_PAPER } from "../lib/site";
 
 const BEFORE = "Before the retraction, all 3 conclusions stand.";
 const conclusionStates = () =>
@@ -69,8 +69,16 @@ describe("the home page replay", () => {
     expect(conclusionStates()).toEqual(["fallen", "fallen", "fallen"]);
   });
 
-  test("the second example has no replay", () => {
+  test("the second example replays too, and ends with its conclusion still standing", () => {
     fireEvent.click(screen.getByRole("button", { name: "Retraction, still standing" }));
-    expect(screen.queryByRole("button", { name: "Apply the retraction" })).toBeNull();
+    expect(screen.getByText("Before the retraction, the conclusion stands.")).toBeInTheDocument();
+    apply();
+    finish();
+    expect(screen.getByRole("status")).toHaveTextContent("No conclusion fell. The conclusion still stands.");
+    expect(conclusionStates()).toEqual(["stable"]);
+    expect(screen.getByText(SECOND_PAPER.finding)).toBeInTheDocument();
+    expect(screen.getByText(/^33 sources, 1 retracted/)).toBeInTheDocument();
+    expect(document.querySelectorAll("[data-cause-link]")).toHaveLength(2);
+    expect(document.querySelector('[data-id="con_1"]')).not.toHaveAttribute("data-dimmed", "true");
   });
 });

@@ -10,6 +10,8 @@ export interface FallPlan {
   /** Block ids in the order they change: sources, claims, then each conclusion on its own. */
   steps: string[][];
   conclusions: { fell: number; total: number };
+  /** When no conclusion fell: the ones to keep lit, since their standing is the result. */
+  standing: string[];
   /** The retraction notice, when the registry gave one. */
   notice: string | null;
 }
@@ -24,7 +26,7 @@ export function fallSteps(graph: Graph, before: Results, after: Results): string
   return [changed("citation"), changed("claim"), ...changed("conclusion").map((id) => [id])].filter((s) => s.length > 0);
 }
 
-/** Null unless taking the retractions away would keep at least one fallen conclusion up. */
+/** Null unless the retractions move at least one claim or conclusion. */
 export function planFall(graph: Graph, after: Results): FallPlan | null {
   const retracted = graph.nodes.filter((n) => n.status === "retracted");
   if (retracted.length === 0) return null;
@@ -32,12 +34,15 @@ export function planFall(graph: Graph, after: Results): FallPlan | null {
   const results = computeStability(applyOverrides(before).graph);
   const conclusions = graph.nodes.filter((n) => n.layer === "conclusion");
   const fell = conclusions.filter((n) => after[n.id]?.state === "fallen" && results[n.id]?.state !== "fallen").length;
-  if (fell === 0) return null;
+  const steps = fallSteps(graph, results, after);
+  const above = new Set(graph.nodes.filter((n) => n.layer !== "citation").map((n) => n.id));
+  if (!steps.flat().some((id) => above.has(id))) return null;
   const notice = retracted.map((n) => (n.evidence as { notice_url?: unknown } | undefined)?.notice_url).find((u) => typeof u === "string");
   return {
     before: { graph: before, results },
-    steps: fallSteps(graph, results, after),
+    steps,
     conclusions: { fell, total: conclusions.length },
+    standing: fell === 0 ? conclusions.filter((n) => after[n.id]?.state === "stable").map((n) => n.id) : [],
     notice: (notice as string | undefined) ?? null,
   };
 }

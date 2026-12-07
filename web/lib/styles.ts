@@ -10,3 +10,6 @@ export const SPLIT = "grid gap-x-6 gap-y-4 md:grid-cols-[240px_minmax(0,1fr)]";
 /** A list separated by rules instead of boxed cards. */
 export const RULED = "m-0 list-none border-0 border-b border-solid border-line p-0";
 export const RULED_ITEM = "border-0 border-t border-solid border-line py-4";
+/** One entry of a list of results: a quiet panel that lights its edge under the pointer, and fades in once. */
+export const RESULT_ROW =
+  "row-in rounded-lg border border-solid border-line bg-panel/50 px-4 py-3.5 transition-colors hover:border-accent hover:bg-panel focus-within:border-accent";

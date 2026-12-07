@@ -172,6 +172,8 @@ input, textarea { padding: 6px 8px; }
   @keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
   .rise { animation: rise 0.7s cubic-bezier(0.16, 1, 0.3, 1) both; }
   .rise-late { animation-delay: 0.15s; }
+  /* Lists of results ease in, one after another. */
+  .row-in { animation: rise 0.4s cubic-bezier(0.16, 1, 0.3, 1) both; }
   /* The results figure: each marked square swells once, in turn, so the eye counts them. */
   @keyframes mark { 50% { transform: scale(1.7); } }
   [data-play] .dot-mark { animation: mark 0.5s cubic-bezier(0.23, 1, 0.32, 1); }
