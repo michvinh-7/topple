@@ -6,7 +6,7 @@ import { computeStability } from "@topple/core/src/stability";
 import type { State } from "@topple/core/src/types";
 
 import type { ClaimResult, ClaimVerdict } from "./api";
-import { pct, sourcesOf, VERDICT_LABEL } from "./render";
+import { EDGE_LABEL, pct, sourcesOf, STATUS_LABEL, VERDICT_LABEL, type SourceView } from "./render";
 
 /** Same mapping as the server's claims.VERDICT_BY_STATE. */
 export function verdictFor(state: State): ClaimVerdict {
@@ -26,9 +26,39 @@ export interface BlockView {
   role?: "central" | "context";
 }
 
+/** What a source block shows: what the source does for this claim, never the source's own health score
+ * (a sound paper that settles nothing used to read "100%"). */
+export interface Says {
+  says: string;
+  look: State;
+  about: string;
+}
+
+const BY_VERDICT: Record<string, [string, State]> = {
+  supported: ["supports", "stable"],
+  partly: ["partly", "wobbling"],
+  contradicted: ["contradicts", "fallen"],
+  cant_verify: ["unclear", "unscored"],
+};
+
+// A problem with the paper itself matters more than what its abstract says.
+const BY_STATUS: Record<string, [string, State] | undefined> = {
+  retracted: ["retracted", "fallen"],
+  not_found: ["not found", "fallen"],
+  unresolved: ["not looked up", "unscored"],
+  concern: ["concern", "wobbling"],
+};
+
+function saysOf(s: SourceView): Says {
+  const verdict = s.edge.verdict ?? "cant_verify";
+  const bad = BY_STATUS[s.node.status ?? ""];
+  const [says, look] = bad ?? BY_VERDICT[verdict];
+  return { says, look, about: bad ? STATUS_LABEL[s.node.status!] : EDGE_LABEL[verdict] };
+}
+
 export interface TowerView {
   claim: BlockView & { verdict: ClaimVerdict };
-  sources: BlockView[];
+  sources: (BlockView & Says)[];
   /** One sentence on what the pulls did, or null with nothing pulled. */
   whatIf: string | null;
 }
@@ -49,7 +79,7 @@ export function towerView(claim: ClaimResult, pulled: ReadonlySet<string>): Towe
     claim: { id: claim.id, label: claim.text, state: top.state, score: top.score, pulled: false, verdict },
     sources: sources.map((s) => ({
       id: s.node.id, label: s.node.label || s.node.id, state: res[s.node.id].state, score: res[s.node.id].score,
-      pulled: pulled.has(s.node.id), origin: s.origin, role: s.edge.role,
+      pulled: pulled.has(s.node.id), origin: s.origin, role: s.edge.role, ...saysOf(s),
     })),
     whatIf,
   };
@@ -91,11 +121,11 @@ export function renderTower(
   for (const s of view.sources) {
     const b = doc.createElement("button");
     b.type = "button";
-    b.className = `block source-block state-${s.state}${s.pulled ? " pulled" : ""} role-${s.role}`;
+    b.className = `block source-block state-${s.look}${s.pulled ? " pulled" : ""} role-${s.role}`;
     b.dataset.sourceId = s.id;
     b.setAttribute("aria-pressed", String(s.pulled));
-    b.title = `${s.pulled ? "Put back" : "Pull out"} ${s.label} (${s.role === "central" ? "the claim rests on it" : "background evidence"})`;
-    b.append(div("block-label", s.label), div("block-score", s.pulled ? "pulled" : pct(s.score)));
+    b.title = `${s.pulled ? "Put back" : "Pull out"} ${s.label}. ${s.about} (${s.role === "central" ? "the claim rests on it" : "background evidence"})`;
+    b.append(div("block-label", s.label), div("block-score", s.pulled ? "pulled" : s.says));
     b.addEventListener("click", () => onToggle(s.id));
     row.append(b);
   }

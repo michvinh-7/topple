@@ -90,3 +90,49 @@ describe("renderTower", () => {
     expect(root.querySelectorAll(".tower .claim-block")).toHaveLength(2);
   });
 });
+
+// A source block says what the source does for the claim. Its own health ("100%": published, not retracted)
+// read as "this study fully backs it", even for a paper that settles nothing.
+describe("source blocks", () => {
+  const draw = (claim: ReturnType<typeof namedClaim>, pulled = new Set<string>()) => {
+    const host = document.createElement("div");
+    renderTower(host, claim, pulled, () => {});
+    return [...host.querySelectorAll<HTMLElement>(".source-block")].map((b) => ({
+      says: b.querySelector(".block-score")!.textContent,
+      state: [...b.classList].find((c) => c.startsWith("state-")),
+      title: b.title,
+    }));
+  };
+  const withSource = (verdict: string, status = "ok") => {
+    const claim = structuredClone(namedClaim());
+    claim.graph.edges[0].verdict = verdict as never;
+    claim.graph.nodes.find((n) => n.id === "c1n1")!.status = status as never;
+    return draw(claim)[0];
+  };
+
+  it.each([
+    ["supported", "supports", "state-stable"],
+    ["partly", "partly", "state-wobbling"],
+    ["contradicted", "contradicts", "state-fallen"],
+    ["cant_verify", "unclear", "state-unscored"],
+  ])("a %s source reads %s, not a percentage", (verdict, says, state) => {
+    expect(withSource(verdict)).toMatchObject({ says, state });
+  });
+
+  it.each([
+    ["retracted", "retracted", "state-fallen"],
+    ["not_found", "not found", "state-fallen"],
+    ["unresolved", "not looked up", "state-unscored"],
+    ["concern", "concern", "state-wobbling"],
+  ])("a %s source says so, whatever the grade", (status, says, state) => {
+    expect(withSource("supported", status)).toMatchObject({ says, state });
+  });
+
+  it("keeps the full wording in the tooltip", () => {
+    expect(withSource("cant_verify").title).toContain("Doesn't settle it");
+  });
+
+  it("still says pulled once pulled", () => {
+    expect(draw(namedClaim(), new Set(["c1n1"]))[0].says).toBe("pulled");
+  });
+});

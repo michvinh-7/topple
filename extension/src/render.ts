@@ -23,7 +23,7 @@ export const VERDICT_HINT: Record<ClaimVerdict, string> = {
 
 const VERDICTS: ClaimVerdict[] = ["supported", "shaky", "unsupported", "unverified"];
 
-const EDGE_LABEL: Record<string, string> = {
+export const EDGE_LABEL: Record<string, string> = {
   supported: "Supports the claim",
   partly: "Partly supports it",
   contradicted: "Contradicts it",
