@@ -71,20 +71,22 @@ Tests passing on 5 Dec: core 99 · pipeline 1086 (4 skipped) · core-ts 45 · we
 
 ### Retraction and fabrication checks
 
-435 references, run on 5 Dec 2026 ([report](eval/results.md)). These checks look records up in registries and use no model.
+1,315 references in two sets: 435 run on 5 Dec 2026 ([report](eval/results.md)) and 880 new ones run on 6 Dec ([report](eval/results-citations-fresh.md)). These checks look records up in registries and use no model.
 
 | Check | Result |
 |---|---|
-| Retracted papers caught | 197/197 |
-| Clean control papers wrongly flagged as retracted | 0/228 |
-| Fabricated references caught (reported not found) | 10/10 |
-| Real references wrongly reported not found | 0/425 |
+| Retracted papers caught | 597/597 |
+| Clean control papers wrongly flagged as retracted | 0/625 (see below) |
+| Fabricated references caught (reported not found) | 91/91 |
+| Real references wrongly reported not found | 0/1,224 |
 
 **Limits:**
 - The retracted labels come from Crossref's retraction records, which Topple also reads. This shows the check works end to end against those records, not that it finds retractions nobody recorded.
-- Only 10 fabricated references were tested, from a fixed list.
-- About 24 of the 435 rows were checked by hand.
-- At 95% confidence: at least 98% of retractions caught, at most 1.7% of clean papers falsely flagged, and at most 0.9% of real references wrongly reported not found.
+- 627 papers were labelled clean and 2 were flagged as retracted ([10.2147/ijn.s129274](https://doi.org/10.2147/ijn.s129274), [10.3727/096504017x15024946480113](https://doi.org/10.3727/096504017x15024946480113)). Both have publisher retraction notices that Crossref did not link; Topple caught them through OpenAlex. The labels were wrong, so both are left out of the clean count. The second report shows the raw 2/399.
+- The same gap means other clean-labelled papers could be retracted without either source knowing.
+- The fabricated references are ours: 10 from a fixed list and 81 written by Claude, each kept only if the registries did not know it. This checks consistency; it is not a rate for any AI-invented citation.
+- About 24 of the 1,315 rows were checked by hand, plus the 2 flagged ones.
+- At 95% confidence: at least 99% of retractions caught, at most 0.7% of clean papers falsely flagged, and at most 0.4% of real references wrongly reported not found.
 
 ### Claim grading
 
