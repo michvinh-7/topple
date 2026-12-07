@@ -70,7 +70,7 @@ describe("the header", () => {
     expect(menu).toHaveAttribute("aria-expanded", "true");
     const list = document.getElementById("phone-menu")!;
     expect(within(list).getAllByRole("link").map((a) => a.textContent)).toEqual([
-      "Demo", "How it works", "Topple Live", "Trust", "About", "History", "Settings",
+      "Topple Live", "Trust", "About", "History", "Settings",
     ]);
     await userEvent.keyboard("{Escape}");
     expect(document.getElementById("phone-menu")).toBeNull();

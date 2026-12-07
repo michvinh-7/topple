@@ -39,9 +39,11 @@ export default function LiveShowcase() {
           <a href="#install" className={`${btnPrimary} w-full sm:w-auto`}>
             Install it
           </a>
-          <a href={LIVE_DECK_URL} className={`${btnSecondary} w-full sm:w-auto`}>
-            Read the pitch deck (PDF)
-          </a>
+          {LIVE_DECK_URL && (
+            <a href={LIVE_DECK_URL} className={`${btnSecondary} w-full sm:w-auto`}>
+              Read the pitch deck (PDF)
+            </a>
+          )}
         </div>
       </section>
 

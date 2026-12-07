@@ -4,8 +4,6 @@ import PhoneMenu from "./PhoneMenu";
 import { ThemeToggle } from "./ThemeToggle";
 
 const NAV = [
-  { href: "/#demo", label: "Demo" },
-  { href: "/#how", label: "How it works" },
   { href: "/live", label: "Topple Live" },
   { href: "/trust", label: "Trust" },
   { href: "/about", label: "About" },
@@ -37,10 +35,10 @@ export default function SiteHeader({ showCheck = true }: { showCheck?: boolean }
   const phoneLinks = [...(showCheck ? [{ href: "/check", label: "Check a paper" }] : []), ...NAV, ...MORE];
   return (
     <header className="flex items-center justify-between gap-3 border-0 border-b border-solid border-line py-3.5 sm:flex-wrap sm:gap-4">
-      <div className="flex items-center gap-3">
+      <Link href="/" className="flex min-h-11 items-center gap-3 text-ink no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
         <Mark />
         <span className="text-xl font-extrabold [font-stretch:118%]">{WORDMARK}</span>
-      </div>
+      </Link>
       <nav aria-label="Main" className="flex items-center gap-x-2 sm:flex-wrap sm:gap-x-7 sm:gap-y-2">
         {NAV.map((n) => (
           <a
@@ -51,19 +49,8 @@ export default function SiteHeader({ showCheck = true }: { showCheck?: boolean }
             {n.label}
           </a>
         ))}
-        <a
-          href="/history"
-          className="hidden min-h-11 items-center font-medium sm:inline-flex text-ink no-underline hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-        >
-          History
-        </a>
-        <a
-          href="/settings"
-          className="hidden min-h-11 items-center font-medium sm:inline-flex text-ink no-underline hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-        >
-          Settings
-        </a>
-        <PhoneMenu links={phoneLinks} />
+        <PhoneMenu links={MORE} label="More" id="more-menu" className="max-sm:hidden" plain />
+        <PhoneMenu links={phoneLinks} label="Menu" id="phone-menu" className="sm:hidden" />
         <ThemeToggle />
         {/* Phones get it in the menu. */}
         {showCheck && (

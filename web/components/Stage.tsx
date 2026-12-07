@@ -46,13 +46,15 @@ export default function Stage({
   const finding = untouched ? headline : undefined;
   const why = webPagesNote(t);
   return (
-    <div className="stage-wrap flex flex-col">
-      {finding && (
-        <p className={`m-0 pb-4 font-semibold leading-snug text-ink ${compact ? "max-w-[26em] text-[clamp(22px,2.6vw,32px)] tracking-[-0.01em]" : "text-lg sm:text-xl"}`}>
-          {finding}
-        </p>
-      )}
-      {replay}
+    <div className={`stage-wrap flex flex-col ${compact ? "fit-screen" : ""}`}>
+      <div className={compact ? "flex flex-col gap-x-6 lg:min-h-16 lg:flex-row lg:items-center lg:justify-between" : "contents"}>
+        {finding && (
+          <p className={`m-0 font-semibold leading-snug text-ink ${compact ? "max-w-[27em] pb-2 text-[clamp(18px,1.7vw,22px)] tracking-[-0.01em]" : "pb-4 text-lg sm:text-xl"}`}>
+            {finding}
+          </p>
+        )}
+        {replay}
+      </div>
       {notice}
       <div className={`flex flex-col-reverse gap-x-4 gap-y-1 sm:flex-row sm:items-end sm:justify-between ${tabs ? "" : "pb-2"}`}>
         {tabs ?? <span />}

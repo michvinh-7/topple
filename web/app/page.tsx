@@ -45,7 +45,7 @@ export default async function Home() {
         <Hero />
       </div>
       {/* The stage is a full-width band: the tower is what the page is about. */}
-      <section id="demo" className="scroll-mt-6 border-0 border-y border-solid border-line bg-stage pb-4 pt-8">
+      <section id="demo" className="scroll-mt-6 border-0 border-y border-solid border-line bg-stage pb-4 pt-3">
         <div className={PAGE}>
           <Examples examples={EXAMPLES} />
           <p className="m-0 pt-4">
