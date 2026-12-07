@@ -20,6 +20,9 @@ export default function CheckPage() {
           <p className="rise rise-late m-0 mt-6 max-w-[32em] font-serif text-[clamp(17px,1.6vw,20px)] leading-[1.55] text-muted">
             Upload a PDF, or paste text, a DOI or a reference list. Topple builds the tower for it.
           </p>
+          <p className="m-0 mt-3 max-w-[40em] text-[15px] text-muted">
+            Works best on papers that cite journal articles. Web pages, and many books and reports, will show as grey.
+          </p>
         </section>
       </div>
       <section className="border-0 border-y border-solid border-line bg-stage py-14 md:py-16">

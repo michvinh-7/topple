@@ -6,7 +6,7 @@
 
 **Live site:** [topple-topaz.vercel.app](https://topple-topaz.vercel.app) · [what you can and can't trust](https://topple-topaz.vercel.app/trust)
 
-It works on research papers. Sources are looked up in research databases, so web pages cited as sources are not checked.
+It works on research papers. Sources are looked up in research databases, so web pages cited as sources are not checked automatically. A reader can paste a passage from one to check a claim against that text.
 
 Topple turns a research paper into a tower: its cited sources at the bottom, the claims that cite them in the middle, and the paper's conclusions on top. It checks every source (does it exist, has it been retracted or corrected, does it actually say what the claim says it does) and passes the damage upward. Pull out a weak source and you see exactly which conclusions wobble or fall.
 

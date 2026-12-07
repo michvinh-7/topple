@@ -5,9 +5,9 @@ export const LEGEND_STATES: { label: string; bg: string; dashed?: boolean }[] = 
   { label: "Dashed: retraction not checked", bg: "var(--block-holds)", dashed: true },
   { label: "Wobbling", bg: "var(--block-wobbling)" },
   { label: "Magnifier: read the sources together", bg: "var(--block-wobbling)" },
-  { label: "Fallen or retracted", bg: "var(--block-fallen)" },
+  { label: "Fallen, retracted or not found", bg: "var(--block-fallen)" },
   { label: "Couldn't verify", bg: "var(--block-unverified)" },
-  { label: "Not found", bg: hatch },
+  { label: "Not checked or not scored", bg: hatch },
   { label: "The paper's own data", bg: "var(--block-own)" },
 ];
 
