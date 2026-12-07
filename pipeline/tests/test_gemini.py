@@ -3,7 +3,7 @@ import json
 import httpx
 import pytest
 
-from topple_pipeline import http
+from topple_pipeline import extract, http
 from topple_pipeline.claude import ClaudeError, SpendMeter
 from topple_pipeline.gemini import GeminiClient, to_gemini_schema
 from topple_pipeline.store import Store
@@ -41,6 +41,12 @@ def test_schema_drops_keywords_gemini_rejects():
     out = to_gemini_schema(TOOL["input_schema"])
     assert "additionalProperties" not in json.dumps(out)
     assert out["properties"]["x"]["items"]["properties"]["y"] == {"type": "string"}
+
+
+def test_a_field_named_like_a_keyword_is_kept():
+    out = to_gemini_schema(extract.TOOL["input_schema"])
+    assert out["properties"]["title"]["type"] == "string"
+    assert out["properties"]["references"]["items"]["properties"]["title"] == {"type": "string"}
 
 
 async def test_request_shape_key_in_header_and_result(store):
