@@ -1,5 +1,6 @@
 import { applyOverrides, GraphError, OverrideError, type Graph, type Override } from "@topple/core";
 import schema from "../../contract/graph.schema.json" with { type: "json" };
+import { withoutReaderLinks } from "./readerLink";
 
 export const ADJUST_MODEL = "claude-sonnet-5-5";
 // Adaptive thinking counts toward max_tokens on this model, so leave headroom beyond the patch itself.
@@ -62,7 +63,7 @@ export function buildAdjustRequest(graph: Graph, instruction: string): object {
       {
         role: "user",
         // "<" is escaped in both blocks so paper text or the instruction cannot close or forge a tag.
-        content: `<graph>${JSON.stringify(graph).replace(/</g, "\\u003c")}</graph>\n<instruction>${instruction.replace(/</g, "&lt;")}</instruction>`,
+        content: `<graph>${JSON.stringify(withoutReaderLinks(graph)).replace(/</g, "\\u003c")}</graph>\n<instruction>${instruction.replace(/</g, "&lt;")}</instruction>`,
       },
     ],
     tools: [TOOL],

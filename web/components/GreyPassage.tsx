@@ -2,7 +2,7 @@
 
 import { useId, useState } from "react";
 import type { Override } from "@topple/core";
-import { GREEN_WARNING, greyOps, suggestion, type GreyAction } from "../lib/greyPassage";
+import { GREEN_WARNING, greyOps, linkFrom, suggestion, type GreyAction } from "../lib/greyPassage";
 import { checkPassage, type PassageResult } from "../lib/passage";
 import { VERDICT_WORDS } from "../lib/verdictWords";
 import { Button } from "./ui/button";
@@ -34,6 +34,7 @@ export default function GreyPassage({ apiUrl, id, claims, onApply, onPull }: Gre
   const [open, setOpen] = useState(false);
   const [claimId, setClaimId] = useState(claims[0]?.id ?? "");
   const [passage, setPassage] = useState("");
+  const [link, setLink] = useState("");
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<PassageResult | null>(null);
   const [applied, setApplied] = useState<GreyAction | null>(null);
@@ -41,10 +42,13 @@ export default function GreyPassage({ apiUrl, id, claims, onApply, onPull }: Gre
   const field = useId();
   const pick = useId();
   const claim = claims.find((c) => c.id === claimId) ?? claims[0];
+  const url = linkFrom(link);
+  const badLink = link.trim() !== "" && url === null;
 
   const reset = () => {
     setOpen(false);
     setPassage("");
+    setLink("");
     setResult(null);
     setApplied(null);
     setError(null);
@@ -68,7 +72,7 @@ export default function GreyPassage({ apiUrl, id, claims, onApply, onPull }: Gre
   function choose(action: GreyAction) {
     if (!result) return;
     if (action === "remove") onPull(id);
-    else if (claim) onApply(greyOps(id, claim.id, action, result));
+    else if (claim) onApply(greyOps(id, claim.id, action, result, url));
     setApplied(action);
   }
 
@@ -81,7 +85,7 @@ export default function GreyPassage({ apiUrl, id, claims, onApply, onPull }: Gre
       <Button
         key={action}
         variant={action === suggested ? "primary" : "secondary"}
-        disabled={applied !== null}
+        disabled={applied !== null || (badLink && action !== "remove")}
         onClick={() => choose(action)}
         aria-describedby={action === "green" ? `${field}-warn` : undefined}
       >
@@ -122,6 +126,23 @@ export default function GreyPassage({ apiUrl, id, claims, onApply, onPull }: Gre
         </>
       )}
       {claims.length === 1 && <p className="m-0 text-muted">Checked against the claim this source backs: “{claim.text.length > 160 ? `${claim.text.slice(0, 160)}…` : claim.text}”</p>}
+      <label htmlFor={`${field}-link`} className="font-semibold">Link to the page (optional)</label>
+      <input
+        id={`${field}-link`}
+        type="url"
+        inputMode="url"
+        value={link}
+        onChange={(e) => {
+          setLink(e.target.value);
+          setApplied(null);
+        }}
+        aria-invalid={badLink}
+        aria-describedby={`${field}-link-note`}
+        className="box-border w-full rounded-md border border-solid border-line bg-panel p-2 text-ink"
+      />
+      <p id={`${field}-link-note`} className={`m-0 ${badLink ? "text-danger" : "text-muted"}`}>
+        {badLink ? "Use a web address that starts with http:// or https://." : "Add it so others can check the passage. Saved only if you turn the source green or yellow. Topple doesn't open it or send it to the AI model."}
+      </p>
       <label htmlFor={field} className="font-semibold">Paste a passage from this source</label>
       <textarea
         id={field}
@@ -137,7 +158,7 @@ export default function GreyPassage({ apiUrl, id, claims, onApply, onPull }: Gre
       />
       <p className="m-0 text-muted">The claim and your passage are sent to the AI model. Topple can&apos;t confirm the text comes from this source.</p>
       <div className="flex flex-wrap gap-2">
-        <Button variant="primary" disabled={busy || passage.trim() === ""} onClick={check}>
+        <Button variant="primary" disabled={busy || badLink || passage.trim() === ""} onClick={check}>
           {busy ? "Checking…" : "Check"}
         </Button>
         <Button onClick={reset}>Cancel</Button>
