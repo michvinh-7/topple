@@ -1,6 +1,7 @@
 "use client";
 
 import type { BlockResult, GraphNode } from "@topple/core";
+import { useEffect, useRef } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import type { BlockBox } from "../lib/layout";
 import { inkFor, stateStyle } from "../lib/style";
@@ -14,6 +15,8 @@ const PAD = 8;
 const GLYPH_RESERVE = 16; // room kept free at the right edge for the status glyph
 const DOTS_RESERVE = 17; // room before the label's right edge for the "…" dots
 const AUTHOR_YEAR = /^(.+?) ((?:19|20)\d\d[a-z]?)$/;
+/** How long a click waits for a second one before it opens the block. */
+export const DOUBLE_CLICK_MS = 300;
 
 /** Does `text` need more than `w` px of label room (approximate glyph widths)? Then it is clipped and shows a "…" cue. */
 function overflows(text: string, w: number): boolean {
@@ -86,6 +89,19 @@ export default function Block({
         }
       : { rotate: 0, x: 0, y: m.slideY, opacity: 1, transition: { duration: 0.6 } };
   const pullable = layer !== "conclusion";
+  // A double-click pulls and a single click opens, so a click on a pullable block waits to see which it was.
+  const waiting = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const select = useRef(onSelect);
+  useEffect(() => {
+    select.current = onSelect;
+  });
+  useEffect(() => () => clearTimeout(waiting.current), []);
+  const click = (e: { detail: number }) => {
+    clearTimeout(waiting.current);
+    // detail 0: not from a pointer (assistive technology), so no second click is coming.
+    if (!pullable || e.detail === 0) onSelect(id);
+    else if (e.detail === 1) waiting.current = setTimeout(() => select.current(id), DOUBLE_CLICK_MS);
+  };
 
   return (
     <g
@@ -98,8 +114,15 @@ export default function Block({
       aria-pressed={selected}
       opacity={style.opacity * (dimmed ? 0.3 : 1)}
       className="block"
-      onClick={() => onSelect(id)}
-      onDoubleClick={pullable ? () => onPull(id) : undefined}
+      onClick={click}
+      onDoubleClick={
+        pullable
+          ? () => {
+              clearTimeout(waiting.current);
+              onPull(id);
+            }
+          : undefined
+      }
       onKeyDown={(e) => {
         if (e.key === "Enter" || e.key === " ") {
           e.preventDefault();

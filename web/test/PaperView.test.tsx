@@ -13,6 +13,12 @@ const log = () => screen.getByRole("region", { name: "Override log" });
 const undo = () => screen.getByRole("button", { name: "Undo last change" });
 const block = (id: string) => document.querySelector(`svg g[data-id='${id}']`)!;
 
+/** A click on a source waits out a possible double-click before the card opens. */
+async function open(user: ReturnType<typeof userEvent.setup>, id: string) {
+  await user.click(block(id));
+  await screen.findByRole("dialog");
+}
+
 async function excludeCon1(user: ReturnType<typeof userEvent.setup>) {
   await user.click(block("con1"));
   await user.click(screen.getByRole("button", { name: "Exclude from scoring" }));
@@ -37,7 +43,7 @@ describe("PaperView layout", () => {
     const user = userEvent.setup();
     const { emit } = liveView();
     emit({ type: "graph", graph: demo });
-    await user.click(block("ref2"));
+    await open(user, "ref2");
     const row = document.querySelector(".paper-main")!;
     expect(row).not.toBeNull();
     // The block card is a sheet now (rendered in a portal), so the row holds the stage alone.
@@ -94,7 +100,7 @@ describe("PaperView errors", () => {
     emit({ type: "graph", graph: demo });
     emit({ type: "graph", graph: broken });
     expect(errorAlerts()).toHaveLength(1);
-    await user.click(block("ref2"));
+    await open(user, "ref2");
     expect(screen.getByRole("dialog", { name: "Block details" })).toBeInTheDocument();
     expect(errorAlerts()).toHaveLength(1);
     await user.click(screen.getByRole("button", { name: "Close" }));
@@ -174,7 +180,7 @@ describe("PaperView pull moment", () => {
     const user = userEvent.setup();
     render(<PaperView graph={demo} />);
     expect(screen.queryByText(/what-if/)).toBeNull();
-    await user.click(block("ref3"));
+    await open(user, "ref3");
     await user.click(screen.getByRole("button", { name: "Pull" }));
     expect(screen.getByText(/rested on Ref 3 alone, so it falls/)).toBeInTheDocument();
     expect(screen.getByText("This is a what-if. The paper is unchanged.")).toBeInTheDocument();
