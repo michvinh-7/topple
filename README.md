@@ -4,15 +4,29 @@
 
 **Pull a bad source. Watch what falls.**
 
-**Live site:** [topple-topaz.vercel.app](https://topple-topaz.vercel.app) · [what you can and can't trust](https://topple-topaz.vercel.app/evidence)
+**[Try it live](https://topple-live.vercel.app)** · [Topple Live, the Chrome extension](https://topple-live.vercel.app/live) · [What you can and can't trust](https://topple-live.vercel.app/evidence)
 
-It works on research papers. Sources are looked up in research databases, so web pages cited as sources are not checked automatically. A reader can paste a passage from one to check a claim against that text.
+![The example tower after a retraction: two retracted sources take down three claims and all three conclusions.](docs/images/tower-after-retraction.png)
 
-Topple turns a research paper into a tower: its cited sources at the bottom, the claims that cite them in the middle, and the paper's conclusions on top. It checks every source (does it exist, has it been retracted or corrected, does it actually say what the claim says it does) and passes the damage upward. Pull out a weak source and you see exactly which conclusions wobble or fall.
+## The problem
 
-Scores test the paper's **sources**, not its own experiments.
+A paper's conclusions, or a chatbot's answer, can rest on a source that was retracted, does not exist, or does not say what it is cited for. Checking that by hand means opening every reference. Topple is for students, researchers and anyone who needs to know whether a cited claim holds up before relying on it.
 
-Built for SlayHacks 2026 (submissions due Mon 7 Dec 2026, 5:00 pm EST).
+- **Check a paper:** Topple turns it into a tower, with cited sources at the bottom, the claims that cite them in the middle and the paper's conclusions on top. It checks every source (does it exist, has it been retracted or corrected, does it say what the claim says it does) and passes the damage upward. Pull out a weak source and you see which conclusions wobble or fall.
+- **Check what you are reading:** [Topple Live](#topple-live) does the same for text you select on any page, such as a ChatGPT answer or your own draft.
+
+Scores test the **sources**, not a paper's own experiments. Sources are looked up in research databases, so web pages cited as sources are not checked automatically; you can paste a passage from one to check a claim against that text.
+
+## Try it in a minute
+
+1. Open [topple-live.vercel.app](https://topple-live.vercel.app). No account or key is needed.
+2. Press **Apply the retraction** and watch a real paper's conclusions fall.
+3. Click any block to read the evidence behind it.
+4. Press **Check a paper** to run your own: a PDF, pasted text, a DOI or a reference list.
+
+The server sleeps when unused, so the first live check can take up to half a minute longer.
+
+Built for SlayHacks 2026.
 
 ---
 
@@ -44,6 +58,27 @@ Built for SlayHacks 2026 (submissions due Mon 7 Dec 2026, 5:00 pm EST).
 - A whole-paper check grades from abstracts. On a link that can't be verified you can ask again: Topple reads the closest paragraphs of the article if it is in Europe PMC's open-access set, or checks a passage you paste. Either way a verdict needs a word-for-word quote, and nothing changes unless you apply it.
 - Paper text is treated as data, never instructions, and hidden text is flagged on the paper's foundation slab.
 
+## How AI is used, and where it is not
+
+| Claude does | Fixed code and databases do |
+|---|---|
+| Read a paper and pick out its references, claims and conclusions | Say whether a source exists or has been retracted (OpenAlex, Crossref, PubMed, Retraction Watch data) |
+| Grade whether an abstract or passage supports a claim, with a quote | Reject a verdict whose quote is not in the source word for word |
+| Pick out claims in selected text and write the search query (Topple Live) | Compute every score, with the same weakest-link rule in Python and TypeScript |
+| Reply when you argue a verdict, and propose changes you ask for | Apply a change only after you accept it |
+
+The site and extension use `claude-sonnet-5-5` by default. You can use your own Anthropic or Gemini key; the Gemini path is tested against a mocked API, not a live key.
+
+**Responsible use**
+- Claude never sets a score; only you can pin one, with a reason.
+- Paper and page text is treated as data, never instructions, and hidden text in a PDF is flagged.
+- What can't be checked is shown as unchecked, not as passed or failed.
+- Uploaded PDFs and pasted text are not listed in the public library. Text you check is sent to the Topple server and to the model provider.
+- A daily spend cap and per-visitor limits protect the public server.
+- The error rates, including the ones that are not flattering, are under [Evaluation](#evaluation).
+
+## More you can do
+
 **Reference list only:** paste a bibliography or BibTeX instead of a paper to check that each source exists and hasn't been retracted, without reading any claims.
 
 **Argue this:** on any source with a DOI, the Argue this button lets you say what you think the abstract says. Topple reads it again with your reasoning and replies. The verdict moves only if a sentence of the source backs it, so insisting alone changes nothing. It costs one model call and shares the hourly re-check limit.
@@ -52,20 +87,36 @@ Built for SlayHacks 2026 (submissions due Mon 7 Dec 2026, 5:00 pm EST).
 
 You can step in when the machine is wrong: change a verdict, flip a source between central and context, pin a score with a reason, reclassify a claim, or type an instruction and let **Ask Claude to adjust** propose a change you preview before accepting. Every change is logged in the report.
 
-## Status (5 Dec 2026)
+## Topple Live
+
+A Chrome extension, built by Kishan Rishik Kota. Select text on any page, right-click and choose **Check claims with Topple**, or paste it into the side panel.
+
+- Each claim is marked supported, shaky, unsupported or couldn't verify, with the deciding quote and a small tower you can pull apart.
+- No citation in the text? Topple searches OpenAlex for related papers and says that it found them itself.
+- A figure that none of the backing abstracts contain is flagged.
+- Claims are highlighted on the page, and the last 20 checks are kept in your browser.
+
+**Install:** download [`topple-live.zip`](https://topple-live.vercel.app/live/topple-live.zip), unzip it, open `chrome://extensions`, turn on **Developer mode**, click **Load unpacked** and pick the folder. Details in [`extension/README.md`](extension/README.md).
+
+**Measured** on 30 claims that each cite a DOI (5 Dec 2026): 21 of 30 verdicts matched the label, 1 of 17 claims not fully backed by their source was called supported, and none of 13 backed claims was called unsupported. The set is small and may overlap examples the grader was tuned on. **Claims with no citation have not been scored.** Up to 6 claims and 5,000 characters per check.
+
+<img src="web/public/live/pull-a-source.png" alt="A claim in the side panel with one source pulled out; the claim drops to unsupported." width="380">
+
+The picture shows the extension's built-in sample, whose papers and quotes are invented to show the layout.
+
+## Status (7 Dec 2026)
 
 | Part | State |
 |---|---|
 | **Core engine** (`core/`, `core-ts/`) | ✅ Done. Graph contract, weakest-link scoring, overrides, Markdown report. Python and TypeScript parity-tested on shared fixture towers. |
-| **Web app** (`web/`) | ✅ Done. Tower, evidence cards, pull/restore, overrides, Ask Claude to adjust, upload, live progress, full-text and pasted-passage checks, arguing a verdict, phone layout, bring-your-own-key settings, history, searchable library and trust page. |
+| **Web app** (`web/`) | ✅ Done. Tower, evidence cards, pull/restore, overrides, Ask Claude to adjust, upload, live progress, full-text and pasted-passage checks, arguing a verdict, phone layout, bring-your-own-key settings, history, searchable library and evidence page. |
 | **Pipeline service** (`pipeline/`) | ✅ Done. Parse, hidden-text scan, extraction, lookups (OpenAlex, Crossref, PubMed, Europe PMC), retraction checks, grading, runner, API, DOI input, spend cap, rate limits, `topple` CLI. |
-| **Topple Live** (`extension/`) | ✅ Chrome extension for checking claims in text you select. Load it unpacked; see [`extension/README.md`](extension/README.md). |
+| **Topple Live** (`extension/`) | ✅ Chrome extension for checking claims in text you select. Installed as an unpacked download; not on the Chrome Web Store. |
 | **Example papers** | ✅ The home page shows two real Topple runs (checked 5 Dec): in [one](https://doi.org/10.1186/s12967-023-04582-w) a retraction topples every conclusion; in [the other](https://doi.org/10.1371/journal.pone.0261980) a paper cites a retracted study only as background, so its conclusion holds. |
 | **Eval numbers** | ✅ Retraction and fabrication checks, and claim grading. See [Evaluation](#evaluation). Hidden-text detection is measured on 40 generated PDFs (17 of 19 planted flagged, 3 of 21 clean flagged) and checked against 65 real arXiv papers (1 false alarm). See `eval/README.md`. |
 | **Deployment** | ✅ Web on Vercel, API on Render. |
-| **Claude Skill** | ⏳ Not built. |
 
-Tests passing on 5 Dec: core 99 · pipeline 1086 (4 skipped) · core-ts 45 · web 388 · extension 77.
+Tests passing on 7 Dec: core 100 · pipeline 1192 (3 skipped) · core-ts 45 · web 570 · extension 105.
 
 ## Evaluation
 

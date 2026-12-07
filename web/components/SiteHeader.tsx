@@ -30,6 +30,9 @@ function Mark() {
   );
 }
 
+// Five tabs and the button only fit from lg up; between sm and lg the last two stay behind "More".
+const tab = "hidden min-h-11 items-center font-medium text-ink no-underline hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
+
 /** `showCheck` is off on the check page itself. */
 export default function SiteHeader({ showCheck = true }: { showCheck?: boolean }) {
   const phoneLinks = [...(showCheck ? [{ href: "/check", label: "Check a paper" }] : []), ...NAV, ...MORE];
@@ -41,15 +44,16 @@ export default function SiteHeader({ showCheck = true }: { showCheck?: boolean }
       </Link>
       <nav aria-label="Main" className="flex items-center gap-x-2 sm:flex-wrap sm:gap-x-4 sm:gap-y-2 md:gap-x-7">
         {NAV.map((n) => (
-          <a
-            key={n.href}
-            href={n.href}
-            className="hidden min-h-11 items-center font-medium sm:inline-flex text-ink no-underline hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-          >
+          <a key={n.href} href={n.href} className={`${tab} sm:inline-flex`}>
             {n.label}
           </a>
         ))}
-        <PhoneMenu links={MORE} label="More" id="more-menu" className="max-sm:hidden" plain />
+        {MORE.map((n) => (
+          <a key={n.href} href={n.href} className={`${tab} lg:inline-flex`}>
+            {n.label}
+          </a>
+        ))}
+        <PhoneMenu links={MORE} label="More" id="more-menu" className="max-sm:hidden lg:hidden" plain />
         <PhoneMenu links={phoneLinks} label="Menu" id="phone-menu" className="sm:hidden" />
         <ThemeToggle />
         {/* Phones get it in the menu. */}

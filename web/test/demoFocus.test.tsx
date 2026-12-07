@@ -64,13 +64,16 @@ describe("the fall shows its cause", () => {
 });
 
 describe("a shorter header", () => {
-  test("keeps three page links; History and Settings sit behind More", () => {
+  test("History and Settings are tabs in the bar on wide screens, with More only where five tabs would not fit", () => {
     render(<SiteHeader />);
     const nav = screen.getByRole("navigation", { name: "Main" });
-    expect(within(nav).getAllByRole("link").map((a) => a.textContent)).toEqual(["Home", "Topple Live", "Evidence", "Check a paper"]);
-    press("More");
-    expect(within(nav).getByRole("link", { name: "History" })).toHaveAttribute("href", "/history");
-    expect(within(nav).getByRole("link", { name: "Settings" })).toHaveAttribute("href", "/settings");
+    expect(within(nav).getAllByRole("link").map((a) => a.textContent)).toEqual(["Home", "Topple Live", "Evidence", "History", "Settings", "Check a paper"]);
+    for (const [name, href] of [["History", "/history"], ["Settings", "/settings"]]) {
+      const tab = within(nav).getByRole("link", { name });
+      expect(tab).toHaveAttribute("href", href);
+      expect(tab).toHaveClass("hidden", "lg:inline-flex");
+    }
+    expect(screen.getByRole("button", { name: "More" }).parentElement).toHaveClass("max-sm:hidden", "lg:hidden");
   });
 
   test("the wordmark leads home, now that there is no Demo link", () => {
