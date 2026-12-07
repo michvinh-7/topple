@@ -1,0 +1,331 @@
+# Topple grader on SciFact
+
+- Date: 2026-12-07 00:40 UTC
+- Model (edge grading): claude-sonnet-5-5
+- Sample: 919 of 919 pairs from the train split, seed 0
+- Claims file SHA-256: f4c8fa82d8bd0653a9cc8d61a6ea48c25eacea64e90af5dbf390ebb1b74372f0
+- Spend (USD): $4.5910 (metered this run; cached items cost nothing)
+- Tool version: topple_pipeline 0.1.0 (eval format 1)
+- Measures grading only: each abstract is given to the grader directly, with no reference lookup.
+- Labels: SUPPORT = supported, CONTRADICT = contradicted, a cited abstract with no evidence = cant_verify. SciFact has no "partly" label, so a "partly" verdict is always a four-way miss.
+- SciFact is public and dates from 2020, so the model may have seen it in training.
+- Source: SciFact (Wadden et al., 2020), https://github.com/allenai/scifact
+
+## Edges (claim to cited abstract)
+
+919 items: 919 evaluated, 0 errored
+
+- Edge accuracy: 638/919 = 69.4%
+- False-Supported rate: 9/549 = 1.6% (labelled not supported but graded supported / all labelled not supported)
+- Of the scored edges, grading unavailable: 0; DOI not resolvable: 0; abstract lookup unavailable: 0 (scored as cant_verify, which is what a user would see; grading and lookup failures are not cached, so a rerun retries them)
+
+### Supported or needs review
+
+The same verdicts read two ways: "supported" passes a citation; every other verdict flags it for a look.
+
+- Two-way accuracy: 748/919 = 81.4%
+- Not fully supported, and flagged: 540/549 = 98.4%
+- Graded supported, and labelled supported: 208/217 = 95.9%
+- Labelled supported, but flagged anyway: 162/370 = 43.8%
+- Baseline, flagging everything: 549/919 = 59.7% (two-way accuracy with no grading at all)
+
+### Confusion matrix (rows = label, columns = predicted)
+
+| label \ predicted | supported | partly | contradicted | cant_verify |
+|---|---|---|---|---|
+| supported | 208 | 136 | 4 | 22 |
+| partly | 0 | 0 | 0 | 0 |
+| contradicted | 3 | 2 | 170 | 19 |
+| cant_verify | 6 | 55 | 34 | 260 |
+
+### Failures
+
+- `scifact claim 9, abstract 44265107` label supported, predicted partly: 32% of liver transplantation programs required patients to discontinue methadone treatment in 2001.
+- `scifact claim 12, abstract 33409100` label supported, predicted partly: 40mg/day dosage of folic acid and 2mg/day dosage of vitamin B12 does not affect chronic kidney disease (CKD) progression
+- `scifact claim 14, abstract 641786` label cant_verify, predicted partly: 5'-nucleotidase metabolizes 6MP.
+- `scifact claim 24, abstract 3471191` label cant_verify, predicted contradicted: 90% of patients with melanoma and an objective response to PD-1 blockade will experience a progression in their melanoma
+- `scifact claim 34, abstract 11705328` label supported, predicted partly: A deficiency of folate increases blood levels of homocysteine.
+- `scifact claim 41, abstract 18174210` label supported, predicted partly: A high microerythrocyte count protects against severe anemia in homozygous alpha (+)- thalassemia trait subjects.
+- `scifact claim 44, abstract 56893404` label supported, predicted cant_verify: A mutation in HNF4A leads to an increased risk of developing diabetes by the age of 14 years.
+- `scifact claim 47, abstract 26996935` label supported, predicted partly: A strong bias in the phage genome locations where the spacers were derived has been observed in many CRISPR subtypes tha
+- `scifact claim 55, abstract 49556906` label supported, predicted partly: AMP-activated protein kinase (AMPK) activation reduces inflammation-related fibrosis in the lungs.
+- `scifact claim 60, abstract 13901073` label cant_verify, predicted contradicted: ART has no effect on the infectiveness of HIV-positive people.
+- `scifact claim 61, abstract 13899137` label supported, predicted partly: ART substantially reduces infectiveness of HIV-positive people.
+- `scifact claim 71, abstract 1127562` label supported, predicted partly: Activation of the Rac1 homolog CED-10 kills viable cells in SRGP-1 mutant Caenorhabditis elegans.
+- `scifact claim 73, abstract 6076903` label cant_verify, predicted partly: Activator-inhibitor pairs are provided ventrally by Xrl-sizzled.
+- `scifact claim 79, abstract 5099266` label supported, predicted cant_verify: Active caspase-11 protein promotes pyroptosis.
+- `scifact claim 82, abstract 3619372` label cant_verify, predicted partly: Addition of BMP4, activin A, CHIR99021, and SU504 to reprogramming fibroblasts generates, expands and maintains cardiova
+- `scifact claim 89, abstract 7521113` label cant_verify, predicted partly: Adult tissue-resident macrophages stem from the embryonal yolk sac and fetal liver.
+- `scifact claim 89, abstract 22406695` label cant_verify, predicted partly: Adult tissue-resident macrophages stem from the embryonal yolk sac and fetal liver.
+- `scifact claim 90, abstract 22406695` label cant_verify, predicted partly: Adult tissue-resident macrophages stem from the embryonal yolk sac and fetal liver.
+- `scifact claim 93, abstract 2692522` label supported, predicted partly: Aggravated inflammation is dependent on NLRP3 inflammasome activation.
+- `scifact claim 96, abstract 14500725` label cant_verify, predicted contradicted: Algerian physicians constitue the largest component of sub-Saharan Africa-trained physicians in the United States.
+- `scifact claim 104, abstract 40164383` label contradicted, predicted cant_verify: Allogeneic mechanical circulatory support is not as effective as autologous mechanical circulatory support for treating 
+- `scifact claim 105, abstract 36606083` label contradicted, predicted supported: Alteration of origin firing causes changes in termination zones of Okazaki fragments.
+- `scifact claim 108, abstract 6191684` label supported, predicted partly: Amitriptyline is an effective treatment for chronic tension-type headaches.
+- `scifact claim 108, abstract 23865182` label supported, predicted contradicted: Amitriptyline is an effective treatment for chronic tension-type headaches.
+- `scifact claim 114, abstract 33872649` label supported, predicted partly: Anthrax spores are very difficult to dispose once they are dispersed.
+- `scifact claim 116, abstract 33872649` label supported, predicted partly: Anthrax spores remain deadly until affected areas are decontaminated.
+- `scifact claim 120, abstract 14606752` label supported, predicted partly: Antidepressants reduce the severity of migraines.
+- `scifact claim 121, abstract 31460499` label supported, predicted partly: Antimicrobial agents are less effective due to the pressure of antimicrobial usage.
+- `scifact claim 144, abstract 10582939` label supported, predicted partly: Autologous transplantation of mesenchymal stem cells has better graft function than induction therapy with anti-interleu
+- `scifact claim 152, abstract 15488881` label supported, predicted partly: B cells go though plasmablast differentiation and antibody production by continuous expression of EBI2.
+- `scifact claim 153, abstract 4702639` label cant_verify, predicted contradicted: B3-Galectin decreases cell resistance to tyrosine kinase inhibitors (TKIs) by engaging the alternate KRAS-RalB signaling
+- `scifact claim 155, abstract 37549932` label supported, predicted partly: BCL-2 activation antagonizes the apoptotic effects of c-Myc.
+- `scifact claim 160, abstract 52874170` label supported, predicted cant_verify: Bacterial meningitis can be diagnosed on the basis of positive cerebrospinal fluid (CSF) cultures.
+- `scifact claim 164, abstract 5824985` label supported, predicted cant_verify: Bariatric surgery increases rates of colorectal cancer.
+- `scifact claim 165, abstract 5824985` label supported, predicted cant_verify: Bariatric surgery increases rates of postmenopausal breast cancer.
+- `scifact claim 167, abstract 18872233` label supported, predicted partly: Bariatric surgery leads to positive outcomes in mental health.
+- `scifact claim 169, abstract 5824985` label contradicted, predicted cant_verify: Bariatric surgery reduces postmenopausal breast cancer.
+- `scifact claim 172, abstract 12670680` label supported, predicted partly: Basophils promote disease development in patients with systemic lupus erythematosus (SLE).
+- `scifact claim 174, abstract 1710116` label cant_verify, predicted contradicted: Beta-band coherence is diminished for visible stimuli over invisible stimuli.
+- `scifact claim 175, abstract 1710116` label cant_verify, predicted supported: Beta-band coherence is enhanced for visible stimuli over invisible stimuli.
+- `scifact claim 181, abstract 16966326` label supported, predicted partly: Blocking the interaction between TDP-43 and respiratory complex I proteins ND3 and ND6 prevents TDP-43-induced neuronal 
+- `scifact claim 184, abstract 12827098` label supported, predicted partly: Bone marrow cells don't contribute to adult macrophage compartments.
+- `scifact claim 196, abstract 19313533` label supported, predicted partly: C2 works synergistically with A-769662 to activate dephosphorylated AMPK.
+- `scifact claim 200, abstract 18231807` label supported, predicted partly: CD28 initiates tonic signaling in conventional T cells, which causes an exhaustion phenotype and limited efficiency.
+- `scifact claim 241, abstract 10608822` label cant_verify, predicted partly: Cellular clocks are associated with mitosis timing in NIH 3T3 cells.
+- `scifact claim 242, abstract 10608822` label cant_verify, predicted contradicted: Cellular clocks are not predictive of mitosis timing in NIH 3T3 cells.
+- `scifact claim 245, abstract 3430789` label contradicted, predicted cant_verify: Charcoal is an effective treatment for acute paraquat poisoning.
+- `scifact claim 246, abstract 3430789` label supported, predicted cant_verify: Charcoal shows no benefit for acute paraquat poisoning.
+- `scifact claim 255, abstract 5850219` label cant_verify, predicted contradicted: Chlamydia trachomatis is most prevalent in the UK among individuals in their 50s and 60s.
+- `scifact claim 256, abstract 5850219` label supported, predicted partly: Chlamydia trachomatis is most prevalent in the UK among sexually-experienced individuals aged 16 to 24.
+- `scifact claim 258, abstract 22080671` label supported, predicted partly: Cholesterol loading induces KLF4 expression in VSMCs, resulting in the expression of pro-inflammatory cytokines.
+- `scifact claim 262, abstract 14610165` label cant_verify, predicted partly: Cis-acting lncRNAs control the expression of genes that are positioned in the vicinity of their transcription sites.
+- `scifact claim 263, abstract 30041340` label contradicted, predicted cant_verify: Citrullinated proteins externalized in neutrophil extracellular traps act indirectly to disrupt the inflammatory cycle.
+- `scifact claim 264, abstract 11328820` label supported, predicted partly: Citrullinated proteins externalized in neutrophil extracellular traps act indirectly to perpetuate the inflammatory cycl
+- `scifact claim 266, abstract 22405338` label supported, predicted partly: Cnn1 recruitment varies with cell cycle timing.
+- `scifact claim 272, abstract 11614737` label supported, predicted partly: Combination nicotine replacement therapies with varenicline or bupropion are more effective after 12 weeks of reatment c
+- `scifact claim 316, abstract 712078` label cant_verify, predicted partly: Decreased conversion of PGE 2 to PPARy ligand 15-ket-PGE 2 causes accumulation of PGE.
+- `scifact claim 325, abstract 40349336` label cant_verify, predicted contradicted: Deletion of ATM and Rad3 related protein is not predictive of acute tissue loss.
+- `scifact claim 326, abstract 40349336` label cant_verify, predicted supported: Deletion of ATM and Rad3 related protein leads to acute tissue loss.
+- `scifact claim 331, abstract 9505448` label contradicted, predicted supported: Deltex interacts with eIF3. There is no known interaction between Deltex and elF3
+- `scifact claim 334, abstract 25079962` label supported, predicted partly: Depletion of nitric oxide is responsible for vasospasm.
+- `scifact claim 335, abstract 1780819` label supported, predicted partly: Deregulation of HAND2 is a crucial step in endometrial carcinogenesis in mice.
+- `scifact claim 342, abstract 5884524` label contradicted, predicted cant_verify: Diabetic patients with acute coronary syndrome experience decreased short-term and long-term risk for bleeding events.
+- `scifact claim 345, abstract 4394817` label cant_verify, predicted partly: Differentiated E2f-1, -2, -3 TKO cells in the intestine do not exhibit apoptosis.
+- `scifact claim 347, abstract 11902109` label supported, predicted partly: Differentiation of progenitor cells to myeloid cells is skewed when insulin signaling is suppressed.
+- `scifact claim 352, abstract 14658685` label cant_verify, predicted partly: Distant CREs are less conserved among species.
+- `scifact claim 355, abstract 12800122` label supported, predicted partly: Drosophila supracellular actomyosin structures are found at boundaries in wing imaginal discs.
+- `scifact claim 355, abstract 38380061` label supported, predicted partly: Drosophila supracellular actomyosin structures are found at boundaries in wing imaginal discs.
+- `scifact claim 361, abstract 38587347` label cant_verify, predicted partly: During the primary early antibody response activated B cells migrate toward the inner-and outer follicular areas where o
+- `scifact claim 365, abstract 600437` label cant_verify, predicted partly: ER-localized phosphatase Sac1 processes PI4P through coordination with OSBP and the endosome-localized protein sorting n
+- `scifact claim 366, abstract 13956305` label supported, predicted partly: ERAP1 SNPs are epistatic to HLA alleles for ankylosing spondylitis.
+- `scifact claim 367, abstract 27099731` label supported, predicted partly: Early patent ductus ateriosus (PDA) screening decreases in-hospital mortality.
+- `scifact claim 369, abstract 6826100` label supported, predicted partly: Ectopic expression of Sall4, Nanog, Esrrb, and Lin28 generates induced pluripotent stem cells from mouse embryonic fibro
+- `scifact claim 372, abstract 24922825` label supported, predicted partly: Eilat virus (EILV) produced in mosquitos elicits rapid and long-lasting neutralizing antibodies in nonhuman primates.
+- `scifact claim 376, abstract 22401061` label cant_verify, predicted partly: Eliminating the last sporadic cases of malaria requires considerable funding.
+- `scifact claim 378, abstract 11886686` label supported, predicted partly: Energy balance requires hypothalamic glutamate neurotransmission.
+- `scifact claim 378, abstract 17150648` label supported, predicted cant_verify: Energy balance requires hypothalamic glutamate neurotransmission.
+- `scifact claim 378, abstract 25007443` label cant_verify, predicted partly: Energy balance requires hypothalamic glutamate neurotransmission.
+- `scifact claim 381, abstract 18340282` label supported, predicted partly: Environmental factors can influence the development of breast cancer.
+- `scifact claim 382, abstract 11659421` label supported, predicted cant_verify: Environmentally-induced senescence is mimicked in disease modeling by adding specific molecules to the culture system.
+- `scifact claim 383, abstract 13770184` label cant_verify, predicted partly: Epidemiological disease burden from noncommunicable diseases is more prevalent in high economic settings.
+- `scifact claim 394, abstract 11360768` label supported, predicted partly: Excess gestational weight gain is associated with obesity-related pregnancy outcomes.
+- `scifact claim 397, abstract 1456068` label supported, predicted partly: Exercise reduces cancer mortality rates among Chinese citizens.
+- `scifact claim 413, abstract 6309659` label contradicted, predicted cant_verify: Female carriers of the Apolipoprotein E4 (APOE4) allele have decreased risk for dementia.
+- `scifact claim 414, abstract 6309659` label supported, predicted cant_verify: Female carriers of the Apolipoprotein E4 (APOE4) allele have increased risk for Alzheimer's disease.
+- `scifact claim 416, abstract 6309659` label supported, predicted cant_verify: Female carriers of the Apolipoprotein E4 (APOE4) allele have longer lifetime exposure to estrogen due to an increased re
+- `scifact claim 417, abstract 6309659` label contradicted, predicted cant_verify: Female carriers of the Apolipoprotein E4 (APOE4) allele have shorter lifetime exposure to estrogen due to a decreased re
+- `scifact claim 430, abstract 28937856` label contradicted, predicted cant_verify: FoxO3a activation in neuronal death is inhibited by reactive oxygen species (ROS).
+- `scifact claim 441, abstract 2014909` label supported, predicted partly: G-CSF increases the expansion and infiltration of MDSCs into tumors.
+- `scifact claim 445, abstract 10165258` label supported, predicted partly: GATA3 regulates self-renewal capacity in bone marrow hematopoietic stem cells.
+- `scifact claim 455, abstract 12643937` label supported, predicted partly: Genes involved in pre-mRNA splicing have a significant impact on genome stability.
+- `scifact claim 463, abstract 19736671` label supported, predicted cant_verify: Genomic aberrations of metastases provide information for targeted therapy.
+- `scifact claim 466, abstract 22544171` label contradicted, predicted cant_verify: Genomic sequences involved in alternative splicing responsible for Hutchinson-Gilford progeria syndrome (HGPS) are abund
+- `scifact claim 472, abstract 4414481` label cant_verify, predicted contradicted: Glucose restriction to 0.05% reduces RLS (replicative life span) by 20-40% in S. cerevisiae.
+- `scifact claim 472, abstract 7185591` label cant_verify, predicted contradicted: Glucose restriction to 0.05% reduces RLS (replicative life span) by 20-40% in S. cerevisiae.
+- `scifact claim 472, abstract 26330861` label cant_verify, predicted contradicted: Glucose restriction to 0.05% reduces RLS (replicative life span) by 20-40% in S. cerevisiae.
+- `scifact claim 482, abstract 10991183` label supported, predicted partly: Guanine nucleotide exchange factors (GEFs) mediate RhoA activation in response to tensional forces on fibronectin-bindin
+- `scifact claim 483, abstract 22703082` label supported, predicted partly: H.pylori-mediated gastric cancer occurs due to the accumulation of mutations in host epithelial cells.
+- `scifact claim 494, abstract 34873974` label cant_verify, predicted supported: HSCT-T dosage may not be diagnostic if the onset of symptoms occurs less than 3 hours before AMI.
+- `scifact claim 495, abstract 17077004` label supported, predicted partly: Having a main partner improves HIV outcomes.
+- `scifact claim 499, abstract 26064662` label contradicted, predicted partly: HbA1c consistently overestimates glycemic control in black individuals with Sickle cell trait (SCT).
+- `scifact claim 515, abstract 29564505` label supported, predicted partly: High levels of CRP lead to a higher risk of exacerbations in chronic obstructive pulmonary disease (COPD).
+- `scifact claim 526, abstract 3863543` label cant_verify, predicted partly: Homozygous deletion of murine Sbds gene from osterix-expressing mesenchymal stem and progenitor cells (MPCs) induces oxi
+- `scifact claim 529, abstract 10546779` label supported, predicted partly: Human embryonic stem cells give rise to cell types from all three embryonic germ layers.
+- `scifact claim 530, abstract 87610599` label cant_verify, predicted contradicted: Human embryonic stem cells give rise to cell types from the outer embryonic germ layer, but not the other two layers.
+- `scifact claim 531, abstract 10546779` label supported, predicted partly: Human embryonic stem cells have the capacity to give rise to differentiated progeny representative of all three embryoni
+- `scifact claim 541, abstract 25007443` label cant_verify, predicted contradicted: Hypothalamic glutamate neurotransmission is unrelated to energy balance.
+- `scifact claim 548, abstract 18199839` label supported, predicted partly: IL-6 signaling plays a major role in atherosclerotic cardiovascular disease.
+- `scifact claim 555, abstract 1049501` label cant_verify, predicted partly: Immune complex triggered cell death leads to extracellular release of nuclear DNA.
+- `scifact claim 557, abstract 1049501` label cant_verify, predicted contradicted: Immune complex triggered cell death leads to sequestration of oxidized mitochondrial DNA.
+- `scifact claim 564, abstract 2867345` label supported, predicted partly: In British Men, haplogroup I increases risk of cardiovascular disease by 50%.
+- `scifact claim 565, abstract 16120395` label supported, predicted partly: In S. cerevisiae, the absence of RNA surveillance pathways causes sensitivity to high iron conditions.
+- `scifact claim 568, abstract 23418635` label supported, predicted partly: In a naive state, blocking Wingless-Int-1 secretion from mouse embryonic stem cells inhibits self-renewal of the mouse e
+- `scifact claim 576, abstract 4468861` label supported, predicted contradicted: In melanoma, anti-CTLA-4 treatment reinvigorates exhausted PD-1+Eomes+CD8 T cells.
+- `scifact claim 582, abstract 14260013` label cant_verify, predicted contradicted: In rhesus macaques, daily subcutaneous injections of emtricitabine are ineffective at protecting against rectally transm
+- `scifact claim 584, abstract 14260013` label supported, predicted partly: In rhesus macaques, daily subcutaneous injections of tenofovir protects against rectally transmitted simian-human immuno
+- `scifact claim 606, abstract 712078` label cant_verify, predicted contradicted: Increased conversion of PGE 2 to PPARy ligand 15-ket-PGE 2 causes accumulation of PGE.
+- `scifact claim 609, abstract 40096222` label cant_verify, predicted partly: Increased flux of microbial products provokes immune responses.
+- `scifact claim 611, abstract 32408470` label cant_verify, predicted contradicted: Increased lipolysis leads to higher P38 phosphorylation in adipose tissue.
+- `scifact claim 620, abstract 2565138` label cant_verify, predicted partly: Increased vessel density along with a reduction in fibrosis improves the efficacy of chemotherapy treatments.
+- `scifact claim 621, abstract 1642727` label supported, predicted partly: Individuals with Alzheimers who participate in six months of physical activity improve cognitive function for up to 18 m
+- `scifact claim 622, abstract 17000834` label cant_verify, predicted contradicted: Individuals with low serum vitamin D concentrations have decreased risk of multiple sclerosis.
+- `scifact claim 640, abstract 6503185` label supported, predicted partly: Inside the body, falciparum parasites reproduce asexually.
+- `scifact claim 646, abstract 12810152` label supported, predicted cant_verify: Intake of folic acid (FA) and vitamin B6 (VB6) reduces levels of homocysteine.
+- `scifact claim 648, abstract 15041758` label supported, predicted partly: Integrated care is successful at tackling multiple comorbidities.
+- `scifact claim 651, abstract 9433958` label cant_verify, predicted contradicted: Interferon stimulated genes (ISGs) Irf1, Irg1, Ifi27, and Rsad2 encourage West Nile virus replication in cortical neuron
+- `scifact claim 652, abstract 9433958` label cant_verify, predicted partly: Interferon stimulated genes (ISGs) Irf1, Irg1, Ifi27, and Rsad2 inhibit West Nile virus replication in cortical neurons.
+- `scifact claim 654, abstract 57574395` label cant_verify, predicted contradicted: Intra-cerebroventricular infusion of amyloid-β oligomers increases expression of fibronectin type-III domain-containing 
+- `scifact claim 655, abstract 57574395` label cant_verify, predicted partly: Intra-cerebroventricular infusion of amyloid-β oligomers reduces expression of fibronectin type-III domain-containing pr
+- `scifact claim 657, abstract 8533245` label supported, predicted cant_verify: Intramembrane cleavage by signal peptide peptidase aids in the degradation of proteins with a complex membrane orientati
+- `scifact claim 661, abstract 37204802` label supported, predicted partly: JMJD6 catalyzes the hydroxylation of C-terminal lysine and supresses transcriptional activity.
+- `scifact claim 672, abstract 15635366` label cant_verify, predicted partly: L3MBTL2 binds to H2AK119Ub marked chromatin to form a PRC1 complex.
+- `scifact claim 681, abstract 9315213` label supported, predicted partly: Lack of FGF21 in mice leads to atherosclerotic plaque formation.
+- `scifact claim 682, abstract 9315213` label supported, predicted partly: Lack of FGF21 in mice leads to reduced lifespan.
+- `scifact claim 686, abstract 4452659` label cant_verify, predicted contradicted: Lamins are found within the inner layer of the mitochondrial membrane of all cells.
+- `scifact claim 694, abstract 1071991` label supported, predicted partly: Lice attenuated SIV vaccines induce a stronger antigen-specific T cell response in lymph node cells.
+- `scifact claim 696, abstract 16355392` label cant_verify, predicted partly: Lipopolysaccharides have an inflammation independent effect on kidney barrier function.
+- `scifact claim 703, abstract 4350400` label cant_verify, predicted partly: Localization of PIN1 in the roots of Arabidopsis requires VPS9a
+- `scifact claim 709, abstract 22442133` label supported, predicted partly: Long chain polyunsaturated fatty acids supplementation is associated with lower rates of atopic eczema at 1 year.
+- `scifact claim 717, abstract 17587795` label supported, predicted partly: Low nucleosome occupancy correlates with high methylation levels across species.
+- `scifact claim 726, abstract 36444198` label supported, predicted partly: Ly6C hi monocytes have a higher inflammatory capacity than Ly6C lo monocytes.
+- `scifact claim 734, abstract 4961038` label supported, predicted partly: MEK inhibitors are effective treatments in RAS-driven mouse models of cancer.
+- `scifact claim 737, abstract 16562534` label supported, predicted partly: MICAL redox enzymes regulate actin dynamics in many cell types.
+- `scifact claim 738, abstract 16562534` label supported, predicted partly: MICAL redox enzymes regulate actin dynamics.
+- `scifact claim 738, abstract 33912020` label supported, predicted partly: MICAL redox enzymes regulate actin dynamics.
+- `scifact claim 739, abstract 4446814` label cant_verify, predicted partly: MT binding domain drives amyloid structure formation.
+- `scifact claim 748, abstract 11291348` label supported, predicted contradicted: MafA ubiquitination increases the recruitment of coavtivator P/CAF by MafA.
+- `scifact claim 755, abstract 17844478` label cant_verify, predicted partly: Many cytokines that are produced by cancer cells also contribute to carcinogenesis.
+- `scifact claim 757, abstract 17123657` label cant_verify, predicted partly: Many transmembrane receptors transmit signals by long-range conformational changes in the association of alpha-helices a
+- `scifact claim 760, abstract 1805641` label supported, predicted partly: Mathematical models predict that using Artemisinin-based combination therapy over nongametocytocidal drugs have only a m
+- `scifact claim 780, abstract 8246922` label supported, predicted partly: Mice that lack Interferon-γ or its receptor are highly susceptible to experimental autoimmune myocarditis.
+- `scifact claim 780, abstract 24338780` label supported, predicted partly: Mice that lack Interferon-γ or its receptor are highly susceptible to experimental autoimmune myocarditis.
+- `scifact claim 782, abstract 8246922` label supported, predicted partly: Mice without IFN-γ or its receptor are highly susceptible to EAM induced with α-MyHC/CFA.
+- `scifact claim 788, abstract 4740447` label supported, predicted partly: Microcin J25 inhibits nucleoside triphosphate (NTP) binding.
+- `scifact claim 789, abstract 15493354` label supported, predicted partly: Microglia are an innate immune cell type of the central nervous system.
+- `scifact claim 795, abstract 8551160` label supported, predicted partly: Mitochondria play a major role in apoptosis.
+- `scifact claim 798, abstract 8551160` label contradicted, predicted cant_verify: Mitochondria play a trivial role in calcium homeostasis.
+- `scifact claim 812, abstract 19799455` label supported, predicted partly: Mutant mice lacking SVCT2 have severely reduced ascorbic acid levels in both brain and adrenals.
+- `scifact claim 813, abstract 33387953` label cant_verify, predicted partly: Mutations in G-Beta protein GNB1 are present in many cancers, resulting in loss of interaction with G-alpha subunits and
+- `scifact claim 818, abstract 17814815` label supported, predicted cant_verify: Myelin sheaths play a role in action potential propagation.
+- `scifact claim 826, abstract 4678846` label cant_verify, predicted contradicted: NAC destabilizes NO to increase the effect of contrast agents on renal functions.
+- `scifact claim 841, abstract 15663829` label supported, predicted partly: Natriuretic peptides protect against diabetes.
+- `scifact claim 848, abstract 14500725` label cant_verify, predicted partly: Nigerian physicians constitue the largest component of sub-Saharan Africa-trained physicians in the United States.
+- `scifact claim 855, abstract 8190282` label contradicted, predicted cant_verify: Noninvasive positive pressure ventilation is not predictive of acute respiratory failure after solid organ transplantati
+- `scifact claim 856, abstract 43334921` label contradicted, predicted cant_verify: Nonsteroidal antinflammatory drugs are ineffective as cancer treatments.
+- `scifact claim 860, abstract 16066726` label supported, predicted partly: Normal granulomas form in the absence of TNF in Zebrafish.
+- `scifact claim 861, abstract 16066726` label contradicted, predicted partly: Normal granulomas form in the presence of TNF in Zebrafish.
+- `scifact claim 863, abstract 16361581` label supported, predicted partly: Notch signaling occurs between tumor cells and stromal cells.
+- `scifact claim 866, abstract 37822406` label cant_verify, predicted supported: Nuclear transfer from adult human fibroblasts to human oocytes can give rise to blastocysts containing expandable plurip
+- `scifact claim 871, abstract 195689316` label cant_verify, predicted partly: Obesity decreases life quality.
+- `scifact claim 877, abstract 313394` label cant_verify, predicted partly: Occipital activation levels are associated with auditory spatial performance in parietal regions of the brain.
+- `scifact claim 898, abstract 13106686` label cant_verify, predicted partly: Oxidative DNA damage activates STING signalling.
+- `scifact claim 899, abstract 13106686` label cant_verify, predicted contradicted: Oxidative DNA damage inhibits STING signalling.
+- `scifact claim 917, abstract 34071621` label supported, predicted cant_verify: PTEN is a regulator for the transcriptional activity of SRF
+- `scifact claim 929, abstract 18174210` label supported, predicted partly: Patients with microcytosis and higher erythrocyte count were more resistant to severe malarial anaemia when infected wit
+- `scifact claim 933, abstract 14711483` label supported, predicted contradicted: Pediatric SCD patients with vaso-occlusive crisis show increased morphine use after breathing 80 ppm iNO for 4 hours.
+- `scifact claim 935, abstract 5483793` label supported, predicted partly: Peroxynitrite is required for induction of T cell tolerance.
+- `scifact claim 939, abstract 26231129` label cant_verify, predicted partly: Persistor cells are one reason for incomplete responses to Tyrosine kinase inhibitor (TKI) therapy in cancer patients.
+- `scifact claim 941, abstract 12258338` label supported, predicted partly: Pharmacist attendance at ward rounds reduces adverse events in wards.
+- `scifact claim 942, abstract 11527199` label supported, predicted cant_verify: Phase information is useful for predicting donor-recipient matches in organ transplantation.
+- `scifact claim 944, abstract 1642727` label contradicted, predicted cant_verify: Physical activity does not improve cognitive function in individuals with Alzheimers.
+- `scifact claim 945, abstract 26112696` label cant_verify, predicted supported: Physical activity level has no association with the difference in maximal oxygen consumption between black and white you
+- `scifact claim 946, abstract 26112696` label cant_verify, predicted contradicted: Physical activity level is associated with the difference in maximal oxygen consumption between black and white youth.
+- `scifact claim 951, abstract 21414718` label supported, predicted partly: Piezo1 channels are sensors for cell migration in epithelial cells.
+- `scifact claim 954, abstract 3355397` label supported, predicted partly: Pioglitazone use is significantly associated with an increased risk of prostate cancer.
+- `scifact claim 955, abstract 30507607` label supported, predicted partly: Pioneer factor OCT3/4 interacts with major chromatin remodeling factors.
+- `scifact claim 962, abstract 935538` label supported, predicted partly: Post-transcriptional handling of mitochondrial transcripts occurs in mitochondrial RNA granules.
+- `scifact claim 962, abstract 4306711` label supported, predicted partly: Post-transcriptional handling of mitochondrial transcripts occurs in mitochondrial RNA granules.
+- `scifact claim 964, abstract 4162857` label supported, predicted partly: Pre-mRNAs associated with spliceosomal components are more stable than unassociated splicing substrates.
+- `scifact claim 969, abstract 17368516` label cant_verify, predicted contradicted: PrimPol degrades short DNA replication intermediates on the leading strand during DNA replication.
+- `scifact claim 969, abstract 19356271` label cant_verify, predicted contradicted: PrimPol degrades short DNA replication intermediates on the leading strand during DNA replication.
+- `scifact claim 970, abstract 17368516` label cant_verify, predicted partly: PrimPol generates short DNA replication intermediates on the leading strand during DNA replication.
+- `scifact claim 973, abstract 9764256` label supported, predicted cant_verify: Primary cervical cytology screening with HPV detection has higher longitudinal sensitivity to detect severe cervical int
+- `scifact claim 973, abstract 27446873` label supported, predicted partly: Primary cervical cytology screening with HPV detection has higher longitudinal sensitivity to detect severe cervical int
+- `scifact claim 973, abstract 27873158` label supported, predicted partly: Primary cervical cytology screening with HPV detection has higher longitudinal sensitivity to detect severe cervical int
+- `scifact claim 973, abstract 28617573` label supported, predicted partly: Primary cervical cytology screening with HPV detection has higher longitudinal sensitivity to detect severe cervical int
+- `scifact claim 977, abstract 39264456` label supported, predicted partly: Pro-inflammatory cytokines are up regulated during tumor development.
+- `scifact claim 979, abstract 11659421` label supported, predicted partly: Progerin induces premature aging in stem cells.
+- `scifact claim 1000, abstract 16472469` label supported, predicted partly: Pyridostatin stabilizes the G - quadruplex in the telomeric region.
+- `scifact claim 1001, abstract 5702790` label cant_verify, predicted partly: R2D2 stops miRNA production by increasing the selectivity of Dcr2 for long dsRNA.
+- `scifact claim 1003, abstract 4319844` label supported, predicted partly: RAD52 is involved in break-induced DNA replication (BIR).
+- `scifact claim 1005, abstract 2734421` label supported, predicted partly: RANK-RANKL pathway signalling is linked to development of Aire-expressing medullary thymic epithelial cells.
+- `scifact claim 1009, abstract 1982286` label supported, predicted partly: RUNX1 is downregulated or mutated in TLX1 T-ALL.
+- `scifact claim 1018, abstract 11603066` label supported, predicted partly: Rapid phosphotransfer rates are correlated with histidine kinase regulator specificity.
+- `scifact claim 1023, abstract 16927286` label supported, predicted partly: Recognition of start codons depends on the translation initiation factor IF3.
+- `scifact claim 1026, abstract 3113630` label cant_verify, predicted partly: Reduced phosphorylation of PP2A increases HDAC4 dephosphorylation by enhancing PP2A-HDAC4 interaction.
+- `scifact claim 1027, abstract 3113630` label cant_verify, predicted partly: Reduced phosphorylation of PP2A suppresses HDAC4 dephosphorylation.
+- `scifact claim 1028, abstract 13923140` label supported, predicted partly: Reduced responsiveness to interleukin-2 in regulatory T cells is associated with autoimmune diseases such as Type 1 Diab
+- `scifact claim 1030, abstract 6441369` label supported, predicted partly: Reducing H3k4me3 methylation induces mouse epiblast stem cells to naive pluripotency efficiently.
+- `scifact claim 1036, abstract 4547102` label supported, predicted cant_verify: Removal of H3K9me3 improves reprogramming efficiency in human somatic cell nuclear transfer experiments.
+- `scifact claim 1037, abstract 16287725` label cant_verify, predicted partly: Replacement of OCT4 and SOX2 genes with GATA3 has the ability to reprogram human cells.
+- `scifact claim 1038, abstract 16287725` label cant_verify, predicted contradicted: Replacement of OCT4 and SOX2 genes with GATA3 is not capable of reprogramming human cells.
+- `scifact claim 1040, abstract 16626264` label cant_verify, predicted partly: Replacement of histone H2A with H2A.Z accelerates gene activation in yeasts by destabilizing +1 nucleosomes.
+- `scifact claim 1040, abstract 25254425` label supported, predicted cant_verify: Replacement of histone H2A with H2A.Z accelerates gene activation in yeasts by destabilizing +1 nucleosomes.
+- `scifact claim 1042, abstract 17421851` label contradicted, predicted cant_verify: Repressing IL-18 has negative effects on atherosclerotic lesion composition and progression.
+- `scifact claim 1046, abstract 418246` label cant_verify, predicted partly: Ribosomal protein (RP) expression is controlled in part by stress-activated regulators.
+- `scifact claim 1048, abstract 12486491` label supported, predicted partly: Ribosomopathies have a high degree of cell and tissue specific pathology.
+- `scifact claim 1054, abstract 10072941` label supported, predicted partly: Risk of cardiovascular events can be cut by a third by using antihypertensive drug therapy among hemodialysis patients.
+- `scifact claim 1056, abstract 4200695` label supported, predicted partly: Rotator cuff exercises are more effective than general exercise therapy in reducing pain and improving function of the s
+- `scifact claim 1069, abstract 4200695` label supported, predicted partly: Scapular stabilizer exercises are more effective than general exercise therapy in reducing pain and improving function o
+- `scifact claim 1072, abstract 4824840` label supported, predicted partly: Sepsis related mortality has remained stable between 2009-2014.
+- `scifact claim 1084, abstract 5691302` label supported, predicted partly: Side effects associated with antidepressants increases risk of stroke.
+- `scifact claim 1091, abstract 2603304` label cant_verify, predicted partly: Sn is present on mature DCs during inflammation in vivo.
+- `scifact claim 1096, abstract 29638116` label cant_verify, predicted partly: Specialized functional cell types can be derived from human pluripotent stem cells.
+- `scifact claim 1097, abstract 26851674` label supported, predicted partly: Splenomegaly is observed in knockin mouse lacking the SHP-2 MAPK pathway.
+- `scifact claim 1109, abstract 8582337` label supported, predicted partly: Suboptimal nutrition is a leading cause of premature death
+- `scifact claim 1109, abstract 13770184` label supported, predicted partly: Suboptimal nutrition is a leading cause of premature death
+- `scifact claim 1119, abstract 5323845` label supported, predicted partly: Sympathetic nerve activity is elevated throughout normal pregnancy.
+- `scifact claim 1119, abstract 13907928` label supported, predicted partly: Sympathetic nerve activity is elevated throughout normal pregnancy.
+- `scifact claim 1119, abstract 18997216` label supported, predicted partly: Sympathetic nerve activity is elevated throughout normal pregnancy.
+- `scifact claim 1125, abstract 21009874` label supported, predicted partly: Systemic immunosuppressive (IS) therapy does not enhance the chance of cancer mortality in patients with inflammatory ey
+- `scifact claim 1128, abstract 33499189` label supported, predicted cant_verify: T cell receptor /CD3 microdomains are required to induce the immunologic synapse.
+- `scifact claim 1133, abstract 24142891` label supported, predicted partly: TMEM27 is a marker for beta cells.
+- `scifact claim 1138, abstract 6796297` label supported, predicted partly: TRAP+ osteoclasts regulate mature osteoblast maintenance.
+- `scifact claim 1139, abstract 12009265` label supported, predicted partly: Taking 400mg of α-tocopheryl acetate does not prevent prostate cancer.
+- `scifact claim 1145, abstract 10071552` label supported, predicted partly: Taxation of sugar-sweetened beverages reduced the incidence rate of type II diabetes in India.
+- `scifact claim 1159, abstract 12584053` label supported, predicted partly: The DESMOND program demonstrates no significant impact on weight loss.
+- `scifact claim 1181, abstract 39128592` label supported, predicted partly: The RANK-RANK-Ligand (RANKL) pathway is involved in the development of Aire-expressing medullary thymic epithelial cells
+- `scifact claim 1188, abstract 4394817` label cant_verify, predicted contradicted: The ability of activator E2Fs in preventing cell death is limited to terminally differentiated cells.
+- `scifact claim 1193, abstract 20532591` label cant_verify, predicted contradicted: The appearance of brown-like or beige cells primarily occurs in visceral fat, not subcutaneous fat.
+- `scifact claim 1206, abstract 18909530` label cant_verify, predicted contradicted: The composition of myosin-II isoform switches from the A isoform to the B isoform during hematopoietic differentiation.
+- `scifact claim 1209, abstract 4347374` label supported, predicted partly: The deamination of cytidine to uridine on the minus strand of viral DNA can inactivate the viral genome by inducing G-to
+- `scifact claim 1212, abstract 6493422` label cant_verify, predicted partly: The deregulated and prolonged activation of monocytes has deleterious effects in chronic infectious conditions.
+- `scifact claim 1212, abstract 44724517` label cant_verify, predicted partly: The deregulated and prolonged activation of monocytes has deleterious effects in chronic infectious conditions.
+- `scifact claim 1219, abstract 14864285` label cant_verify, predicted partly: The gene daf-16, which encodes forkhead Box O (FOXO), is required for all phenotypes associated with reduced insulin/ins
+- `scifact claim 1223, abstract 5289038` label contradicted, predicted cant_verify: The innate immune response struggles to remove small numbers of parasites.
+- `scifact claim 1224, abstract 21932050` label supported, predicted partly: The latent infection of myeloid cells with human cytomegalovirus induces a number of changes in gene expression.
+- `scifact claim 1224, abstract 34016987` label supported, predicted partly: The latent infection of myeloid cells with human cytomegalovirus induces a number of changes in gene expression.
+- `scifact claim 1235, abstract 17973161` label cant_verify, predicted contradicted: The morphology change from large white adipocytes to small brown adipocytes is a sign of decreased energy expenditure po
+- `scifact claim 1248, abstract 7209559` label supported, predicted partly: The peak incidence of fractures occurs during pubertal growth spurt in early adolescents.
+- `scifact claim 1289, abstract 21239672` label supported, predicted partly: There is a relation between Erythromycin use and hypertrophic pyloric stenosis.
+- `scifact claim 1293, abstract 43329366` label contradicted, predicted cant_verify: There is no increased risk of hypospadias with clomiphene.
+- `scifact claim 1297, abstract 9167230` label supported, predicted cant_verify: There was an estimated 30 million cases of pneumonia in young children worldwide in 2010.
+- `scifact claim 1300, abstract 6421792` label cant_verify, predicted partly: Thiopurine active metabolites can be catabolized through dephosphorylation of thioguanine nucleotides.
+- `scifact claim 1304, abstract 12631697` label cant_verify, predicted contradicted: Tirasemtiv targets cardiac muscle.
+- `scifact claim 1306, abstract 6000423` label cant_verify, predicted partly: Toll-like receptor (TLR) signaling is involved in the pathogenesis of human MDS.
+- `scifact claim 1307, abstract 18231807` label cant_verify, predicted supported: Tonic signaling from the scFv induces constitutive stimulation.
+- `scifact claim 1309, abstract 18231807` label cant_verify, predicted contradicted: Tonic signaling from the scFv prevents constitutive stimulation.
+- `scifact claim 1310, abstract 8042158` label cant_verify, predicted partly: Traditional reviews are biased in their interpretations.
+- `scifact claim 1327, abstract 22194407` label contradicted, predicted cant_verify: Tuberculosis incidence occurs at higher rates in more sparsely populated areas in the UK.
+- `scifact claim 1327, abstract 24241932` label contradicted, predicted cant_verify: Tuberculosis incidence occurs at higher rates in more sparsely populated areas in the UK.
+- `scifact claim 1334, abstract 11899391` label supported, predicted partly: Type 1 Diabetes is associated with subtle perturbations in T reg development.
+- `scifact claim 1334, abstract 13923140` label cant_verify, predicted partly: Type 1 Diabetes is associated with subtle perturbations in T reg development.
+- `scifact claim 1334, abstract 13940200` label supported, predicted cant_verify: Type 1 Diabetes is associated with subtle perturbations in T reg development.
+- `scifact claim 1345, abstract 9559146` label cant_verify, predicted contradicted: Up-regulation of the p53 pathway and related molecular events speeds cancer progression.
+- `scifact claim 1346, abstract 9505402` label supported, predicted partly: Upon developing tyrosine-kinase inhibitor resistance, new mutations in epidermal growth factor receptors emerge and caus
+- `scifact claim 1351, abstract 28369117` label contradicted, predicted cant_verify: Upregulation of dynein in Drosophila neurons increases the number of microtubule plus-ends growing toward the cell body 
+- `scifact claim 1356, abstract 13764090` label supported, predicted partly: Vaccinating the gastrointestinal tract induces protection of rectal and vaginal mucosa.
+- `scifact claim 1361, abstract 15058155` label supported, predicted partly: Varying expression levels of EBI2 affect the positioning and migration of B cells.
+- `scifact claim 1366, abstract 4406819` label supported, predicted partly: VgrG (Tssl) protein punctures membranes by forming a spike at the tip of the tube apparatus.
+- `scifact claim 1367, abstract 2425364` label supported, predicted partly: Vitamin D deficiency effects birth weight.
+- `scifact claim 1372, abstract 21003930` label supported, predicted partly: Walking in traffic areas in London did not improve lung function in elderly adults.
+- `scifact claim 1381, abstract 13481880` label supported, predicted partly: YAP/TAZ is required in intestinal regeneration in mouse models of ulcerative colitis.
+- `scifact claim 1386, abstract 306006` label contradicted, predicted supported: cSMAC formation represses weak ligand signalling.
+- `scifact claim 1387, abstract 9669099` label cant_verify, predicted partly: eRNAs influence is linked to senescence, aging, and carcinogenesis.
+- `scifact claim 1393, abstract 2000038` label cant_verify, predicted partly: miRNAs enforce homeostasis by suppressing low-level ''leaky'' transcription.
+- `scifact claim 1393, abstract 12440953` label supported, predicted partly: miRNAs enforce homeostasis by suppressing low-level ''leaky'' transcription.
+- `scifact claim 1394, abstract 2251426` label cant_verify, predicted partly: miRNAs regulate a unique suite of mRNAs to maintain homeostasis in cells.
+- `scifact claim 1401, abstract 5185871` label cant_verify, predicted partly: qSOFA scores are associated with length of stay in emergency department patients.
+- `scifact claim 1404, abstract 33370` label supported, predicted partly: siRNA knockdown of A20 slows tumor progression in an in vivo murine xenograft model.
+- `scifact claim 1407, abstract 29863668` label cant_verify, predicted partly: β1/Ketel is able to bind microtubules.
+
+### Outage-dependent items
+
+Items whose result depended on a registry or Claude outage, listed whether or not they matched their label. The strict figures treat them as the worst case (lower success rates, higher failure rates); rerun until none remain (unavailable results are not cached), or report them.
+
+Count: 0
+
+- none

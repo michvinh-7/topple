@@ -88,22 +88,23 @@ Tests passing on 5 Dec: core 99 · pipeline 1086 (4 skipped) · core-ts 45 · we
 
 ### Claim grading
 
-Topple is built to be cautious: a citation passes only when its source clearly supports the claim. Claim grading with `claude-sonnet-5-5`, run on 5 Dec 2026:
+Topple is built to be cautious: a citation passes only when its source clearly supports the claim. Claim grading with `claude-sonnet-5-5`, run on 5 and 6 Dec 2026:
 
-| | [SciFact](https://github.com/allenai/scifact) dev set, 339 pairs ([report](eval/results-scifact.md)) | Our labelled set, 43 pairs ([report](eval/results-edges.md)) |
-|---|---|---|
-| Correctly separates "supported" from "needs review" | 84.4% (286/339) | 83.7% (36/43) |
-| Same measure if everything were flagged | 59.3% (201/339) | 60.5% (26/43) |
-| Not-supported claims wrongly passed | 1.0% (2/201) | 3.8% (1/26) |
-| "Supported" verdicts that matched the label | 97.8% (87/89) | 91.7% (11/12) |
-| Supported claims flagged for review anyway | 37.0% (51/138) | 35.3% (6/17) |
-| Exact verdict match | 72.6% (246/339) | 62.8% (27/43) |
+| | [SciFact](https://github.com/allenai/scifact) dev set, 339 pairs ([report](eval/results-scifact.md)) | SciFact train set, 919 pairs ([report](eval/results-scifact-train.md)) | Our labelled set, 43 pairs ([report](eval/results-edges.md)) |
+|---|---|---|---|
+| Correctly separates "supported" from "needs review" | 84.4% (286/339) | 81.4% (748/919) | 83.7% (36/43) |
+| Same measure if everything were flagged | 59.3% (201/339) | 59.7% (549/919) | 60.5% (26/43) |
+| Not-supported claims wrongly passed | 1.0% (2/201) | 1.6% (9/549) | 3.8% (1/26) |
+| "Supported" verdicts that matched the label | 97.8% (87/89) | 95.9% (208/217) | 91.7% (11/12) |
+| Supported claims flagged for review anyway | 37.0% (51/138) | 43.8% (162/370) | 35.3% (6/17) |
+| Exact verdict match | 72.6% (246/339) | 69.4% (638/919) | 62.8% (27/43) |
 
-**The trade-off:** about a third of supported claims are also flagged for review.
+**The trade-off:** roughly 35% to 44% of supported claims are also flagged for review.
 
 **Limits:**
-- Both sets are judged on abstracts only.
-- The SciFact run tests the grading step alone, without reference lookup. The dataset is public and from 2020, so the model may have seen it in training. It has no "partly supported" label, so that verdict always counts against the exact match.
+- All three sets are judged on abstracts only.
+- The SciFact dev and train sets are parts of one dataset, not two independent tests.
+- The SciFact runs test the grading step alone, without reference lookup. The dataset is public and from 2020, so the model may have seen it in training. It has no "partly supported" label, so that verdict always counts against the exact match.
 - Our set is small. We used its failures to find and fix bugs in how sources were looked up and read, and added the "needs review" measure after seeing its results.
 
 How to reproduce these: [`eval/README.md`](eval/README.md).
