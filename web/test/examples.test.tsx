@@ -74,7 +74,8 @@ describe("the example tabs", () => {
     await userEvent.click(tab(SECOND_PAPER.tab));
     expect(screen.getByText(SECOND_PAPER.finding)).toBeInTheDocument();
     await userEvent.click(tab(DEMO_PAPER.tab));
-    expect(screen.getByText(DEMO_PAPER.finding)).toBeInTheDocument();
+    // Afresh means before the retraction again, with the replay ready.
+    expect(screen.getByRole("button", { name: "Apply the retraction" })).toBeInTheDocument();
   });
 });
 

@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useId, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { applyOverrides, type BlockResult, type Graph } from "@topple/core";
 import { useTower } from "../lib/towerState";
+import { useRetractionFall } from "../lib/useRetractionFall";
 import { useLiveStream, usePersist, type Live } from "../lib/useLivePaper";
 import AdjustPanel from "./AdjustPanel";
 import BlockCard from "./BlockCard";
@@ -11,6 +12,7 @@ import ExportMenu from "./ExportMenu";
 import HowToRead from "./HowToRead";
 import OverrideLog from "./OverrideLog";
 import ProgressStrip from "./ProgressStrip";
+import RetractionReplay from "./RetractionReplay";
 import Stage from "./Stage";
 import WhatHappened from "./WhatHappened";
 import { Button } from "./ui/button";
@@ -23,6 +25,7 @@ export default function PaperView({
   caption,
   headline,
   compact = false,
+  replay = false,
   onSnapshot,
 }: {
   graph: Graph;
@@ -35,6 +38,8 @@ export default function PaperView({
   headline?: string;
   /** Home page: fold the colour key, the Ask Claude bar and an empty override log away, so the tower leads. */
   compact?: boolean;
+  /** Home page: open before the retraction and let the reader apply it. */
+  replay?: boolean;
   /** Called when the graph, scores or run status change (live mode uses it to keep the history entry current). */
   onSnapshot?(s: { graph: Graph; results: Record<string, BlockResult>; done: boolean; failed: boolean }): void;
 }) {
@@ -53,6 +58,23 @@ export default function PaperView({
   const [adjustOpen, setAdjustOpen] = useState(false);
   const overrides = tower.graph.overrides ?? [];
   const cardOpen = selected !== null && applyOverrides(tower.graph).graph.nodes.some((n) => n.id === selected);
+  const fall = useRetractionFall(tower, replay);
+  const stageTop = useRef<HTMLDivElement>(null);
+  const play = () => {
+    setSelected(null);
+    // Bring the whole tower on screen, so the sources and the conclusions are both seen to move.
+    stageTop.current?.scrollIntoView?.({ behavior: "smooth", block: "start" });
+    fall.play();
+  };
+  // Cards and pulls act on the real tower, so touching a block first skips to it.
+  const select = (id: string) => {
+    fall.skip();
+    setSelected(id);
+  };
+  const stageHeadline =
+    fall.plan && fall.phase !== "after"
+      ? `Before the retraction, all ${fall.plan.conclusions.total} conclusions stand.`
+      : headline;
   const adjustPanel = (
     <AdjustPanel
       state={tower}
@@ -78,12 +100,17 @@ export default function PaperView({
       {saveError && <p role="alert">{saveError}</p>}
       {/* The open card shows the same error itself; show it here only when no card is open. */}
       {tower.error && !cardOpen && <p role="alert">{tower.error}</p>}
-      <div className="paper-main">
+      <div className="paper-main" ref={stageTop}>
         <Stage
-          state={tower}
+          state={fall.view}
           tabs={tabs}
           caption={caption}
-          headline={headline}
+          headline={stageHeadline}
+          replay={
+            fall.plan && fall.phase !== "off" ? (
+              <RetractionReplay plan={fall.plan} phase={fall.phase} onPlay={play} onRewind={fall.rewind} />
+            ) : undefined
+          }
           actions={
             <div className="flex flex-wrap items-center gap-x-2 gap-y-2">
               <ExportMenu graph={tower.graph} results={tower.results} disabled={live !== undefined && !done} />
@@ -113,11 +140,15 @@ export default function PaperView({
           }
         >
           <Tower
-            state={tower}
+            state={fall.view}
+            layoutResults={tower.results}
             selected={selected}
             highlight={highlight}
-            onSelect={setSelected}
-            onPull={(id) => tower.dispatch({ type: "pull", id })}
+            onSelect={select}
+            onPull={(id) => {
+              fall.skip();
+              tower.dispatch({ type: "pull", id });
+            }}
           />
         </Stage>
         {cardOpen && (
