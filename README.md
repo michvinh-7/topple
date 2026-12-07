@@ -116,7 +116,7 @@ The picture shows the extension's built-in sample, whose papers and quotes are i
 | **Eval numbers** | ✅ Retraction and fabrication checks, and claim grading. See [Evaluation](#evaluation). Hidden-text detection is measured on 40 generated PDFs (17 of 19 planted flagged, 3 of 21 clean flagged) and checked against 65 real arXiv papers (1 false alarm). See `eval/README.md`. |
 | **Deployment** | ✅ Web on Vercel, API on Render. |
 
-Tests passing on 7 Dec: core 100 · pipeline 1192 (3 skipped) · core-ts 45 · web 575 · extension 109.
+Tests passing on 7 Dec: core 100 · pipeline 1192 (3 skipped) · core-ts 45 · web 575 · extension 110.
 
 ## Evaluation
 

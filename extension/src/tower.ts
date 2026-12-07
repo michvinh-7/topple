@@ -6,7 +6,7 @@ import { computeStability } from "@topple/core/src/stability";
 import type { State } from "@topple/core/src/types";
 
 import type { ClaimResult, ClaimVerdict } from "./api";
-import { EDGE_LABEL, pct, sourcesOf, STATUS_LABEL, VERDICT_LABEL, type SourceView } from "./render";
+import { pct, saysOf, sourcesOf, VERDICT_LABEL, type Says, type SourceView } from "./render";
 
 /** Same mapping as the server's claims.VERDICT_BY_STATE. */
 export function verdictFor(state: State): ClaimVerdict {
@@ -24,38 +24,6 @@ export interface BlockView {
   pulled: boolean;
   origin?: "named" | "found";
   role?: "central" | "context";
-}
-
-/** What a source block shows: what the source does for this claim, never the source's own health score
- * (a sound paper that settles nothing used to read "100%"). */
-export interface Says {
-  says: string;
-  look: State;
-  about: string;
-}
-
-const BY_VERDICT: Record<string, [string, State]> = {
-  supported: ["supports", "stable"],
-  partly: ["partly", "wobbling"],
-  contradicted: ["contradicts", "fallen"],
-  cant_verify: ["unclear", "unscored"],
-};
-
-// A problem with the paper itself matters more than what its abstract says.
-const BY_STATUS: Record<string, [string, State] | undefined> = {
-  retracted: ["retracted", "fallen"],
-  not_found: ["not found", "fallen"],
-  unresolved: ["not looked up", "unscored"],
-  concern: ["concern", "wobbling"],
-};
-
-function saysOf(s: SourceView): Says {
-  const verdict = s.edge.verdict ?? "cant_verify";
-  // A correction only replaces "supports": it must not hide a weaker or opposing grade.
-  const corrected = s.node.status === "corrected" && verdict === "supported";
-  const bad = corrected ? (["corrected", "wobbling"] as [string, State]) : BY_STATUS[s.node.status ?? ""];
-  const [says, look] = bad ?? BY_VERDICT[verdict];
-  return { says, look, about: bad ? STATUS_LABEL[s.node.status!] : EDGE_LABEL[verdict] };
 }
 
 export interface TowerView {

@@ -1,7 +1,7 @@
 // Side-panel rendering. Pure DOM (no chrome.* calls) so it can be tested in jsdom.
 // Everything shown comes from web pages, LLM output or paper abstracts, so it is set with
 // textContent only, never innerHTML.
-import type { Edge, GraphNode } from "@topple/core/src/types";
+import type { Edge, GraphNode, State } from "@topple/core/src/types";
 
 import type { ClaimResult, ClaimVerdict } from "./api";
 import { when } from "./history";
@@ -76,6 +76,38 @@ export function pct(score: number | null | undefined): string {
   return score === null || score === undefined ? "–" : `${Math.round(score * 100)}%`;
 }
 
+/** What a source block, and the square beside its row, show: what the source does for this claim, never the source's own health score
+ * (a sound paper that settles nothing used to read "100%"). */
+export interface Says {
+  says: string;
+  look: State;
+  about: string;
+}
+
+const BY_VERDICT: Record<string, [string, State]> = {
+  supported: ["supports", "stable"],
+  partly: ["partly", "wobbling"],
+  contradicted: ["contradicts", "fallen"],
+  cant_verify: ["unclear", "unscored"],
+};
+
+// A problem with the paper itself matters more than what its abstract says.
+const BY_STATUS: Record<string, [string, State] | undefined> = {
+  retracted: ["retracted", "fallen"],
+  not_found: ["not found", "fallen"],
+  unresolved: ["not looked up", "unscored"],
+  concern: ["concern", "wobbling"],
+};
+
+export function saysOf(s: SourceView): Says {
+  const verdict = s.edge.verdict ?? "cant_verify";
+  // A correction only replaces "supports": it must not hide a weaker or opposing grade.
+  const corrected = s.node.status === "corrected" && verdict === "supported";
+  const bad = corrected ? (["corrected", "wobbling"] as [string, State]) : BY_STATUS[s.node.status ?? ""];
+  const [says, look] = bad ?? BY_VERDICT[verdict];
+  return { says, look, about: bad ? STATUS_LABEL[s.node.status!] : EDGE_LABEL[verdict] };
+}
+
 /** A source as one row that opens to show its quote and the reason for its verdict. */
 export function renderSource(doc: Document, s: SourceView, open = false): HTMLElement {
   const verdict = s.edge.verdict ?? "cant_verify";
@@ -83,7 +115,7 @@ export function renderSource(doc: Document, s: SourceView, open = false): HTMLEl
   const details = el(doc, "details", `source verdict-edge-${verdict}`);
   details.open = open;
   const summary = el(doc, "summary");
-  const dot = el(doc, "span", `dot dot-${verdict}`);
+  const dot = el(doc, "span", `dot dot-${saysOf(s).look}`);
   dot.setAttribute("aria-hidden", "true");
   summary.append(dot, el(doc, "span", "source-name", s.node.label || s.node.doi || s.node.id),
     el(doc, "span", `origin origin-${s.origin}`, s.origin === "named" ? "cited in your text" : "found by Topple"));
