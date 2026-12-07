@@ -232,7 +232,7 @@ export default function PaperView({
       {(!compact || overrides.length > 0) && (
         <section aria-labelledby={logHeading} className="mt-8">
           <h2 id={logHeading} className="mb-2 mt-0 text-base font-bold [font-stretch:100%]">Override log</h2>
-          <OverrideLog overrides={overrides} />
+          <OverrideLog overrides={overrides} nodes={tower.graph.nodes} />
           <Button className="mt-3" disabled={overrides.length === 0} onClick={() => tower.dispatch({ type: "undo" })}>
             Undo last change
           </Button>

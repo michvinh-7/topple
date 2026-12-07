@@ -43,7 +43,7 @@ describe("AdjustPanel", () => {
     const { onAccept, onPreview } = setup(f);
     await ask();
     expect(await screen.findByText("Pinned it.")).toBeInTheDocument();
-    expect(screen.getByText(/pin ref3 → 0.1 by Claude: weak/)).toBeInTheDocument();
+    expect(screen.getByText(/pin Ref 3 → 0.1 by Claude: weak/)).toBeInTheDocument();
     expect(onPreview).toHaveBeenCalledTimes(1);
     expect(onPreview.mock.calls[0][0]).toContain("ref3");
     expect(onAccept).not.toHaveBeenCalled();

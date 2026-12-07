@@ -115,7 +115,7 @@ export default function AdjustPanel({
       {proposal && (
         <div className="adjust-proposal">
           {proposal.note && <p>{proposal.note}</p>}
-          <OverrideLog overrides={proposal.ops} />
+          <OverrideLog overrides={proposal.ops} nodes={state.graph.nodes} />
           <button
             type="button"
             onClick={() => {

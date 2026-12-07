@@ -83,7 +83,7 @@ describe("PaperView Ask Claude", () => {
       expect(fetch).toHaveBeenCalledTimes(1);
       expect(screen.getByRole("button", { name: /Conclusion 2 — stable/ })).toBeInTheDocument();
       expect(screen.getByRole("button", { name: /Ref 3 — stable, pinned/ })).toBeInTheDocument();
-      expect(within(log()).getByText("pin ref3 → 1 by Claude: notice is for another paper")).toBeInTheDocument();
+      expect(within(log()).getByText("pin Ref 3 → 1 by Claude: notice is for another paper")).toBeInTheDocument();
     } finally {
       vi.unstubAllGlobals();
     }
@@ -114,7 +114,7 @@ describe("PaperView undo", () => {
     render(<PaperView graph={demo} />);
     expect(undo()).toBeDisabled();
     await excludeCon1(user);
-    expect(within(log()).getByText(/^exclude con1 by user/)).toBeInTheDocument();
+    expect(within(log()).getByText(/^exclude Conclusion 1 by user/)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Conclusion 1 — excluded/ })).toBeInTheDocument();
     expect(undo()).toBeEnabled();
     await user.click(undo());

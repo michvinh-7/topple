@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, test } from "vitest";
-import type { Override } from "@topple/core";
+import type { GraphNode, Override } from "@topple/core";
 import OverrideLog from "../components/OverrideLog";
 
 const lines = () => screen.getAllByRole("listitem").map((li) => li.textContent ?? "");
@@ -40,5 +40,23 @@ describe("OverrideLog", () => {
     render(<OverrideLog overrides={[{ op: "exclude", by: "user", node: "c", reason }]} />);
     expect(screen.getByText(new RegExp(reason.replace(/[()]/g, "\\$&")))).toBeInTheDocument();
     expect(document.querySelector("img")).toBeNull();
+  });
+});
+
+describe("OverrideLog with the tower's blocks", () => {
+  const long = "Microbiome dysbiosis contributes to cancer susceptibility and progression through complex mechanisms";
+  const nodes = [
+    { id: "cit_12", layer: "citation", label: "Poore 2020" },
+    { id: "clm_6", layer: "claim", text: long },
+  ] as GraphNode[];
+
+  test("names the block instead of its internal id", () => {
+    render(<OverrideLog nodes={nodes} overrides={[{ op: "exclude", by: "claude", node: "cit_12", reason: "retracted" }]} />);
+    expect(lines()).toEqual(["exclude Poore 2020 by Claude: retracted"]);
+  });
+
+  test("names both ends of a link and shortens a long sentence", () => {
+    render(<OverrideLog nodes={nodes} overrides={[{ op: "delete_edge", by: "user", edge: ["cit_12", "clm_6"] }]} />);
+    expect(lines()).toEqual(["delete_edge Poore 2020→Microbiome dysbiosis contributes to cancer… by user: —"]);
   });
 });
