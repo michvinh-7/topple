@@ -167,11 +167,14 @@ input, textarea { padding: 6px 8px; }
   #report-sheet, #report-sheet * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
 
-/* Motion: the hero rises once on load. Nothing else moves by itself. */
+/* Motion: the hero rises once on load and the results squares mark themselves once. Nothing else moves by itself. */
 @media (prefers-reduced-motion: no-preference) {
   @keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
   .rise { animation: rise 0.7s cubic-bezier(0.16, 1, 0.3, 1) both; }
   .rise-late { animation-delay: 0.15s; }
+  /* The results figure: each marked square swells once, in turn, so the eye counts them. */
+  @keyframes mark { 50% { transform: scale(1.7); } }
+  [data-play] .dot-mark { animation: mark 0.5s cubic-bezier(0.23, 1, 0.32, 1); }
   .how-row { transition: padding-left 0.25s cubic-bezier(0.16, 1, 0.3, 1); }
   .how-row:hover { padding-left: 8px; }
 }

@@ -5,7 +5,7 @@ import demoJson from "../public/papers/demo.json";
 import secondJson from "../public/papers/hcq.json";
 import Examples from "../components/Examples";
 import Hero from "../components/Hero";
-import HeroNumbers from "../components/HeroNumbers";
+import ResultsFigure from "../components/ResultsFigure";
 import { loadEvalSummary } from "../lib/evalSummary";
 import { PAGE, RULED, RULED_ITEM } from "../lib/styles";
 import Link from "next/link";
@@ -55,8 +55,10 @@ export default async function Home() {
           </p>
         </div>
       </section>
-      <HeroNumbers summary={loadEvalSummary()} />
       <div className={PAGE}>
+        <ResultsFigure summary={loadEvalSummary()} />
+      </div>
+      <div className={`${PAGE} border-0 border-t border-solid border-line`}>
         <p className="m-0 pt-8 text-[15px] text-muted">
           Checking text as you read or write it? Try{" "}
           <a href="/live" className="text-accent">
