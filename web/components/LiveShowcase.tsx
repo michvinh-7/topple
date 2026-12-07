@@ -1,8 +1,9 @@
 import Image from "next/image";
 import Link from "next/link";
 import { LIVE_CREDIT, LIVE_DECK_URL, LIVE_ZIP_URL, REPO_URL } from "../lib/site";
+import Reveal from "./Reveal";
 import { btnPrimary, btnSecondary } from "./SiteHeader";
-import { LEDE, RULED, RULED_ITEM, SECTION_TITLE } from "../lib/styles";
+import { LEDE, RULED_ITEM, SECTION_TITLE } from "../lib/styles";
 
 const STEPS = [
   { title: "Select text", body: "Highlight a paragraph on any page: a ChatGPT answer, a Google Doc, a draft. Or paste it into the side panel." },
@@ -22,6 +23,41 @@ export const SHOTS: { src: string; w: number; h: number; alt: string; caption: s
   { src: "/live/side-panel.png", w: 760, h: 3294, alt: "The Topple Live side panel showing three claims: one shaky, one unsupported and one supported, each with a mini tower and its sources.", caption: "The side panel: a verdict per claim, with sources and quotes. Cropped here; it keeps scrolling.", crop: true, place: "lg:row-span-2" },
   { src: "/live/pull-a-source.png", w: 760, h: 1260, alt: "A claim with one of its two sources pulled out: the claim tilts and drops to 0%, and the text says it would go from shaky to unsupported.", caption: "Pull a source out to see whether the claim wobbles or falls without it.", place: "lg:row-span-2" },
   { src: "/live/number-check.png", w: 760, h: 952, alt: "A warning that the figure “45%” isn't in any abstract that backs the claim, so it may be invented or misquoted.", caption: "The number check flags a figure that none of the backing abstracts contain.", place: "lg:col-start-1 lg:row-start-2" },
+];
+
+/** From docs/live-eval-plan.md; a test holds the two together. */
+const MEASURED = [
+  { value: "21 of 30", what: "verdicts matched the human label" },
+  { value: "1 of 17", what: "claims not fully backed by their source were called Supported" },
+  { value: "0 of 13", what: "backed claims were called Unsupported" },
+  { value: "6.2 s", what: "median check; the 95th percentile was 9.7 s" },
+];
+
+/** From eval/results-scifact.md and results-scifact-train.md; a test holds them together. */
+const SCIFACT = [
+  { set: "Dev", correct: "246 of 339", wrongly: "2 of 201", flagged: "51 of 138" },
+  { set: "Train", correct: "638 of 919", wrongly: "9 of 549", flagged: "162 of 370" },
+];
+
+const BLOCK = "h-2 rounded-[2px]";
+
+/** A small picture for each step. Decoration only: the words beside it say the same. */
+const STEP_ART = [
+  <span key="select" className="flex w-full max-w-[180px] flex-col gap-1.5">
+    <i className={`${BLOCK} w-full bg-line`} />
+    <i className={`${BLOCK} art-sweep w-4/5 bg-accent`} />
+    <i className={`${BLOCK} w-3/5 bg-line`} />
+  </span>,
+  <span key="keys" className="flex gap-1.5">
+    {["Ctrl", "Shift", "Y"].map((k) => (
+      <kbd key={k} className="art-key rounded-[3px] border border-solid border-line bg-stage px-2 py-1 font-mono text-xs">{k}</kbd>
+    ))}
+  </span>,
+  <span key="panel" className="flex w-full max-w-[180px] flex-col gap-1.5">
+    {["holds", "wobbling", "fallen"].map((c, i) => (
+      <i key={c} className={`${BLOCK} art-sweep`} style={{ background: `var(--block-${c})`, width: `${90 - i * 18}%`, animationDelay: `${0.35 + i * 0.15}s` }} />
+    ))}
+  </span>,
 ];
 
 export default function LiveShowcase() {
@@ -49,14 +85,15 @@ export default function LiveShowcase() {
 
       <section id="how" className="scroll-mt-6 pb-10" aria-labelledby="how-h">
         <h2 id="how-h" className={`${SECTION_TITLE} mb-4`}>How it works</h2>
-        <ol className={RULED}>
+        <ol className="m-0 grid list-none gap-3 p-0 md:grid-cols-3">
           {STEPS.map((s, i) => (
-            <li key={s.title} className={`${RULED_ITEM} flex gap-5`}>
-              <span aria-hidden="true" className="w-6 shrink-0 text-2xl font-bold leading-none text-muted [font-stretch:115%]">{i + 1}</span>
-              <div>
-                <h3 className="m-0 mb-1 text-lg">{s.title}</h3>
-                <p className="m-0 max-w-[36em] font-serif leading-relaxed text-muted">{s.body}</p>
-              </div>
+            <li key={s.title} className="row-in flex flex-col rounded-lg border border-solid border-line bg-panel/50 p-4 transition-colors hover:border-accent" style={{ animationDelay: `${i * 0.12}s` }}>
+              <span aria-hidden="true" data-step-art="" className="mb-4 flex h-14 items-center">{STEP_ART[i]}</span>
+              <h3 className="m-0 mb-1 flex gap-2.5 text-lg">
+                <span aria-hidden="true" className="text-muted [font-stretch:115%]">{i + 1}</span>
+                <span>{s.title}</span>
+              </h3>
+              <p className="m-0 font-serif leading-relaxed text-muted">{s.body}</p>
             </li>
           ))}
         </ol>
@@ -68,19 +105,19 @@ export default function LiveShowcase() {
           These screenshots show the extension&apos;s built-in sample. Its papers and quotes are invented to show the layout. They are not a live check.
         </p>
         {/* Three columns on wide screens: the short first shot and the last share a column, so no shot is left alone on a row. */}
-        <div className="grid items-start gap-6 sm:grid-cols-2 lg:grid-cols-3 lg:grid-rows-[auto_1fr]">
+        <Reveal className="grid items-start gap-6 sm:grid-cols-2 lg:grid-cols-3 lg:grid-rows-[auto_1fr]">
           {SHOTS.map((s) => (
             <figure key={s.src} className={`m-0 flex min-w-0 flex-col gap-2 ${s.place ?? ""}`}>
               <Image src={s.src} width={s.w} height={s.h} alt={s.alt} className={`h-auto w-full rounded-lg border border-solid border-line ${s.crop ? "max-h-[640px] object-cover object-top" : ""}`} />
               <figcaption className="text-sm text-muted">{s.caption}</figcaption>
             </figure>
           ))}
-        </div>
+        </Reveal>
       </section>
 
       <section className="pb-10" aria-labelledby="verdicts-h">
         <h2 id="verdicts-h" className={`${SECTION_TITLE} mb-4`}>What a verdict means</h2>
-        <ul className="m-0 grid list-none gap-x-6 p-0 sm:grid-cols-2">
+        <Reveal as="ul" className="m-0 grid list-none gap-x-6 p-0 sm:grid-cols-2">
           {VERDICTS.map((v) => (
             <li key={v.name} className={RULED_ITEM}>
               <p className="m-0 font-semibold">
@@ -90,7 +127,7 @@ export default function LiveShowcase() {
               <p className="m-0 mt-1 text-sm text-muted">{v.body}</p>
             </li>
           ))}
-        </ul>
+        </Reveal>
         <div className="mt-5 border-0 border-l-4 border-solid border-danger py-1 pl-4">
           <h3 className="m-0 text-lg">The number check</h3>
           <p className="m-0 mt-1 text-muted">
@@ -98,6 +135,50 @@ export default function LiveShowcase() {
           </p>
         </div>
         <p className="m-0 mt-4 text-sm text-muted">Topple Live shows what the evidence supports, not whether a claim is true.</p>
+      </section>
+
+      <section className="pb-10" aria-labelledby="measured-h">
+        <h2 id="measured-h" className={`${SECTION_TITLE} mb-4`}>How well it does so far</h2>
+        <Reveal as="ul" className="m-0 grid list-none gap-3 p-0 sm:grid-cols-2 lg:grid-cols-4">
+          {MEASURED.map((m) => (
+            <li key={m.value} className="rounded-lg border border-solid border-line bg-panel/50 p-4">
+              <p className="m-0 text-3xl font-bold tabular-nums leading-none [font-stretch:115%]">{m.value}</p>
+              <p className="m-0 mt-2 text-sm leading-snug text-muted">{m.what}</p>
+            </li>
+          ))}
+        </Reveal>
+        <p className="m-0 mt-4 max-w-[52em] text-sm text-muted">
+          Measured on 5 Dec 2026 on 30 claims that each cite a DOI, labelled by a person. It is a small set, and it may overlap examples the grader was tuned on. Claims with no citation, like much chatbot text, have not been scored yet.
+        </p>
+
+        <h3 className="m-0 mb-1 mt-7 text-lg">The grading step alone, on more claims</h3>
+        <p className="m-0 mb-3 max-w-[52em] text-sm text-muted">
+          Here the grader is handed the right abstract, so this does not test finding a source. The claims come from <a href="https://github.com/allenai/scifact" className="text-accent">SciFact</a>, a public set.
+        </p>
+        <div className="max-w-[760px] overflow-x-auto">
+          <table aria-label="Grading step on SciFact" className="w-full border-collapse text-left text-sm tabular-nums">
+            <thead>
+              <tr className="text-muted">
+                {["Set", "Same verdict as the label", "Not supported, but called supported", "Supported, but flagged anyway"].map((h) => (
+                  <th key={h} scope="col" className="border-0 border-b border-solid border-line py-2 pr-4 align-bottom font-semibold">{h}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {SCIFACT.map((r) => (
+                <tr key={r.set}>
+                  <th scope="row" className="border-0 border-b border-solid border-line py-2.5 pr-4 font-semibold">{r.set}</th>
+                  {[r.correct, r.wrongly, r.flagged].map((v) => (
+                    <td key={v} className="border-0 border-b border-solid border-line py-2.5 pr-4">{v}</td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p className="m-0 mt-3 max-w-[52em] text-sm text-muted">
+          Claude Sonnet 5.5, December 2026. SciFact has no “partly” label, so a partly verdict counts as a mismatch. It has been public since 2020, so the model may have seen it in training. Topple Live uses the same grader with one rule about percentages turned off, which can change some contradicted verdicts.
+        </p>
       </section>
 
       <section id="install" className="scroll-mt-6 pb-10" aria-labelledby="install-h">
