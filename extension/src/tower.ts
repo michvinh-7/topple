@@ -51,7 +51,9 @@ const BY_STATUS: Record<string, [string, State] | undefined> = {
 
 function saysOf(s: SourceView): Says {
   const verdict = s.edge.verdict ?? "cant_verify";
-  const bad = BY_STATUS[s.node.status ?? ""];
+  // A correction only replaces "supports": it must not hide a weaker or opposing grade.
+  const corrected = s.node.status === "corrected" && verdict === "supported";
+  const bad = corrected ? (["corrected", "wobbling"] as [string, State]) : BY_STATUS[s.node.status ?? ""];
   const [says, look] = bad ?? BY_VERDICT[verdict];
   return { says, look, about: bad ? STATUS_LABEL[s.node.status!] : EDGE_LABEL[verdict] };
 }
