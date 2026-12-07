@@ -137,3 +137,13 @@ async def test_one_retry_on_429_then_success(store):
     gc, _ = make(store, h)
     assert await gc.call_tool("m", "s", "u", TOOL, 10) == {"x": 1}
     assert n["c"] == 2
+
+
+async def test_googles_reason_for_a_rejection_is_logged_without_the_key(store, caplog):
+    said = f"Invalid value at tools[0] (key {KEY}) " + "x" * 900
+    gc, _ = make(store, lambda r: httpx.Response(400, json={"error": {"message": said, "status": "INVALID_ARGUMENT"}}))
+    with pytest.raises(ClaudeError) as e:
+        await gc.call_tool("gemini-3.8-flash", "s", "u", TOOL, 100)
+    assert str(e.value) == "Gemini answered HTTP 400"  # visitors see no more than before
+    assert "Invalid value at tools[0]" in caplog.text
+    assert KEY not in caplog.text and len(caplog.text) < 800
