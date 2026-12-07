@@ -37,12 +37,12 @@ describe("the home page's first screen", () => {
     expect(screen.getByRole("textbox", { name: /Instruction/ })).toBeVisible();
   });
 
-  test("the measured-results table shows counts and no percentages", async () => {
+  test("the measured results show counts and no percentages", async () => {
     render(await Home());
-    const table = screen.getByRole("table");
-    expect(within(table).getByText("597 of 597")).toBeInTheDocument();
-    expect(within(table).getByText("0 of 625")).toBeInTheDocument();
-    expect(table.textContent).not.toMatch(/%/);
+    const section = screen.getByRole("region", { name: "It rarely passes a bad citation." });
+    expect(section.textContent).toContain("597 of 597");
+    expect(section.textContent).toContain("0 of 625");
+    expect(section.textContent).not.toMatch(/%/);
   });
 });
 
