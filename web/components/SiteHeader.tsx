@@ -4,6 +4,7 @@ import PhoneMenu from "./PhoneMenu";
 import { ThemeToggle } from "./ThemeToggle";
 
 const NAV = [
+  { href: "/", label: "Home" },
   { href: "/live", label: "Topple Live" },
   { href: "/evidence", label: "Evidence" },
 ];
@@ -38,7 +39,7 @@ export default function SiteHeader({ showCheck = true }: { showCheck?: boolean }
         <Mark />
         <span className="text-xl font-extrabold [font-stretch:118%]">{WORDMARK}</span>
       </Link>
-      <nav aria-label="Main" className="flex items-center gap-x-2 sm:flex-wrap sm:gap-x-7 sm:gap-y-2">
+      <nav aria-label="Main" className="flex items-center gap-x-2 sm:flex-wrap sm:gap-x-4 sm:gap-y-2 md:gap-x-7">
         {NAV.map((n) => (
           <a
             key={n.href}

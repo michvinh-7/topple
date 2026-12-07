@@ -12,12 +12,17 @@ export default function HistoryPage() {
     <main className={`${PAGE} pb-16`}>
       <SiteHeader />
       <h1 className={`${PAGE_TITLE} mb-8`}>History</h1>
-      {apiUrl && <LibrarySearch apiUrl={apiUrl} />}
-      <h2 className={`${SECTION_TITLE} mb-2`}>On this device</h2>
-      <p className="mb-6 mt-0 max-w-[640px] text-muted">
-        The papers you checked from this device. This list is stored in your browser only, so it isn&apos;t shared and doesn&apos;t follow you to another device. The server keeps each paper for 7 days.
-      </p>
-      <HistoryList />
+      {/* Side by side on wide screens: what anyone has checked, and what this browser has. */}
+      <div className={`grid items-start gap-x-12 gap-y-12 ${apiUrl ? "lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]" : ""}`}>
+        {apiUrl && <LibrarySearch apiUrl={apiUrl} />}
+        <section aria-labelledby="device-h" className="min-w-0">
+          <h2 id="device-h" className={`${SECTION_TITLE} mb-1`}>On this device</h2>
+          <p className="mb-3 mt-0 text-muted">
+            The papers you checked from this device. This list is stored in your browser only, so it isn&apos;t shared and doesn&apos;t follow you to another device. The server keeps each paper for 7 days.
+          </p>
+          <HistoryList />
+        </section>
+      </div>
     </main>
   );
 }

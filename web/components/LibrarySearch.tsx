@@ -5,9 +5,10 @@ import { useEffect, useRef, useState } from "react";
 import { ApiError } from "../lib/errors";
 import { loadAdminToken } from "../lib/admin";
 import { openLibraryPaper, rememberOpened, searchLibrary, type LibraryPaper } from "../lib/library";
+import Placeholders from "./Placeholders";
 import { Badge } from "./ui/badge";
 import { Button } from "./ui/button";
-import { RULED, RULED_ITEM, SECTION_TITLE } from "../lib/styles";
+import { RESULT_ROW, SECTION_TITLE } from "../lib/styles";
 
 const when = (iso: string) => {
   const t = Date.parse(iso);
@@ -23,6 +24,14 @@ export default function LibrarySearch({ apiUrl, fetchFn }: { apiUrl: string; fet
   const [opening, setOpening] = useState<string | null>(null);
   const [token, setToken] = useState<string | null>(null); // null until read from this browser
   const latest = useRef(0);
+  // The API sleeps when idle; after a few seconds, say why nothing has arrived yet.
+  const [slow, setSlow] = useState(false);
+  const waiting = papers === null && !error;
+  useEffect(() => {
+    if (!waiting) return;
+    const timer = setTimeout(() => setSlow(true), 3500);
+    return () => clearTimeout(timer);
+  }, [waiting]);
 
   useEffect(() => {
     // The token lives in this browser only, so it can't be read during the server render.
@@ -67,7 +76,7 @@ export default function LibrarySearch({ apiUrl, fetchFn }: { apiUrl: string; fet
   }
 
   return (
-    <section aria-labelledby="library-h" className="mb-12 max-w-[860px]">
+    <section aria-labelledby="library-h" className="min-w-0">
       <h2 id="library-h" className={SECTION_TITLE}>Search checked papers</h2>
       <p className="mb-3 mt-1 max-w-[640px] text-muted">
         {token
@@ -82,20 +91,21 @@ export default function LibrarySearch({ apiUrl, fetchFn }: { apiUrl: string; fet
         onChange={(e) => setQuery(e.target.value)}
         placeholder="Search by title or DOI"
         autoComplete="off"
-        className="box-border min-h-11 w-full max-w-[560px] rounded-lg border border-solid border-line bg-panel px-3 text-ink"
+        className="box-border min-h-11 w-full rounded-lg border border-solid border-line bg-panel px-3 text-ink"
       />
       <div aria-live="polite" className="mt-3">
         {error && <p role="alert" className="m-0 text-danger">{error}</p>}
-        {!error && papers === null && <p className="m-0 text-muted">Loading…</p>}
+        {waiting && slow && <p className="m-0 mb-3 text-sm text-muted">This can take up to half a minute if the server has been idle.</p>}
+        {waiting && <Placeholders label="Loading checked papers…" />}
         {!error && papers?.length === 0 && (
           <p className="m-0 text-muted">{query.trim() ? "No checked paper matches that." : "No papers have been checked yet."}</p>
         )}
       </div>
       {papers && papers.length > 0 && (
-        <ul className={`${RULED} mt-3`}>
-          {papers.map((p) => (
-            <li key={p.id} data-id={p.id} className={`${RULED_ITEM} flex flex-wrap items-center justify-between gap-3`}>
-              <div className="min-w-0 flex-1">
+        <ul className="m-0 mt-3 flex list-none flex-col gap-2.5 p-0">
+          {papers.map((p, i) => (
+            <li key={p.id} data-id={p.id} className={`${RESULT_ROW} flex flex-wrap items-center justify-between gap-3`} style={{ animationDelay: `${Math.min(i, 8) * 50}ms` }}>
+              <div className="min-w-0 flex-[1_1_16em]">
                 <p className="m-0 font-semibold [overflow-wrap:anywhere]">{p.title}</p>
                 <p className="m-0 mt-1 text-sm text-muted [overflow-wrap:anywhere]">
                   {[p.doi, when(p.createdAt), `${p.sources} sources`, `${p.claims} claims`, `${p.conclusions} conclusions`].filter(Boolean).join(", ")}

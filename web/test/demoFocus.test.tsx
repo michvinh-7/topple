@@ -67,7 +67,7 @@ describe("a shorter header", () => {
   test("keeps three page links; History and Settings sit behind More", () => {
     render(<SiteHeader />);
     const nav = screen.getByRole("navigation", { name: "Main" });
-    expect(within(nav).getAllByRole("link").map((a) => a.textContent)).toEqual(["Topple Live", "Evidence", "Check a paper"]);
+    expect(within(nav).getAllByRole("link").map((a) => a.textContent)).toEqual(["Home", "Topple Live", "Evidence", "Check a paper"]);
     press("More");
     expect(within(nav).getByRole("link", { name: "History" })).toHaveAttribute("href", "/history");
     expect(within(nav).getByRole("link", { name: "Settings" })).toHaveAttribute("href", "/settings");
