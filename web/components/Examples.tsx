@@ -25,6 +25,7 @@ export default function Examples({ examples }: { examples: Example[] }) {
       headline={headline}
       caption={caption}
       compact
+      replay
       tabs={
         <ExampleTabs
           names={examples.map((e) => e.tab)}

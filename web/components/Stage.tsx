@@ -15,6 +15,7 @@ export default function Stage({
   caption,
   actions,
   headline,
+  replay,
   compact = false,
   children,
 }: {
@@ -29,6 +30,8 @@ export default function Stage({
   actions?: ReactNode;
   /** The result in one sentence, in place of the counts until the reader changes the tower. */
   headline?: string;
+  /** The retraction replay controls, under the sentence. */
+  replay?: ReactNode;
   /** Home page: the colour key and tally fold into "How to read this tower" so the tower fits the first screen. */
   compact?: boolean;
   /** The tower. */
@@ -46,6 +49,7 @@ export default function Stage({
           {finding}
         </p>
       )}
+      {replay}
       <div className={`flex flex-col-reverse gap-x-4 gap-y-1 sm:flex-row sm:items-end sm:justify-between ${tabs ? "" : "pb-2"}`}>
         {tabs ?? <span />}
         <p className={`m-0 text-[15px] tabular-nums text-muted sm:pb-2.5 ${finding ? "sm:hidden" : ""}`}>{tallyCaption(t)}</p>

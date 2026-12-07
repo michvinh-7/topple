@@ -15,7 +15,8 @@ const demo = demoJson as Graph;
 describe("the demo's finding", () => {
   test("is one sentence above the tower", async () => {
     render(await Home());
-    const headline = screen.getByText(DEMO_PAPER.finding);
+    // The finding itself appears once the retraction is applied (retractionReplay.test.tsx).
+    const headline = screen.getByText("Before the retraction, all 3 conclusions stand.");
     expect(compareDocumentPosition(headline, screen.getByRole("group", { name: "Evidence tower" }))).toBe("before");
   });
 

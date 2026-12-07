@@ -22,6 +22,8 @@ export interface TowerProps {
   state: TowerState;
   selected: string | null;
   highlight?: string[];
+  /** Scores that decide which sources stay on screen, so blocks hold their places while the shown scores change. */
+  layoutResults?: TowerState["results"];
   onSelect(id: string): void;
   onPull(id: string): void;
 }
@@ -54,7 +56,7 @@ function hiddenCount(integrity: Record<string, unknown>): number | null {
   return bad ? hidden : null;
 }
 
-export default function Tower({ state, selected, highlight = [], onSelect, onPull }: TowerProps) {
+export default function Tower({ state, selected, highlight = [], layoutResults, onSelect, onPull }: TowerProps) {
   const [hover, setHover] = useState<string | null>(null);
   const [listOpen, setListOpen] = useState(false);
   const listId = useId();
@@ -65,8 +67,8 @@ export default function Tower({ state, selected, highlight = [], onSelect, onPul
   const pinned = useMemo(() => new Set(Object.keys(applied.pins)), [applied]);
   const compact = useCompact();
   const layout = useMemo(
-    () => layoutTower(applied.graph, { results: state.results, pinned, compact }),
-    [applied, state.results, pinned, compact],
+    () => layoutTower(applied.graph, { results: layoutResults ?? state.results, pinned, compact }),
+    [applied, layoutResults, state.results, pinned, compact],
   );
   const pulledIds = useMemo(() => new Set(state.graph.pulled ?? []), [state.graph]);
   const lit = useMemo(() => (hover ? supportPath(edges, hover) : null), [edges, hover]);
