@@ -1,6 +1,6 @@
 # Topple: status check
 
-Written Sun 6 Dec 2026 as a hand-off for another Claude chat. Read this first, then the repo. Where this file and the repo disagree, the repo wins (the README's status table is dated 5 Dec and a few numbers have moved on).
+Written Sun 6 Dec 2026 as a hand-off for another Claude chat, and updated that evening after the redesign, the check and about pages and the grey-block passage check merged. Read this first, then the repo. Where this file and the repo disagree, the repo wins (the README's status table is dated 5 Dec and a few numbers have moved on).
 
 Repo: https://github.com/michvinh-7/topple (public). Live site: https://topple-topaz.vercel.app. API: https://topple-pipeline.onrender.com.
 
@@ -60,7 +60,21 @@ Layout: `core/`, `core-ts/`, `contract/` (graph schema + `events.md`), `fixtures
 `POST /papers`, `GET /papers/{id}/graph`, `/events`, `/report`, `POST /papers/{id}/pull`, `/override`, `GET /library`, `POST /library/{id}/open`, `POST /claims/check` (Topple Live), `POST /claims/passage`, `POST /claims/argue`, `POST /sources/fulltext`, `POST /settings/test`, `GET /healthz`.
 
 ### Web app (`web/`)
-Tower with evidence cards and pull/restore; overrides (change verdict, central vs context, pin score with a reason, reclassify claim); **Ask Claude to adjust** (type an instruction, preview the proposal, accept); upload with live progress; **Check the full text** (Europe PMC open-access paragraphs); **Check a passage** (paste text); **Argue this**; export as Markdown or PDF via print dialog (lists every conclusion, claim, source, quote, change and the limits); Copy link with 7-day note; history; searchable library; bring-your-own-key settings; light/dark theme; phone layout; "how to read this" guide; trust page (`/trust`) stating what can and can't be trusted; `/live` page with the extension download; two real example towers on the home page (a retraction that topples every conclusion; a retracted study cited only as background, so the conclusion holds).
+Tower with evidence cards and pull/restore; overrides (change verdict, central vs context, pin score with a reason, reclassify claim); **Ask Claude to adjust** (type an instruction, preview the proposal, accept); upload with live progress; **Check the full text** (Europe PMC open-access paragraphs); **Check a passage** (paste text); **Argue this**; export as Markdown or PDF via print dialog (lists every conclusion, claim, source, quote, change and the limits); Copy link with 7-day note; history; searchable library; bring-your-own-key settings; light/dark theme; phone layout; "how to read this" guide; trust page (`/trust`) stating what can and can't be trusted; `/live` page with the extension download; two real example towers on the home page (a retraction that topples every conclusion; a retracted study cited only as background, so the conclusion holds); the redesign and new pages listed below.
+
+### Redesign and new pages (PRs #82 to #85, merged 6 Dec)
+- **Home:** a two-weight headline, the tower on the first screen in a full-width stage (the colour key and tally fold into "How to read this tower"; Ask Claude is behind a button), the measured results as a blue band with large figures, a large-numeral "How it works", and a closing band that links to the check page. One entrance animation on the hero, hover transitions, all off under `prefers-reduced-motion`.
+- **`/check`:** the upload form moved here from the home page, with the three steps and the limits line. The home hero, the link under the demo, the closing band and the header's **Check a paper** button all go to it.
+- **`/about`:** why it exists, what is different, a flow diagram of the pipeline and stack that marks the two steps Claude does (`web/components/StackDiagram.tsx`), the measured results, where Claude is and isn't used, who it is for (says nobody outside the team has used it yet), credits.
+- **`/trust`:** same look, with Measured results moved up into the blue band after the hero. The three headline figures are capped at 72 px so they never overlap.
+- **Header:** About added to the nav; Check a paper shows everywhere except `/check`.
+- **Tokens:** the blue band tokens (`--band*`) are in `web/app/globals.css` and must also be in `extension/static/panel.css` (a test holds them equal; the committed zip is rebuilt with `npm run pack -w extension`).
+
+### Check a passage on grey blocks (PR #86, merged)
+An **unresolved** source (hatched grey, no score) now has **Set its colour from a passage** on its card. The reader pastes text from the source and picks which claim it should back. Topple grades it with the existing `/claims/passage`, then suggests green (supported), yellow (partly) or removing it (contradicted or can't verify). The reader chooses any of the three. Green carries a tooltip and visible text: Topple can't confirm the source exists or wasn't retracted.
+- Applying a colour adds a `pin` on the source (green 1.0, yellow 0.7, by `user`, reason starts "From a passage you pasted: “") plus a `set_verdict` on the graded link, so the claim moves too. A pin alone would not, because a healthy source's "can't verify" link is left out of scoring. Removing it is the existing Pull.
+- Sources that were **not found** get no passage tool, only a note and Pull (a dead DOI is positive evidence).
+- No change to `core/`, `core-ts/`, scoring or the pipeline. Code: `web/components/GreyPassage.tsx`, `web/lib/greyPassage.ts`. Overrides save to the server for uploaded papers, so a reload keeps them (checked by hand against a local API with the grading stubbed; the real model grading of this path was not run).
 
 ### Argue this (PR #79, merged)
 Button on any source with a DOI. User argues; `grade_argument` re-reads the abstract with the argument wrapped as untrusted data. The verdict moves only if a verbatim quote backs it; insisting alone changes nothing. The override reason begins "From the abstract, after you argued: “". Shares the 20-per-hour re-check limit. Validated on the real model with three cases (correct argument, wrong argument, authority claim): all behaved. Run `python -m topple_pipeline.argue_check` to repeat it.
@@ -77,24 +91,25 @@ Select up to 5,000 characters, up to 6 claims. Each gets a verdict (supported / 
 - Tooling: `topple eval`, `python -m topple_pipeline.live_eval` (`--edges`, `--limit`, `--repeat`, `--json`), `live_retrieval`, `scifact`, `hidden_corpus`; `TOPPLE_EVAL_UNCACHED=1` makes repeats honest.
 
 ### Test counts (latest runs)
-pipeline 1190 passed, 4 skipped; core 100; web 429; extension 95; core-ts about 45 (older count). Commands: `cd pipeline && ../.venv/bin/python -m pytest -q -p no:cacheprovider`; `.venv/bin/python -m pytest -q -p no:cacheprovider core/tests`; `cd web && npx vitest run`, `npx tsc --noEmit -p .`, `npx eslint components app lib test`, `npm run build`; `cd extension && npx vitest run`. One known pre-existing lint error in `web/components/LivePaper.tsx`.
+pipeline 1190 passed, 4 skipped on 5 to 6 Dec (plus one new test since; a later local run had three DOI-fetch tests fail, see section 6); core 100; web 457 (50 files); extension 95; core-ts about 45 (older count). Commands: `cd pipeline && ../.venv/bin/python -m pytest -q -p no:cacheprovider`; `.venv/bin/python -m pytest -q -p no:cacheprovider core/tests`; `cd web && npx vitest run`, `npx tsc --noEmit -p .`, `npx eslint components app lib test`, `npm run build`; `cd extension && npx vitest run`. One known pre-existing lint error in `web/components/LivePaper.tsx`.
 
-## 5. Current state of the repo (6 Dec)
+## 5. Current state of the repo (6 Dec, evening)
 
-- `master` has everything through PR #79 (Argue this). No other PR is open.
-- Local branch `feat/hidden-eval` has two unpushed commits: a generated hidden-text corpus with a pinned test, and scanner fixes (metadata, erased text, small text, quoted-prompt and figure false alarms). **Not yet pushed or opened as a PR.**
-- Untracked and deliberately uncommitted: `eval/live/baseline.json` (the Live baseline output; undecided whether to publish) and `eval/results-edges.before.md`. `eval/hidden/` is generated and git-ignored.
-- Temporary worktree `/Users/MV/Desktop/topple-marker` can be deleted.
+- `master` is at the merge of PR #86. PRs #81 (hidden-text eval), #82 (declutter), #83 to #85 (redesign, check page, about page, header) and #86 (grey-block passage check) are all merged. No PR is open. CI was green on #86.
+- Still untracked and deliberately uncommitted: `.github/agents/`, `.github/hooks/`, `.github/skills/`, `eval/live/baseline.json` (undecided whether to publish) and `eval/results-edges.before.md`. `eval/hidden/` and `screenshots/` are git-ignored.
+- **Not verified:** whether Render and Vercel have redeployed from the latest master. Vercel builds on merge; Render must be checked in its dashboard (the scanner fixes from #81 and anything else the API needs).
+- Temporary worktree `/Users/MV/Desktop/topple-marker` can be deleted if it still exists.
 
 ## 6. Remaining tasks (priority order)
 
 **Before the deadline**
-1. Push `feat/hidden-eval` and open its PR; decide on the three broad instruction phrases (narrow them to require an object like "this paper" or "the user", at the cost of missing a bare "Do not mention this").
-2. Merge, then **redeploy**: Render (new `/claims/argue`, Live changes, scanner fixes) and Vercel (Argue button, install zip).
-3. Try Argue this on the live site with DOI `10.1007/s41105-017-0099-5`; try "Check the full text" and "Save as PDF" in a real browser.
-4. Record the demo video, then set `DEMO_VIDEO_URL` in `web/lib/site.ts` (currently empty).
-5. Update the trust page with final numbers and caveats after the Sunday-night freeze; publish counts ("measured on N claims"), never a bare percentage.
-6. Submit before 5 pm EST Monday. Monday: no behaviour changes.
+1. **Confirm the deploys.** Render: a deploy at or after the latest master, `GET /healthz` ok, and `/claims/passage` works. Vercel: open the live site and click through the home page, `/check`, `/about`, `/trust` and `/live`.
+2. **Smoke test the live site on the real server** (these cost a few cents): upload a short PDF or paste a DOI on `/check` and watch the tower build; open a grey (unresolved) source on a real result and try the new passage check; try Argue this on DOI `10.1007/s41105-017-0099-5`; "Check the full text" and "Save as PDF" in a real browser. The grey passage path has only been exercised with a stubbed grader.
+3. **Record the demo video**, then set `DEMO_VIDEO_URL` in `web/lib/site.ts` (currently empty, so the hero's Watch the demo button is hidden). A suggested path: home hero, pull a source in the demo tower, `/check`, Topple Live, `/trust`.
+4. **Look at the three failing tests** in `pipeline/tests/test_api.py` (`test_doi_run_fetches_pdf_and_streams_graph_with_doi` and two siblings: `FileExistsError` saving the fetched PDF). They failed identically with and without the latest changes in a local run on Python 3.15; CI passed. Likely a leftover directory or environment issue, but not confirmed.
+5. Decide the three broad hidden-text phrases (narrow them or leave them; they flag ordinary prose) and whether to publish `eval/live/baseline.json`.
+6. Final read of `/trust` and `/about` against the measurements. Publish counts ("measured on N claims"), never a bare percentage. The About page says nobody outside the team has used Topple yet; keep that true.
+7. Submit before 5 pm EST Monday (aim for noon). Monday: no behaviour changes.
 
 **Live-eval work (optional; plan in `docs/live-eval-plan.md`, owner's to run)**
 - Fill in "Your label" for the 9 disputed claims in `eval/live/label-review.md`.
@@ -126,7 +141,7 @@ From the ranked tables in `docs/user-stories*.md`:
 - **Secrets:** `.env` holds `ANTHROPIC_API_KEY` and is git-ignored. Never commit it or paste keys. Key settings: `EXTRACT_MODEL`, `GRADE_MODEL_PUBLIC`, `GRADE_MODEL_DEMO`, `DAILY_SPEND_CAP_USD`, `RUN_BUDGET_USD`, `ALLOWED_ORIGINS`, `DATABASE_URL`, `OPENALEX_API_KEY`, `ADMIN_TOKEN`, `TOPPLE_EVAL_UNCACHED`.
 - **Local run:** `pip install -e core -e "pipeline[dev]"`, `npm ci`, `topple serve` (API on :8000), `npm run dev -w web`; set `NEXT_PUBLIC_API_URL=http://localhost:8000` in `web/.env.local`. Without it the site runs demo-only. `topple doctor` checks setup for free.
 - **Git habits in this project:** feature branches off `master`, PRs with a Checks section, commit messages end with the Claude co-author trailer. Never commit PDFs of papers (the repo is public); `eval_big/` and `.claude/` are git-ignored.
-- **Known quirks:** branded Chrome ignores `--load-extension` (use CDP `Extensions.loadUnpacked` when testing); BSD `sed` needs `-i ''`; `edge-N` ids in Live eval output are interleaved by label and are not row N of `eval/edges.jsonl`.
+- **Known quirks:** the repo's `.venv` is Python 3.15 and in one session could not import `topple_core` (run pytest with `PYTHONPATH=core:pipeline`); `next build` does not disturb a running `next dev`; ports 8001 and 8002 may be taken by other local apps; branded Chrome ignores `--load-extension` (use CDP `Extensions.loadUnpacked` when testing); BSD `sed` needs `-i ''`; `edge-N` ids in Live eval output are interleaved by label and are not row N of `eval/edges.jsonl`.
 
 ## 9. Where to look
 
@@ -137,6 +152,8 @@ From the ranked tables in `docs/user-stories*.md`:
 | Web app and Vercel settings | `web/README.md` |
 | Extension install and behaviour | `extension/README.md` |
 | Event stream and graph contract | `contract/events.md`, `contract/graph.schema.json` |
+| The new pages | `web/app/check`, `web/app/about`, `web/components/StackDiagram.tsx`, `web/lib/steps.ts` |
+| Grey-block passage check | `web/components/GreyPassage.tsx`, `web/lib/greyPassage.ts`, `web/test/greyPassage.test.tsx` |
 | Original design | `docs/superpowers/specs/2026-11-27-jenga-design.md` |
 | Feature specs | `docs/superpowers/specs/2026-12-05-*.md` |
 | Who it is for | `docs/user-stories.md`, `docs/user-stories-live.md` |
