@@ -60,13 +60,12 @@ Layout: `core/`, `core-ts/`, `contract/` (graph schema + `events.md`), `fixtures
 `POST /papers`, `GET /papers/{id}/graph`, `/events`, `/report`, `POST /papers/{id}/pull`, `/override`, `GET /library`, `POST /library/{id}/open`, `POST /claims/check` (Topple Live), `POST /claims/passage`, `POST /claims/argue`, `POST /sources/fulltext`, `POST /settings/test`, `GET /healthz`.
 
 ### Web app (`web/`)
-Tower with evidence cards and pull/restore; overrides (change verdict, central vs context, pin score with a reason, reclassify claim); **Ask Claude to adjust** (type an instruction, preview the proposal, accept); upload with live progress; **Check the full text** (Europe PMC open-access paragraphs); **Check a passage** (paste text); **Argue this**; export as Markdown or PDF via print dialog (lists every conclusion, claim, source, quote, change and the limits); Copy link with 7-day note; history; searchable library; bring-your-own-key settings; light/dark theme; phone layout; "how to read this" guide; trust page (`/trust`) stating what can and can't be trusted; `/live` page with the extension download; two real example towers on the home page (a retraction that topples every conclusion; a retracted study cited only as background, so the conclusion holds); the redesign and new pages listed below.
+Tower with evidence cards and pull/restore; overrides (change verdict, central vs context, pin score with a reason, reclassify claim); **Ask Claude to adjust** (type an instruction, preview the proposal, accept); upload with live progress; **Check the full text** (Europe PMC open-access paragraphs); **Check a passage** (paste text); **Argue this**; export as Markdown or PDF via print dialog (lists every conclusion, claim, source, quote, change and the limits); Copy link with 7-day note; history; searchable library; bring-your-own-key settings; light/dark theme; phone layout; "how to read this" guide; evidence page (`/evidence`) stating what can and can't be trusted; `/live` page with the extension download; two real example towers on the home page (a retraction that topples every conclusion; a retracted study cited only as background, so the conclusion holds); the redesign and new pages listed below.
 
 ### Redesign and new pages (PRs #82 to #85, merged 6 Dec)
 - **Home:** a two-weight headline, the tower on the first screen in a full-width stage (the colour key and tally fold into "How to read this tower"; Ask Claude is behind a button), the measured results as a blue band with large figures, a large-numeral "How it works", and a closing band that links to the check page. One entrance animation on the hero, hover transitions, all off under `prefers-reduced-motion`.
 - **`/check`:** the upload form moved here from the home page, with the three steps and the limits line. The home hero, the link under the demo, the closing band and the header's **Check a paper** button all go to it.
-- **`/about`:** why it exists, what is different, a flow diagram of the pipeline and stack that marks the two steps Claude does (`web/components/StackDiagram.tsx`), the measured results, where Claude is and isn't used, who it is for (says nobody outside the team has used it yet), credits.
-- **`/trust`:** same look, with Measured results moved up into the blue band after the hero. The three headline figures are capped at 72 px so they never overlap.
+- **`/evidence`** (replaces `/about` and `/trust`, which redirect): a sideways strip of the seven pipeline steps (`web/components/PipelineSteps.tsx`), what is different, the claim-grading figure with every measured table folded under it, known limits, what Claude does and never does, credits. The home page shows the same figure (`web/components/ResultsFigure.tsx`).
 - **Header:** About added to the nav; Check a paper shows everywhere except `/check`.
 - **Tokens:** the blue band tokens (`--band*`) are in `web/app/globals.css` and must also be in `extension/static/panel.css` (a test holds them equal; the committed zip is rebuilt with `npm run pack -w extension`).
 
@@ -103,12 +102,12 @@ pipeline 1190 passed, 4 skipped on 5 to 6 Dec (plus one new test since; a later 
 ## 6. Remaining tasks (priority order)
 
 **Before the deadline**
-1. **Confirm the deploys.** Render: a deploy at or after the latest master, `GET /healthz` ok, and `/claims/passage` works. Vercel: open the live site and click through the home page, `/check`, `/about`, `/trust` and `/live`.
+1. **Confirm the deploys.** Render: a deploy at or after the latest master, `GET /healthz` ok, and `/claims/passage` works. Vercel: open the live site and click through the home page, `/check`, `/evidence` and `/live`.
 2. **Smoke test the live site on the real server** (these cost a few cents): upload a short PDF or paste a DOI on `/check` and watch the tower build; open a grey (unresolved) source on a real result and try the new passage check; try Argue this on DOI `10.1007/s41105-017-0099-5`; "Check the full text" and "Save as PDF" in a real browser. The grey passage path has only been exercised with a stubbed grader.
-3. **Record the demo video**, then set `DEMO_VIDEO_URL` in `web/lib/site.ts` (currently empty, so the hero's Watch the demo button is hidden). A suggested path: home hero, pull a source in the demo tower, `/check`, Topple Live, `/trust`.
+3. **Record the demo video**, then set `DEMO_VIDEO_URL` in `web/lib/site.ts` (currently empty, so the hero's Watch the demo button is hidden). A suggested path: home hero, pull a source in the demo tower, `/check`, Topple Live, `/evidence`.
 4. **Look at the three failing tests** in `pipeline/tests/test_api.py` (`test_doi_run_fetches_pdf_and_streams_graph_with_doi` and two siblings: `FileExistsError` saving the fetched PDF). They failed identically with and without the latest changes in a local run on Python 3.15; CI passed. Likely a leftover directory or environment issue, but not confirmed.
 5. Decide the three broad hidden-text phrases (narrow them or leave them; they flag ordinary prose) and whether to publish `eval/live/baseline.json`.
-6. Final read of `/trust` and `/about` against the measurements. Publish counts ("measured on N claims"), never a bare percentage. The About page says nobody outside the team has used Topple yet; keep that true.
+6. Final read of `/evidence` against the measurements. Publish counts ("measured on N claims"), never a bare percentage. Don't claim anyone outside the team has used Topple unless they have.
 7. Submit before 5 pm EST Monday (aim for noon). Monday: no behaviour changes.
 
 **Live-eval work (optional; plan in `docs/live-eval-plan.md`, owner's to run)**
@@ -152,7 +151,7 @@ From the ranked tables in `docs/user-stories*.md`:
 | Web app and Vercel settings | `web/README.md` |
 | Extension install and behaviour | `extension/README.md` |
 | Event stream and graph contract | `contract/events.md`, `contract/graph.schema.json` |
-| The new pages | `web/app/check`, `web/app/about`, `web/components/StackDiagram.tsx`, `web/lib/steps.ts` |
+| The new pages | `web/app/check`, `web/app/evidence`, `web/components/PipelineSteps.tsx`, `web/lib/steps.ts` |
 | Grey-block passage check | `web/components/GreyPassage.tsx`, `web/lib/greyPassage.ts`, `web/test/greyPassage.test.tsx` |
 | Original design | `docs/superpowers/specs/2026-11-27-jenga-design.md` |
 | Feature specs | `docs/superpowers/specs/2026-12-05-*.md` |

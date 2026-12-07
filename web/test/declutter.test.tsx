@@ -70,7 +70,7 @@ describe("the header", () => {
     expect(menu).toHaveAttribute("aria-expanded", "true");
     const list = document.getElementById("phone-menu")!;
     expect(within(list).getAllByRole("link").map((a) => a.textContent)).toEqual([
-      "Topple Live", "Trust", "About", "History", "Settings",
+      "Topple Live", "Evidence", "History", "Settings",
     ]);
     await userEvent.keyboard("{Escape}");
     expect(document.getElementById("phone-menu")).toBeNull();
@@ -86,7 +86,7 @@ describe("the header", () => {
   test("choosing a menu link closes it", async () => {
     render(<SiteHeader showCheck={false} />);
     await userEvent.click(screen.getByRole("button", { name: "Menu" }));
-    await userEvent.click(within(document.getElementById("phone-menu")!).getByRole("link", { name: "Trust" }));
+    await userEvent.click(within(document.getElementById("phone-menu")!).getByRole("link", { name: "Evidence" }));
     expect(document.getElementById("phone-menu")).toBeNull();
   });
 });

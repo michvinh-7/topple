@@ -4,7 +4,7 @@
 
 **Pull a bad source. Watch what falls.**
 
-**Live site:** [topple-topaz.vercel.app](https://topple-topaz.vercel.app) · [what you can and can't trust](https://topple-topaz.vercel.app/trust)
+**Live site:** [topple-topaz.vercel.app](https://topple-topaz.vercel.app) · [what you can and can't trust](https://topple-topaz.vercel.app/evidence)
 
 It works on research papers. Sources are looked up in research databases, so web pages cited as sources are not checked automatically. A reader can paste a passage from one to check a claim against that text.
 
