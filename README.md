@@ -4,7 +4,7 @@
 
 **Pull a bad source. Watch what falls.**
 
-**[Try it live](https://topple-live.vercel.app)** · [Topple Live, the Chrome extension](https://topple-live.vercel.app/live) · [What you can and can't trust](https://topple-live.vercel.app/evidence)
+**[Try it live](https://topple-live.vercel.app)** · [Topple Live, the Chrome extension](https://topple-live.vercel.app/live) · [What you can and can't trust](https://topple-live.vercel.app/evidence) · [Pitch deck](presentation/topple-pitch.pdf)
 
 ![The example tower after a retraction: two retracted sources take down three claims and all three conclusions.](docs/images/tower-after-retraction.png)
 
@@ -67,7 +67,7 @@ Built for SlayHacks 2026.
 | Pick out claims in selected text and write the search query (Topple Live) | Compute every score, with the same weakest-link rule in Python and TypeScript |
 | Reply when you argue a verdict, and propose changes you ask for | Apply a change only after you accept it |
 
-The site and extension use `claude-sonnet-5-5` by default. You can use your own Anthropic or Gemini key; the Gemini path is lightly tested: its automated tests use a mocked API, one full paper check has run live on `gemini-3.8-flash`, and its accuracy hasn't been measured.
+The site and extension use `claude-sonnet-5-5` by default. You can use your own Anthropic or Gemini key. Gemini is lightly tested: its automated tests use a mocked API, one full paper check has run live on `gemini-3.8-flash`, and its accuracy hasn't been measured.
 
 **Responsible use**
 - Claude never sets a score; only you can pin one, with a reason.
@@ -89,7 +89,7 @@ You can step in when the machine is wrong: change a verdict, flip a source betwe
 
 ## Topple Live
 
-A Chrome extension, built by Kishan Rishik Kota. Select text on any page, right-click and choose **Check claims with Topple**, or paste it into the side panel.
+A Chrome extension, created by Kishan Rishik Kota and extended and tested by Michael Nguyen. Select text on any page, right-click and choose **Check claims with Topple**, or paste it into the side panel.
 
 - Each claim is marked supported, shaky, unsupported or couldn't verify, with the deciding quote and a small tower you can pull apart.
 - No citation in the text? Topple searches OpenAlex for related papers and says that it found them itself.
@@ -227,7 +227,8 @@ CI runs all of these on every push, and fails if the Python and TypeScript engin
 | `extension/` | Topple Live, the Chrome extension. See [`extension/README.md`](extension/README.md). |
 | `eval/` | Format and instructions for the labelled eval set. See [`eval/README.md`](eval/README.md). |
 | `render.yaml` | Render blueprint for the pipeline service. |
-| `docs/superpowers/` | Design spec and implementation plans. |
+| `presentation/` | The pitch deck (PowerPoint and PDF). |
+| `docs/superpowers/` | Design spec and implementation plans, under the working name "Jenga". |
 
 ## Deploy
 
@@ -236,15 +237,11 @@ CI runs all of these on every push, and fails if the Python and TypeScript engin
 
 Public limits: PDFs up to 20 MB and 60 references, 3 new papers per visitor per hour, and a daily cap on Claude spend.
 
-## Design docs
-
-The project was planned under its working name, Jenga, so the file names still say so.
-
-- Spec: [`docs/superpowers/specs/2026-11-27-jenga-design.md`](docs/superpowers/specs/2026-11-27-jenga-design.md)
-- Plans: [core](docs/superpowers/plans/2026-11-27-jenga-core.md) · [tower](docs/superpowers/plans/2026-11-27-jenga-tower.md) · [pipeline](docs/superpowers/plans/2026-11-28-jenga-pipeline.md) · [UI redesign](docs/superpowers/plans/2026-11-29-jenga-ui-redesign.md)
-
 ## Built with
 
 Python, FastAPI, PyMuPDF, pydantic · TypeScript, Next.js, React, Tailwind · OpenAlex, Crossref, PubMed, Europe PMC, Retraction Watch data · Claude (extraction, grading and adjustments), with development done alongside Claude Code.
 
-By [Michael Nguyen](https://github.com/michvinh-7). Topple Live (the Chrome extension) and the pitch deck are by Kishan Rishik Kota.
+## Team
+
+- **[Michael Nguyen](https://github.com/michvinh-7):** checking pipeline, scoring engine, web app, evaluations and deployment; also extended and tested Topple Live.
+- **Kishan Rishik Kota:** created Topple Live (the extension, claim checks and number check) and the original pitch deck.
