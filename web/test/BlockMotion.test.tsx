@@ -23,7 +23,7 @@ test("a fallen block stays clickable and opens its card", async () => {
     </svg>,
   );
   await userEvent.click(screen.getByRole("button"));
-  expect(onSelect).toHaveBeenCalledWith(node.id);
+  await vi.waitFor(() => expect(onSelect).toHaveBeenCalledWith(node.id));
 });
 
 function renderBlock(state: "fallen" | "unresolved" | "stable") {

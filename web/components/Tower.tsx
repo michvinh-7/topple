@@ -1,9 +1,11 @@
 "use client";
 
-import { useId, useMemo, useState, type CSSProperties } from "react";
+import { useCallback, useContext, useId, useMemo, useState, type CSSProperties } from "react";
+import { createPortal } from "react-dom";
 import { applyOverrides } from "@topple/core";
 import { layoutTower } from "../lib/layout";
 import { displayName } from "../lib/names";
+import { slotUsable, TipSlot } from "../lib/tipSlot";
 import type { TowerState } from "../lib/towerState";
 import { useCompact } from "../lib/useCompact";
 import Block from "./Block";
@@ -62,6 +64,16 @@ function hiddenCount(integrity: Record<string, unknown>): number | null {
 
 export default function Tower({ state, selected, highlight = [], focus = null, links, layoutResults, onSelect, onPull }: TowerProps) {
   const [hover, setHover] = useState<string | null>(null);
+  const slot = useContext(TipSlot);
+  // Decided as the pointer arrives: the row above the tower if it can be seen, else a box by the block.
+  const [docked, setDocked] = useState(false);
+  const onHover = useCallback(
+    (id: string | null) => {
+      setHover(id);
+      if (id) setDocked(slotUsable(slot));
+    },
+    [slot],
+  );
   const [listOpen, setListOpen] = useState(false);
   const listId = useId();
   // One applied view (reclassify, exclude, edge ops) drives colours, labels, edges and pins.
@@ -122,6 +134,19 @@ export default function Tower({ state, selected, highlight = [], focus = null, l
       return [{ key: `${e.from}>${e.to}`, d: `M${x1} ${y1} C${x1} ${y1 - bow} ${x2} ${y2 + bow} ${x2} ${y2}` }];
     });
   }, [focus, links, layout, edges, state.results]);
+  const tip = tipBox && tipNode && tipResult && (
+    <BlockTip
+      box={tipBox}
+      node={tipNode}
+      result={tipResult}
+      pulled={pulledIds.has(tipBox.id)}
+      shared={readTogether(state.graph, tipBox.id, tipResult)}
+      unverified={unverified.has(tipBox.id)}
+      width={layout.width}
+      height={height}
+      docked={docked && slot !== null}
+    />
+  );
   const crack = `M${layout.width * 0.3} ${slabY} l12 ${slabH * 0.4} l-9 ${slabH * 0.25} l14 ${slabH * 0.35} M${layout.width * 0.7} ${slabY} l-10 ${slabH * 0.5} l11 ${slabH * 0.5}`;
 
   return (
@@ -183,7 +208,7 @@ export default function Tower({ state, selected, highlight = [], focus = null, l
               unverified={unverified.has(box.id)}
               onSelect={onSelect}
               onPull={onPull}
-              onHover={setHover}
+              onHover={onHover}
             />
           );
         })}
@@ -217,18 +242,7 @@ export default function Tower({ state, selected, highlight = [], focus = null, l
           {cracked && <path d={crack} fill="none" style={{ stroke: "var(--text)" }} strokeWidth={2} strokeLinejoin="bevel" />}
         </g>
       </svg>
-      {tipBox && tipNode && tipResult && (
-        <BlockTip
-          box={tipBox}
-          node={tipNode}
-          result={tipResult}
-          pulled={pulledIds.has(tipBox.id)}
-          shared={readTogether(state.graph, tipBox.id, tipResult)}
-          unverified={unverified.has(tipBox.id)}
-          width={layout.width}
-          height={height}
-        />
-      )}
+      {tip && (docked && slot ? createPortal(tip, slot) : tip)}
       </div>
       {overflow && listOpen && (
         <ul id={listId} className="overflow-list" aria-label="Hidden citations">

@@ -193,6 +193,8 @@ export default function PaperView({
             onPull={(id) => {
               fall.skip();
               check.stop();
+              // A slow double-click may have opened this block's evidence already; pulling is all it asks for.
+              setSelected((s) => (s === id ? null : s));
               tower.dispatch({ type: "pull", id });
             }}
           />

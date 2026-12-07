@@ -35,7 +35,7 @@ function standing(node: GraphNode, result: BlockResult, pulled: boolean, unverif
  * Hidden from screen readers: the block's own name already says it.
  */
 export default function BlockTip({
-  box, node, result, pulled, shared, unverified, width, height,
+  box, node, result, pulled, shared, unverified, width, height, docked = false,
 }: {
   box: BlockBox;
   node: GraphNode;
@@ -46,6 +46,8 @@ export default function BlockTip({
   /** The drawing's size, which `box` is measured in. */
   width: number;
   height: number;
+  /** Laid out in the stage's free row rather than floating by the block. */
+  docked?: boolean;
 }) {
   const percent = (v: number, of: number) => `${(v / of) * 100}%`;
   const centre = (box.x + box.w / 2) / width;
@@ -55,6 +57,20 @@ export default function BlockTip({
     : { left: percent(box.x + box.w / 2, width), transform: "translateX(-50%)" };
   const down = box.y < height / 2 ? { top: percent(box.y + box.h + 10, height) } : { bottom: percent(height - box.y + 10, height) };
   const reference = node.layer === "citation" && typeof node.evidence?.reference === "string" ? node.evidence.reference : null;
+  if (docked) {
+    return (
+      <div aria-hidden="true" data-testid="block-tip" data-docked="true" className="flex w-full min-w-0 items-center gap-3 text-left">
+        <p className="m-0 shrink-0 rounded-[3px] border border-solid border-line bg-panel px-2 py-1 text-xs font-semibold">
+          {standing(node, result, pulled, unverified)}
+        </p>
+        <p className="m-0 line-clamp-2 min-w-0 text-[13.5px] leading-[1.35] text-ink [overflow-wrap:anywhere]">
+          {displayName(node, box.id)}
+          {reference && <span className="text-muted">{` · ${reference}`}</span>}
+          {shared && <span className="text-muted">{` · ${READ_TOGETHER}`}</span>}
+        </p>
+      </div>
+    );
+  }
   return (
     <div
       aria-hidden="true"

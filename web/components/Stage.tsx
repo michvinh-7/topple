@@ -1,8 +1,9 @@
 "use client";
 
-import { useMemo, type ReactNode } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { applyOverrides } from "@topple/core";
 import { tally, tallyCaption, webPagesNote } from "../lib/tally";
+import { TipSlot } from "../lib/tipSlot";
 import type { TowerState } from "../lib/towerState";
 import HowToRead from "./HowToRead";
 import Legend from "./Legend";
@@ -48,6 +49,7 @@ export default function Stage({
   const untouched = (state.graph.overrides ?? []).length === 0 && (state.graph.pulled ?? []).length === 0;
   const finding = untouched ? headline : undefined;
   const why = webPagesNote(t);
+  const [tipSlot, setTipSlot] = useState<HTMLElement | null>(null);
   return (
     <div className={`stage-wrap flex flex-col ${compact ? "fit-screen" : ""}`}>
       <div className={compact ? "flex flex-col gap-x-6 lg:min-h-16 lg:flex-row lg:items-center lg:justify-between" : "contents"}>
@@ -67,8 +69,14 @@ export default function Stage({
         className={`relative ${compact ? "" : `border border-solid border-line bg-stage ${tabs ? "rounded-b-lg rounded-tr-lg" : "rounded-lg"}`}`}
       >
         {compact ? (
-          <div className="md:px-0">
+          <div className="relative md:px-0">
             <HowToRead inStage tally={<TallyPanel tally={t} row />} />
+            {/* The free space beside the button: a hovered block's words, so they cover no blocks. */}
+            <div
+              ref={setTipSlot}
+              data-tip-slot=""
+              className="pointer-events-none absolute left-[296px] right-0 top-1.5 hidden h-10 items-center overflow-hidden empty:before:text-[13px] empty:before:text-muted empty:before:content-['Hover_a_block_to_read_it_here.'] lg:flex"
+            />
           </div>
         ) : (
           <div className="flex items-start justify-between gap-6 px-3.5 pt-3.5 md:px-5 md:pt-4">
@@ -79,7 +87,9 @@ export default function Stage({
         {/* The summary panel is hidden on phones; this reason must not be. */}
         {why && !notice && <p className="m-0 px-3.5 pt-3 text-[13px] text-muted sm:hidden">{why}</p>}
         {towerBar}
-        <div className={`pb-5 md:pl-[148px] ${compact ? "pt-2 md:pt-1 md:pr-0" : "px-3 pt-6 md:pr-5 md:pt-8"}`}>{children}</div>
+        <div className={`pb-5 md:pl-[148px] ${compact ? "pt-2 md:pt-1 md:pr-0" : "px-3 pt-6 md:pr-5 md:pt-8"}`}>
+          <TipSlot.Provider value={tipSlot}>{children}</TipSlot.Provider>
+        </div>
         {adjust && <div className="stage-bar">{adjust}</div>}
       </div>
       {(caption || actions) && (
