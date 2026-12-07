@@ -168,6 +168,9 @@ input, textarea { padding: 6px 8px; }
   #report-sheet, #report-sheet * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
 
+/* A marked claim in the Topple Live sample. */
+.demo-mark { background-color: color-mix(in srgb, var(--mark) 24%, transparent); box-shadow: 0 2px 0 var(--mark); }
+
 /* Motion: the hero rises once on load and the results squares mark themselves once. Nothing else moves by itself. */
 @media (prefers-reduced-motion: no-preference) {
   @keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
@@ -181,6 +184,11 @@ input, textarea { padding: 6px 8px; }
   [data-reveal="shown"] > :nth-child(2) { animation-delay: 0.1s; }
   [data-reveal="shown"] > :nth-child(3) { animation-delay: 0.2s; }
   [data-reveal="shown"] > :nth-child(4) { animation-delay: 0.3s; }
+  /* Topple Live's sample check: a claim takes its colour as its card slides in. */
+  @keyframes light { from { background-color: transparent; box-shadow: 0 2px 0 transparent; } }
+  .demo-mark { animation: light 0.6s ease-out both; }
+  @keyframes slide { from { opacity: 0; transform: translateX(24px); } to { opacity: 1; transform: none; } }
+  .demo-card { animation: slide 0.5s cubic-bezier(0.16, 1, 0.3, 1) both; }
   /* Topple Live's step pictures draw themselves once. */
   @keyframes sweep { from { transform: scaleX(0); } }
   .art-sweep { transform-origin: left; animation: sweep 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.35s both; }

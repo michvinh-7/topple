@@ -235,7 +235,7 @@ export default function BlockCard({ state, id, sinking, onPull, onRestore, onClo
       {node.doi && layer === "citation" && <p className="m-0 mt-2 break-all font-mono text-xs text-muted">DOI {node.doi}</p>}
 
       {showSunk && (
-        <Section title="What sank it">
+        <Section title={result?.state === "fallen" ? "What sank it" : "What weakens it"}>
           {sinking.length > 0 ? (
             <ul className="m-0 pl-5">
               {sinking.map((s) => (

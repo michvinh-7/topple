@@ -4,7 +4,7 @@ import { describe, expect, test, vi } from "vitest";
 import { sinkingSources, type Graph } from "@topple/core";
 import BlockCard from "../components/BlockCard";
 import { initTower, towerReducer } from "../lib/towerState";
-import { demo } from "./fixtures";
+import { big, demo } from "./fixtures";
 
 function renderCard(id: string, graph: Graph = demo) {
   const state = initTower(graph);
@@ -34,6 +34,18 @@ describe("BlockCard", () => {
     renderCard("con2");
     expect(screen.getByText(/What sank it/)).toBeInTheDocument();
     expect(screen.getAllByText(/Ref 3/).length).toBeGreaterThan(0);
+  });
+
+  test("a wobbling block has not sunk, so it is asked what weakens it", () => {
+    // One corrected source under one claim: weakened, not fallen.
+    renderCard("c0", {
+      ...big(1, 1, 1),
+      nodes: [{ id: "r0", layer: "citation", status: "corrected" }, { id: "c0", layer: "claim", kind: "cited" }],
+      edges: [{ from: "r0", to: "c0", role: "central", verdict: "supported" }],
+    });
+    expect(screen.getByText("wobbling")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "What weakens it" })).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "What sank it" })).toBeNull();
   });
 
   test("retracted citation links its notice", () => {

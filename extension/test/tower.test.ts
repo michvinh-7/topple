@@ -128,6 +128,20 @@ describe("source blocks", () => {
     expect(withSource("supported", status)).toMatchObject({ says, state });
   });
 
+  // A correction is why the claim is shaky, so "supports" alone read as a contradiction.
+  it("says a supporting source was corrected", () => {
+    expect(withSource("supported", "corrected")).toMatchObject({ says: "corrected", state: "state-wobbling" });
+    expect(withSource("supported", "corrected").title).toContain("Corrected after publication");
+  });
+
+  it.each([
+    ["partly", "partly", "state-wobbling"],
+    ["contradicted", "contradicts", "state-fallen"],
+    ["cant_verify", "unclear", "state-unscored"],
+  ])("a correction doesn't hide that a source is %s", (verdict, says, state) => {
+    expect(withSource(verdict, "corrected")).toMatchObject({ says, state });
+  });
+
   it("keeps the full wording in the tooltip", () => {
     expect(withSource("cant_verify").title).toContain("Doesn't settle it");
   });
