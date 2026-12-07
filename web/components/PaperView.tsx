@@ -82,6 +82,14 @@ export default function PaperView({
     run();
   };
   const play = () => start(fall.play, ".tower-frame");
+  // A pull or an edit ends the replay, so the home page offers the example back as it was.
+  const changed = (tower.graph.overrides ?? []).length > 0 || (tower.graph.pulled ?? []).length > 0;
+  const reset = () => {
+    tower.dispatch({ type: "load", graph });
+    fall.rewind();
+    setSelected(null);
+    setWholeTower(false);
+  };
   // Cards and pulls act on the real tower, so touching a block first skips to it.
   const select = (id: string) => {
     fall.skip();
@@ -152,6 +160,11 @@ export default function PaperView({
                 onRewind={fall.rewind}
                 onShowAll={focus ? () => setWholeTower(true) : undefined}
               />
+            ) : replay && changed ? (
+              <div className="flex min-h-11 flex-wrap items-center gap-x-4 gap-y-2 pb-2">
+                <p className="m-0 text-[15px] text-muted">You&apos;ve changed the tower.</p>
+                <Button onClick={reset}>Reset tower</Button>
+              </div>
             ) : undefined
           }
           actions={
@@ -219,7 +232,7 @@ export default function PaperView({
       {(!compact || overrides.length > 0) && (
         <section aria-labelledby={logHeading} className="mt-8">
           <h2 id={logHeading} className="mb-2 mt-0 text-base font-bold [font-stretch:100%]">Override log</h2>
-          <OverrideLog overrides={overrides} />
+          <OverrideLog overrides={overrides} nodes={tower.graph.nodes} />
           <Button className="mt-3" disabled={overrides.length === 0} onClick={() => tower.dispatch({ type: "undo" })}>
             Undo last change
           </Button>

@@ -72,8 +72,8 @@ export default function HistoryList() {
               <p className="m-0 text-lg font-semibold [overflow-wrap:anywhere]">{e.title}</p>
               {e.summary && <p className="m-0 text-sm text-muted">{e.summary}</p>}
               {e.atRisk !== undefined && e.conclusions !== undefined && e.conclusions > 0 && (
-                <p className={`m-0 text-sm font-semibold ${e.atRisk > 0 ? "text-danger" : "text-ok"}`}>
-                  {e.atRisk > 0 ? `${e.atRisk} of ${e.conclusions} conclusions at risk` : "No conclusions at risk"}
+                <p className={`m-0 text-sm font-semibold ${e.atRisk > 0 ? "text-danger" : e.note ? "text-muted" : "text-ok"}`}>
+                  {e.atRisk > 0 ? `${e.atRisk} of ${e.conclusions} conclusions at risk` : (e.note ?? "No conclusions at risk")}
                 </p>
               )}
               {old && <p className="m-0 text-sm text-muted">Checked over {RETENTION_DAYS} days ago. The server may have deleted it.</p>}

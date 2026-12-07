@@ -169,8 +169,8 @@ describe("BlockCard overrides", () => {
     };
     const state = initTower(graph);
     renderCard("ref3", state);
-    expect(screen.getByText(/pin ref3 → 1 by user: other paper/)).toBeInTheDocument();
-    expect(screen.queryByText(/exclude con1/)).toBeNull();
+    expect(screen.getByText(/pin Ref 3 → 1 by user: other paper/)).toBeInTheDocument();
+    expect(screen.queryByText(/exclude Conclusion 1/)).toBeNull();
   });
 
   test("a selected id missing from the graph renders nothing", () => {

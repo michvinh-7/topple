@@ -297,7 +297,7 @@ export function buildReport(graph: Graph, results: Record<string, BlockResult>, 
         lookupReason: n.status === "unresolved" || n.status === "not_found" ? str(n.evidence?.lookup_reason) : null,
       }))
       .sort((a, b) => SOURCE_ORDER.indexOf(a.status) - SOURCE_ORDER.indexOf(b.status)),
-    changes: overrides.map(describeOverride),
+    changes: overrides.map((o) => describeOverride(o, graph.nodes)),
     limits: LIMITS,
   };
 }

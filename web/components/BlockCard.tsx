@@ -355,7 +355,7 @@ export default function BlockCard({ state, id, sinking, onPull, onRestore, onClo
       </Section>
 
       <Section title="Changes to this block">
-        <OverrideLog overrides={own} />
+        <OverrideLog overrides={own} nodes={state.graph.nodes} />
       </Section>
 
       <OverrideMenu key={id} state={state} id={id} onApply={onApply} />

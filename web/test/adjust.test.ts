@@ -138,3 +138,20 @@ describe("AdjustLimiter", () => {
     expect(l.size()).toBeLessThanOrEqual(200);
   });
 });
+
+describe("Claude never sets a score", () => {
+  test("pin is not among the operations Claude is offered", () => {
+    const body = buildAdjustRequest(demo, "trust ref3 more") as { system: string; tools: { input_schema: { properties: { ops: { items: { properties: { op: { enum: string[] } } } } } } }[] };
+    expect(body.tools[0].input_schema.properties.ops.items.properties.op.enum).toEqual(["set_verdict", "set_role", "delete_edge", "add_edge", "reclassify", "exclude"]);
+    expect(body.system).not.toMatch(/\bpin:/);
+    expect(body.system).toContain("six operations");
+  });
+
+  test("a pin in Claude's reply is refused, whatever else comes with it", () => {
+    const pin = { op: "pin", node: "ref3", value: 1, reason: "looks solid" };
+    const exclude = { op: "exclude", node: "ref3", reason: "off topic" };
+    expect(() => parseAdjustResponse(demo, toolReply([pin]))).toThrow("only you can pin a score");
+    expect(() => parseAdjustResponse(demo, toolReply([exclude, pin]))).toThrow(AdjustError);
+    expect(parseAdjustResponse(demo, toolReply([exclude])).ops).toHaveLength(1);
+  });
+});

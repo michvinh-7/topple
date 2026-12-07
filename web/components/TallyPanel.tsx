@@ -1,4 +1,4 @@
-import { nothingChecked, referencesOnly, webPagesNote, type Tally } from "../lib/tally";
+import { noAllClear, webPagesNote, type Tally } from "../lib/tally";
 import { Swatch } from "./Legend";
 
 const noun = (n: number, one: string, many: string) => (n === 1 ? one : many);
@@ -13,7 +13,7 @@ export default function TallyPanel({ tally, className = "", row = false }: { tal
     { n: tally.cantVerify, text: `${tally.cantVerify} ${noun(tally.cantVerify, "link", "links")} can't verify`, bg: "var(--block-unverified)" },
   ].filter((r) => r.n > 0);
   const risk = tally.conclusionsAtRisk > 0;
-  const nothing = nothingChecked(tally);
+  const instead = noAllClear(tally);
   const why = webPagesNote(tally);
   return (
     <section aria-label="What this check found" className={`box-border ${row ? "text-left" : "max-w-[260px] shrink-0 text-right"} ${className}`}>
@@ -25,16 +25,10 @@ export default function TallyPanel({ tally, className = "", row = false }: { tal
             {r.text}
           </li>
         ))}
-        <li className={`font-semibold ${rows.length && !row ? "mt-1" : ""} ${risk ? "text-danger" : nothing || referencesOnly(tally) ? "text-muted" : "text-ok"}`}>
+        <li className={`font-semibold ${rows.length && !row ? "mt-1" : ""} ${risk ? "text-danger" : instead ? "text-muted" : "text-ok"}`}>
           {risk
             ? `${tally.conclusionsAtRisk} of ${tally.conclusions} conclusions at risk`
-            : nothing
-              ? "Nothing could be checked"
-              : referencesOnly(tally)
-                ? "Reference list only: no claims were read"
-                : tally.conclusions > 0
-                  ? "No conclusions at risk"
-                  : "No conclusions yet"}
+            : instead ?? (tally.conclusions > 0 ? "No conclusions at risk" : "No conclusions yet")}
         </li>
       </ul>
       {why && <p className="m-0 mt-1 text-[13px] text-muted">{why}</p>}
