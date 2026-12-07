@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useMemo, useState } from "react";
+import { useId, useMemo, useState, type CSSProperties } from "react";
 import { applyOverrides } from "@topple/core";
 import { layoutTower } from "../lib/layout";
 import { displayName } from "../lib/names";
@@ -22,6 +22,8 @@ export interface TowerProps {
   state: TowerState;
   selected: string | null;
   highlight?: string[];
+  /** During the replay: the blocks the retraction changes. The rest are dimmed, and lines join cause to effect. */
+  focus?: ReadonlySet<string> | null;
   /** Scores that decide which sources stay on screen, so blocks hold their places while the shown scores change. */
   layoutResults?: TowerState["results"];
   onSelect(id: string): void;
@@ -56,7 +58,7 @@ function hiddenCount(integrity: Record<string, unknown>): number | null {
   return bad ? hidden : null;
 }
 
-export default function Tower({ state, selected, highlight = [], layoutResults, onSelect, onPull }: TowerProps) {
+export default function Tower({ state, selected, highlight = [], focus = null, layoutResults, onSelect, onPull }: TowerProps) {
   const [hover, setHover] = useState<string | null>(null);
   const [listOpen, setListOpen] = useState(false);
   const listId = useId();
@@ -97,6 +99,25 @@ export default function Tower({ state, selected, highlight = [], layoutResults, 
   const tipBox = hover && hover !== selected ? layout.blocks.find((b) => b.id === hover) : undefined;
   const tipNode = tipBox && nodes.get(tipBox.id);
   const tipResult = tipBox && state.results[tipBox.id];
+  // A line appears once both its ends have fallen, so the cascade draws itself upwards.
+  const causes = useMemo(() => {
+    if (!focus) return [];
+    const boxes = new Map(layout.blocks.map((b) => [b.id, b]));
+    const down = (id: string) => focus.has(id) && state.results[id]?.state === "fallen";
+    return edges.flatMap((e) => {
+      const from = boxes.get(e.from);
+      const to = boxes.get(e.to);
+      if (!from || !to || !down(e.from) || !down(e.to)) return [];
+      // Fallen blocks have moved: sources slide down half a block, the others drop 10 units.
+      const x1 = from.x + from.w / 2;
+      const y1 = from.y + (from.layer === "citation" ? from.h / 2 : 10);
+      const x2 = to.x + to.w / 2;
+      const y2 = to.y + to.h + 10;
+      // Bow the line even when the two blocks nearly touch, so short links don't lie flat on each other.
+      const bow = Math.max(28, (y1 - y2) / 2);
+      return [{ key: `${e.from}>${e.to}`, d: `M${x1} ${y1} C${x1} ${y1 - bow} ${x2} ${y2 + bow} ${x2} ${y2}` }];
+    });
+  }, [focus, layout, edges, state.results]);
   const crack = `M${layout.width * 0.3} ${slabY} l12 ${slabH * 0.4} l-9 ${slabH * 0.25} l14 ${slabH * 0.35} M${layout.width * 0.7} ${slabY} l-10 ${slabH * 0.5} l11 ${slabH * 0.5}`;
 
   return (
@@ -111,7 +132,7 @@ export default function Tower({ state, selected, highlight = [], layoutResults, 
       )}
       <div
         className="tower-frame"
-        style={{ maxWidth: layout.width }}
+        style={{ maxWidth: layout.width, "--tower-ratio": layout.width / height } as CSSProperties}
         data-compact={layout.compact ? "true" : undefined}
         onKeyDown={(e) => e.key === "Escape" && setHover(null)}
       >
@@ -149,7 +170,8 @@ export default function Tower({ state, selected, highlight = [], layoutResults, 
               node={node}
               result={result}
               selected={selected === box.id}
-              dimmed={lit !== null && !lit.has(box.id)}
+              dimmed={lit ? !lit.has(box.id) : focus !== null && !focus.has(box.id)}
+              still={focus !== null && !focus.has(box.id)}
               highlighted={marked.has(box.id)}
               pinned={pinned.has(box.id)}
               pulled={pulledIds.has(box.id)}
@@ -161,6 +183,9 @@ export default function Tower({ state, selected, highlight = [], layoutResults, 
             />
           );
         })}
+        {causes.map((c) => (
+          <path key={c.key} d={c.d} pathLength={1} className="cause-link" data-cause-link={c.key} aria-hidden="true" />
+        ))}
         {overflow && (
           <g
             role="button"

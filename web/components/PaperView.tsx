@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
 import { applyOverrides, type BlockResult, type Graph } from "@topple/core";
 import { greyNote } from "../lib/greyNote";
 import { useTower } from "../lib/towerState";
@@ -61,16 +61,23 @@ export default function PaperView({
   const overrides = tower.graph.overrides ?? [];
   const cardOpen = selected !== null && applyOverrides(tower.graph).graph.nodes.some((n) => n.id === selected);
   const fall = useRetractionFall(tower, replay);
+  const [wholeTower, setWholeTower] = useState(false);
+  const focus = useMemo(
+    () => (fall.plan && (fall.phase === "falling" || fall.phase === "after") && !wholeTower ? new Set(fall.plan.steps.flat()) : null),
+    [fall.plan, fall.phase, wholeTower],
+  );
   const stageTop = useRef<HTMLDivElement>(null);
   const play = () => {
     setSelected(null);
-    // Bring the whole tower on screen, so the sources and the conclusions are both seen to move.
-    stageTop.current?.scrollIntoView?.({ behavior: "smooth", block: "start" });
+    setWholeTower(false);
+    // Scroll only as far as needed to see the sources and the conclusions move.
+    stageTop.current?.querySelector(".tower-frame")?.scrollIntoView?.({ behavior: "smooth", block: "nearest" });
     fall.play();
   };
   // Cards and pulls act on the real tower, so touching a block first skips to it.
   const select = (id: string) => {
     fall.skip();
+    setWholeTower(true);
     setSelected(id);
   };
   const stageHeadline =
@@ -114,7 +121,13 @@ export default function PaperView({
           notice={grey ? <GreyNotice note={grey} onCheck={checkGrey} /> : undefined}
           replay={
             fall.plan && fall.phase !== "off" ? (
-              <RetractionReplay plan={fall.plan} phase={fall.phase} onPlay={play} onRewind={fall.rewind} />
+              <RetractionReplay
+                plan={fall.plan}
+                phase={fall.phase}
+                onPlay={play}
+                onRewind={fall.rewind}
+                onShowAll={focus ? () => setWholeTower(true) : undefined}
+              />
             ) : undefined
           }
           actions={
@@ -150,6 +163,7 @@ export default function PaperView({
             layoutResults={tower.results}
             selected={selected}
             highlight={highlight}
+            focus={focus}
             onSelect={select}
             onPull={(id) => {
               fall.skip();

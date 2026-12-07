@@ -6,7 +6,7 @@ import LivePage from "../app/live/page";
 import Home from "../app/page";
 import { SHOTS } from "../components/LiveShowcase";
 import SiteHeader from "../components/SiteHeader";
-import { LIVE_CREDIT, LIVE_DECK_URL, LIVE_ZIP_URL } from "../lib/site";
+import { LIVE_CREDIT, LIVE_ZIP_URL } from "../lib/site";
 
 test("the page explains the three steps and the four verdicts in the extension's own words", () => {
   render(<LivePage />);
@@ -33,11 +33,10 @@ test("the screenshots are labelled as the sample, not a live check", () => {
   expect(screen.getByRole("note")).toHaveTextContent(/invented to show the layout.*not a live check/);
 });
 
-test("credits Kishan and links the deck, which exists", () => {
+test("credits Kishan, and the deck file the link will point to exists", () => {
   render(<LivePage />);
   expect(screen.getByText(new RegExp(LIVE_CREDIT.name))).toBeInTheDocument();
-  expect(screen.getByRole("link", { name: /pitch deck/i })).toHaveAttribute("href", LIVE_DECK_URL);
-  expect(existsSync(join(process.cwd(), "public", LIVE_DECK_URL))).toBe(true);
+  expect(existsSync(join(process.cwd(), "public", "/live/topple-pitch.pdf"))).toBe(true);
 });
 
 test("install steps say it is not on the Web Store and how to load the download", () => {

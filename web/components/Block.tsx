@@ -27,6 +27,8 @@ export interface BlockProps {
   result: BlockResult;
   selected: boolean;
   dimmed: boolean;
+  /** Outside the replay's focus: no wobble, so it doesn't compete with the fall. */
+  still?: boolean;
   highlighted: boolean;
   pinned?: boolean;
   pulled?: boolean;
@@ -45,6 +47,7 @@ export default function Block({
   result,
   selected,
   dimmed,
+  still = false,
   highlighted,
   pinned = false,
   pulled = false,
@@ -70,7 +73,7 @@ export default function Block({
   const baseline = y + (ownData || split ? 19 : 27);
   const clipW = Math.max(1, labelW - PAD - (cut ? DOTS_RESERVE : 4));
   const reducedMotion = useReducedMotion() ?? false;
-  const m = motionFor(result, pulled, { layer, width: w, reducedMotion });
+  const m = motionFor(result, pulled, { layer, width: w, reducedMotion: reducedMotion || still });
   const animate = m.fall
     ? { rotate: 12, y: 10, x: 0, opacity: 1, transition: { duration: 0.6 } }
     : m.rotateAmplitude > 0
