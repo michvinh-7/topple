@@ -307,10 +307,12 @@ export default function BlockCard({ state, id, sinking, onPull, onRestore, onClo
         )
       )}
 
-      {layer === "citation" && node.status === "unresolved" && !isWebPage(node) && apiUrl && backs.length > 0 && !pulled && (
+      {layer === "citation" && node.status === "unresolved" && apiUrl && backs.length > 0 && !pulled && (
         <Section title="Set its colour from a passage">
           <p className="m-0 mb-2 text-sm text-muted">
-            This source has no score because it couldn&apos;t be matched. Paste a passage from it and Topple will suggest a colour, or removing it. You decide.
+            {isWebPage(node)
+              ? "Topple hasn't read this page. Paste the part that should back the claim, and Topple will suggest a colour, or removing it. You decide."
+              : "This source has no score because it couldn't be matched. Paste a passage from it and Topple will suggest a colour, or removing it. You decide."}
           </p>
           <GreyPassage apiUrl={apiUrl} id={id} claims={backs} onApply={onApply} onPull={onPull} />
         </Section>

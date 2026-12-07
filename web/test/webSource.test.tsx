@@ -6,6 +6,8 @@ import BlockCard from "../components/BlockCard";
 import TallyPanel from "../components/TallyPanel";
 import { tally } from "../lib/tally";
 import { initTower } from "../lib/towerState";
+import { greyOps } from "../lib/greyPassage";
+import { buildReport } from "../lib/report";
 import { webUrl } from "../lib/webSource";
 
 const REF = "Union, A. (2022). About the African Union. https://au.int/en/overview";
@@ -109,5 +111,35 @@ describe("when nothing could be checked", () => {
     panel(graph(WEB, { status: "ok" }));
     expect(screen.queryByText(WHY)).toBeNull();
     expect(screen.queryByText(/web page/)).toBeNull();
+  });
+});
+
+describe("checking a web page by pasting from it", () => {
+  test("the page's card offers a passage check and says Topple hasn't read the page", async () => {
+    vi.stubEnv("NEXT_PUBLIC_API_URL", "http://api.test");
+    const user = userEvent.setup();
+    card(graph(WEB), "r0");
+    expect(screen.getByText(/Topple hasn't read this page\. Paste the part that should back the claim/)).toBeInTheDocument();
+    expect(screen.queryByText(/couldn't be matched/)).toBeNull();
+    await user.click(screen.getByRole("button", { name: "Check a passage" }));
+    expect(screen.getByRole("textbox", { name: "Paste a passage from this source" })).toBeInTheDocument();
+    expect(screen.getByText(/can't confirm the text comes from this source/)).toBeInTheDocument();
+  });
+
+  test("another unmatched source keeps its own wording", () => {
+    vi.stubEnv("NEXT_PUBLIC_API_URL", "http://api.test");
+    card(graph(BOOK), "r0");
+    expect(screen.getByText(/no score because it couldn't be matched/)).toBeInTheDocument();
+    expect(screen.queryByText(/hasn't read this page/)).toBeNull();
+  });
+
+  test("the report names the reader's paste, and no longer says the link was unchecked", () => {
+    const g = graph(WEB);
+    g.overrides = greyOps("r0", "c1", "green", { verdict: "supported", quote: "It has 55 member states.", reason: "" });
+    const link = buildReport(g, computeStability(g)).claims[0].links[0];
+    expect(link.origin).toBe("a passage pasted by the reader");
+    expect(link.quote).toBe("It has 55 member states.");
+    expect(link.why).toBeNull();
+    expect(computeStability(g).c1.state).toBe("stable");
   });
 });

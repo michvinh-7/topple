@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { applyOverrides, type BlockResult, type Graph } from "@topple/core";
+import { greyNote } from "../lib/greyNote";
 import { useTower } from "../lib/towerState";
 import { useRetractionFall } from "../lib/useRetractionFall";
 import { useLiveStream, usePersist, type Live } from "../lib/useLivePaper";
@@ -9,6 +10,7 @@ import AdjustPanel from "./AdjustPanel";
 import BlockCard from "./BlockCard";
 import CopyLink from "./CopyLink";
 import ExportMenu from "./ExportMenu";
+import GreyNotice from "./GreyNotice";
 import HowToRead from "./HowToRead";
 import OverrideLog from "./OverrideLog";
 import ProgressStrip from "./ProgressStrip";
@@ -75,6 +77,9 @@ export default function PaperView({
     fall.plan && fall.phase !== "after"
       ? `Before the retraction, all ${fall.plan.conclusions.total} conclusions stand.`
       : headline;
+  // Not on the home page, and not while a live check is still looking sources up.
+  const grey = compact || (live && !done) ? null : greyNote(applyOverrides(tower.graph).graph, tower.results);
+  const checkGrey = process.env.NEXT_PUBLIC_API_URL && grey?.first ? () => select(grey.first!) : undefined;
   const adjustPanel = (
     <AdjustPanel
       state={tower}
@@ -106,6 +111,7 @@ export default function PaperView({
           tabs={tabs}
           caption={caption}
           headline={stageHeadline}
+          notice={grey ? <GreyNotice note={grey} onCheck={checkGrey} /> : undefined}
           replay={
             fall.plan && fall.phase !== "off" ? (
               <RetractionReplay plan={fall.plan} phase={fall.phase} onPlay={play} onRewind={fall.rewind} />

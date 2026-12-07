@@ -25,7 +25,7 @@ test("home shows the two-part headline, the tally caption and the main legend st
   render(await Home());
   expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Read the paper.Check the foundation.");
   expect(screen.getByText(/^60 sources/)).toBeInTheDocument();
-  for (const s of ["Holds", "Wobbling", "Fallen or retracted", "Couldn't verify", "Not found", "The paper's own data"]) {
+  for (const s of ["Holds", "Wobbling", "Fallen, retracted or not found", "Couldn't verify", "Not checked or not scored", "The paper's own data"]) {
     expect(screen.getByText(s)).toBeInTheDocument();
   }
   expect(screen.getByText(/Hover to see what holds a block/)).toBeInTheDocument();
