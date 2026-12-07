@@ -67,7 +67,7 @@ Built for SlayHacks 2026.
 | Pick out claims in selected text and write the search query (Topple Live) | Compute every score, with the same weakest-link rule in Python and TypeScript |
 | Reply when you argue a verdict, and propose changes you ask for | Apply a change only after you accept it |
 
-The site and extension use `claude-sonnet-5-5` by default. You can use your own Anthropic or Gemini key; the Gemini path is tested against a mocked API, not a live key.
+The site and extension use `claude-sonnet-5-5` by default. You can use your own Anthropic or Gemini key; the Gemini path is lightly tested: its automated tests use a mocked API, one full paper check has run live on `gemini-3.8-flash`, and its accuracy hasn't been measured.
 
 **Responsible use**
 - Claude never sets a score; only you can pin one, with a reason.
