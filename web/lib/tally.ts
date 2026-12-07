@@ -50,10 +50,16 @@ export function tally(graph: Graph, results: Record<string, BlockResult>): Tally
 }
 
 /** Nothing was looked up at all: "no conclusions at risk" would be a false all-clear. */
-export const nothingChecked = (t: Tally) => t.sources > 0 && t.unresolved === t.sources;
+export const nothingChecked = (t: Tally) => t.unresolved === t.sources && (t.sources > 0 || t.conclusions > 0);
 
 /** Only a reference list was read: sources, with no claims or conclusions above them. */
 export const referencesOnly = (t: Tally) => t.sources > 0 && t.claims === 0 && t.conclusions === 0;
+
+/** What to say in place of "no conclusions at risk" when there is no all-clear to give. */
+export function noAllClear(t: Tally): string | null {
+  if (nothingChecked(t)) return t.sources === 0 ? "No sources found, so nothing was checked" : "Nothing could be checked";
+  return referencesOnly(t) ? "Reference list only: no claims were read" : null;
+}
 
 /** Why nothing could be checked, when web pages are part of the reason. */
 export function webPagesNote(t: Tally): string | null {

@@ -1,5 +1,5 @@
 import { applyOverrides, type BlockResult, type Graph } from "@topple/core";
-import { tally, tallyCaption } from "./tally";
+import { noAllClear, tally, tallyCaption } from "./tally";
 
 export type HistorySource = "pdf" | "text" | "doi" | "references";
 export type HistoryStatus = "running" | "done" | "failed";
@@ -16,6 +16,8 @@ export interface HistoryEntry {
   /** Conclusions that wobble or fall, and how many there are. */
   atRisk?: number;
   conclusions?: number;
+  /** Why there is no all-clear to give, e.g. no sources were found. */
+  note?: string;
 }
 
 const KEY = "topple.history";
@@ -33,6 +35,7 @@ function parseEntry(raw: unknown): HistoryEntry | null {
   if (raw.status !== "running" && raw.status !== "done" && raw.status !== "failed") return null;
   const e: HistoryEntry = { id: raw.id, title: raw.title.slice(0, 200), source: raw.source, createdAt: raw.createdAt, status: raw.status };
   if (typeof raw.summary === "string") e.summary = raw.summary.slice(0, 300);
+  if (typeof raw.note === "string") e.note = raw.note.slice(0, 120);
   if (num(raw.atRisk) && num(raw.conclusions)) {
     e.atRisk = raw.atRisk;
     e.conclusions = raw.conclusions;
@@ -94,9 +97,9 @@ export function clearHistory(): void {
 }
 
 /** Title and one-line summary for a finished check, from the graph after overrides and its scores. */
-export function summarize(graph: Graph, results: Record<string, BlockResult>): Pick<HistoryEntry, "summary" | "atRisk" | "conclusions"> {
+export function summarize(graph: Graph, results: Record<string, BlockResult>): Pick<HistoryEntry, "summary" | "atRisk" | "conclusions" | "note"> {
   const t = tally(applyOverrides(graph).graph, results);
-  return { summary: tallyCaption(t), atRisk: t.conclusionsAtRisk, conclusions: t.conclusions };
+  return { summary: tallyCaption(t), atRisk: t.conclusionsAtRisk, conclusions: t.conclusions, note: noAllClear(t) ?? undefined };
 }
 
 export function paperTitle(graph: Graph): string | null {
