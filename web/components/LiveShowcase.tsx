@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { LIVE_CREDIT, LIVE_DECK_URL, LIVE_ZIP_URL, REPO_URL } from "../lib/site";
+import LiveDemo from "./LiveDemo";
 import Reveal from "./Reveal";
 import { btnPrimary, btnSecondary } from "./SiteHeader";
 import { LEDE, RULED_ITEM, SECTION_TITLE } from "../lib/styles";
@@ -63,24 +64,27 @@ const STEP_ART = [
 export default function LiveShowcase() {
   return (
     <>
-      <section className="flex flex-col gap-5 pb-10 pt-6 sm:pt-12">
-        <h1 className="m-0 max-w-[900px] text-[clamp(28px,5vw,48px)] font-bold leading-[1.08] tracking-[-0.015em]">
-          Topple Live.
-          <span className="block">See what each claim stands on.</span>
-        </h1>
-        <p className={LEDE}>
-          A Chrome extension. The web app checks a finished paper; Topple Live checks the text in front of you, wherever you read or write it, with the same registry lookups, retraction checks, word-for-word quotes and weakest-link scoring.
-        </p>
-        <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-          <a href="#install" className={`${btnPrimary} w-full sm:w-auto`}>
-            Install it
-          </a>
-          {LIVE_DECK_URL && (
-            <a href={LIVE_DECK_URL} className={`${btnSecondary} w-full sm:w-auto`}>
-              Read the pitch deck (PDF)
+      <section className="grid items-center gap-8 pb-10 pt-6 sm:pt-12 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]">
+        <div className="flex flex-col gap-5">
+          <h1 className="m-0 max-w-[900px] text-[clamp(28px,5vw,48px)] font-bold leading-[1.08] tracking-[-0.015em]">
+            Topple Live.
+            <span className="block">See what each claim stands on.</span>
+          </h1>
+          <p className={LEDE}>
+            A Chrome extension. The web app checks a finished paper; Topple Live checks the text in front of you, wherever you read or write it, with the same registry lookups, retraction checks, word-for-word quotes and weakest-link scoring.
+          </p>
+          <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+            <a href="#install" className={`${btnPrimary} w-full sm:w-auto`}>
+              Install it
             </a>
-          )}
+            {LIVE_DECK_URL && (
+              <a href={LIVE_DECK_URL} className={`${btnSecondary} w-full sm:w-auto`}>
+                Read the pitch deck (PDF)
+              </a>
+            )}
+          </div>
         </div>
+        <LiveDemo />
       </section>
 
       <section id="how" className="scroll-mt-6 pb-10" aria-labelledby="how-h">
