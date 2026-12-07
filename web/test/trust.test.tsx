@@ -102,9 +102,11 @@ test("the shipped summary carries the reported figures, with the baseline and th
     .toEqual(["197/197", "0/228", "10/10", "0/425"]);
   const claim = ["two_way", "baseline", "false_supported", "supported_flagged", "exact"];
   expect(claim.map((k) => figure(`scifact_${k}`))).toEqual(["286/339", "201/339", "2/201", "51/138", "246/339"]);
+  expect(claim.map((k) => figure(`scifact_train_${k}`))).toEqual(["748/919", "549/919", "9/549", "162/370", "638/919"]);
   expect(claim.map((k) => figure(`own_${k}`))).toEqual(["36/43", "26/43", "1/26", "6/17", "27/43"]);
   const limits = loadEvalSummary()!.limits.join(" ");
   expect(limits).toMatch(/abstract/);
   expect(limits).toMatch(/training/);
+  expect(limits).toMatch(/not two independent tests/);
   expect(limits).not.toMatch(/Claim grading[^.]*not measured/);
 });
