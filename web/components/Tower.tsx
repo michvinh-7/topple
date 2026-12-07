@@ -24,6 +24,8 @@ export interface TowerProps {
   highlight?: string[];
   /** During the replay: the blocks the retraction changes. The rest are dimmed, and lines join cause to effect. */
   focus?: ReadonlySet<string> | null;
+  /** The lines to draw, as "from>to". Without it, lines join fallen blocks. */
+  links?: ReadonlySet<string>;
   /** Scores that decide which sources stay on screen, so blocks hold their places while the shown scores change. */
   layoutResults?: TowerState["results"];
   onSelect(id: string): void;
@@ -58,7 +60,7 @@ function hiddenCount(integrity: Record<string, unknown>): number | null {
   return bad ? hidden : null;
 }
 
-export default function Tower({ state, selected, highlight = [], focus = null, layoutResults, onSelect, onPull }: TowerProps) {
+export default function Tower({ state, selected, highlight = [], focus = null, links, layoutResults, onSelect, onPull }: TowerProps) {
   const [hover, setHover] = useState<string | null>(null);
   const [listOpen, setListOpen] = useState(false);
   const listId = useId();
@@ -104,20 +106,22 @@ export default function Tower({ state, selected, highlight = [], focus = null, l
     if (!focus) return [];
     const boxes = new Map(layout.blocks.map((b) => [b.id, b]));
     const down = (id: string) => focus.has(id) && state.results[id]?.state === "fallen";
+    const hit = (id: string) => down(id) || state.results[id]?.state === "wobbling";
     return edges.flatMap((e) => {
       const from = boxes.get(e.from);
       const to = boxes.get(e.to);
-      if (!from || !to || !down(e.from) || !down(e.to)) return [];
+      // A named line shows as soon as the block it explains has changed.
+      if (!from || !to || !(links ? links.has(`${e.from}>${e.to}`) && hit(e.to) : down(e.from) && down(e.to))) return [];
       // Fallen blocks have moved: sources slide down half a block, the others drop 10 units.
       const x1 = from.x + from.w / 2;
-      const y1 = from.y + (from.layer === "citation" ? from.h / 2 : 10);
+      const y1 = from.y + (!down(e.from) ? 0 : from.layer === "citation" ? from.h / 2 : 10);
       const x2 = to.x + to.w / 2;
-      const y2 = to.y + to.h + 10;
+      const y2 = to.y + to.h + (down(e.to) ? 10 : 0);
       // Bow the line even when the two blocks nearly touch, so short links don't lie flat on each other.
       const bow = Math.max(28, (y1 - y2) / 2);
       return [{ key: `${e.from}>${e.to}`, d: `M${x1} ${y1} C${x1} ${y1 - bow} ${x2} ${y2 + bow} ${x2} ${y2}` }];
     });
-  }, [focus, layout, edges, state.results]);
+  }, [focus, links, layout, edges, state.results]);
   const crack = `M${layout.width * 0.3} ${slabY} l12 ${slabH * 0.4} l-9 ${slabH * 0.25} l14 ${slabH * 0.35} M${layout.width * 0.7} ${slabY} l-10 ${slabH * 0.5} l11 ${slabH * 0.5}`;
 
   return (
