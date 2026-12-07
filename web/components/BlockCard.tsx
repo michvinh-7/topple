@@ -10,6 +10,7 @@ import OverrideMenu from "./OverrideMenu";
 import ArgueBox from "./ArgueBox";
 import FullTextCheck from "./FullTextCheck";
 import GreyPassage from "./GreyPassage";
+import { readerLink } from "../lib/greyPassage";
 import PassageCheck from "./PassageCheck";
 import { Badge, type BadgeTone } from "./ui/badge";
 import { Button } from "./ui/button";
@@ -193,6 +194,7 @@ export default function BlockCard({ state, id, sinking, onPull, onRestore, onClo
   const canArgue = (src: GraphNode | undefined) =>
     src?.layer === "citation" && !["retracted", "not_found", "unresolved"].includes(src.status ?? "") && !!src.doi;
   // The claims a grey source backs, for grading a pasted passage against one of them.
+  const givenLink = readerLink(state.graph, id);
   const backs = applied.edges
     .filter((e) => e.from === id)
     .map((e) => byId.get(e.to))
@@ -307,6 +309,14 @@ export default function BlockCard({ state, id, sinking, onPull, onRestore, onClo
         )
       )}
 
+      {layer === "citation" && givenLink && (
+        <Section title="Your source link">
+          <p className="m-0 break-all">
+            <a href={givenLink} target="_blank" rel="noopener noreferrer nofollow" className="font-semibold text-accent underline">{givenLink}</a>
+          </p>
+          <p className="m-0 mt-1 text-sm text-muted">Saved so anyone can check the passage. Not verified by Topple.</p>
+        </Section>
+      )}
       {layer === "citation" && node.status === "unresolved" && apiUrl && backs.length > 0 && !pulled && (
         <Section title="Set its colour from a passage">
           <p className="m-0 mb-2 text-sm text-muted">

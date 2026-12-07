@@ -40,13 +40,13 @@ describe("the report", () => {
   test("lists every conclusion, claim and source, including what holds and what wobbles", () => {
     const r = report(graph());
     expect(r.conclusions.map((c) => [c.text, c.state])).toEqual([["Drink tea.", "Wobbling"]]);
-    expect(r.claims.map((c) => [c.text, c.state])).toEqual([["Tea lowers *risk*.", "Holds"], ["Tea is old.", "Fallen"], ["We saw 12 cases.", "Holds"]]);
+    expect(r.claims.map((c) => [c.text, c.state])).toEqual([["Tea is old.", "Fallen"], ["Tea lowers *risk*.", "Holds"], ["We saw 12 cases.", "Holds"]]);
     expect(r.claims[2].ownData).toBe(true);
-    expect(r.sources.map((s) => [s.name, s.status])).toEqual([["Lee 2020", "Found, no notices"], ["Old 1999", "Retracted"], ["Web 2022", "Couldn't be looked up"]]);
+    expect(r.sources.map((s) => [s.name, s.status])).toEqual([["Old 1999", "Retracted"], ["Web 2022", "Couldn't be looked up"], ["Lee 2020", "Found, no notices"]]);
   });
 
   test("gives each claim its sources, verdicts and quotes, and says why a link couldn't be verified", () => {
-    const [c1, c2] = report(graph()).claims;
+    const [c2, c1] = report(graph()).claims;
     expect(c1.links).toEqual([expect.objectContaining({ source: "Lee 2020", verdict: "Supported", quote: "Tea cut risk by 10%.", why: null })]);
     expect(c2.links[1]).toMatchObject({ source: "Web 2022", verdict: "Can't verify", quote: null, why: "A web page, which Topple doesn't check." });
     expect(c2.links[0].noticeUrl).toBe("https://example.org/notice");
@@ -58,14 +58,14 @@ describe("the report", () => {
     const r = report(g);
     expect(r.whatIf?.pulled).toEqual(["Lee 2020"]);
     expect(r.whatIf?.effect).toContain("Tea lowers *risk*.");
-    expect(r.claims[0].state).toBe("Fallen");
+    expect(r.claims.find((c) => c.text === "Tea lowers *risk*.")!.state).toBe("Fallen");
     expect(reportMarkdown(r)).toContain("What-if: this is not the paper as checked");
   });
 
   test("a verdict from a pasted passage is marked with where the quote came from", () => {
     const g = graph();
     g.overrides = [passageOverride(["r3", "c2"], "supported", "Tea is very old.")];
-    const link = report(g).claims[1].links[1];
+    const link = report(g).claims.find((c) => c.text === "Tea is old.")!.links[1];
     expect(link).toMatchObject({ quote: "Tea is very old.", origin: "a passage pasted by the reader" });
     expect(report(g).changes).toHaveLength(1);
   });
