@@ -17,6 +17,7 @@ export default function Stage({
   headline,
   replay,
   notice,
+  towerBar,
   compact = false,
   children,
 }: {
@@ -35,6 +36,8 @@ export default function Stage({
   replay?: ReactNode;
   /** Why some sources are grey, above the tower. */
   notice?: ReactNode;
+  /** Controls inside the stage, directly above the tower (a paper page's replay). */
+  towerBar?: ReactNode;
   /** Home page: the colour key and tally fold into "How to read this tower" so the tower fits the first screen. */
   compact?: boolean;
   /** The tower. */
@@ -83,6 +86,7 @@ export default function Stage({
         )}
         {/* The summary panel is hidden on phones; this reason must not be. */}
         {why && !notice && <p className="m-0 px-3.5 pt-3 text-[13px] text-muted sm:hidden">{why}</p>}
+        {towerBar}
         <div className={`pb-5 md:pl-[148px] ${compact ? "pt-2 md:pt-1 md:pr-0" : "px-3 pt-6 md:pr-5 md:pt-8"}`}>{children}</div>
         {adjust && <div className="stage-bar">{adjust}</div>}
       </div>

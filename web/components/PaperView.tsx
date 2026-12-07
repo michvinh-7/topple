@@ -3,11 +3,13 @@
 import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
 import { applyOverrides, type BlockResult, type Graph } from "@topple/core";
 import { greyNote } from "../lib/greyNote";
+import { useCheckReplay } from "../lib/useCheckReplay";
 import { useTower } from "../lib/towerState";
 import { useRetractionFall } from "../lib/useRetractionFall";
 import { useLiveStream, usePersist, type Live } from "../lib/useLivePaper";
 import AdjustPanel from "./AdjustPanel";
 import BlockCard from "./BlockCard";
+import CheckReplay from "./CheckReplay";
 import CopyLink from "./CopyLink";
 import ExportMenu from "./ExportMenu";
 import GreyNotice from "./GreyNotice";
@@ -66,17 +68,24 @@ export default function PaperView({
     () => (fall.plan && (fall.phase === "falling" || fall.phase === "after") && !wholeTower ? new Set(fall.plan.steps.flat()) : null),
     [fall.plan, fall.phase, wholeTower],
   );
+  // A paper's own page opens on its result and offers the replay, once the check has finished.
+  const check = useCheckReplay(tower, !compact && !replay && !failed && (!live || done));
+  const checkRunning = check.phase === "before" || check.phase === "falling" || check.phase === "after";
+  const checkFocus = check.plan && (check.phase === "falling" || check.phase === "after") && !wholeTower ? check.plan.focus : null;
+  const shown = checkRunning ? check.view : fall.view;
   const stageTop = useRef<HTMLDivElement>(null);
-  const play = () => {
+  const start = (run: () => void, target: string) => {
     setSelected(null);
     setWholeTower(false);
     // Scroll only as far as needed to see the sources and the conclusions move.
-    stageTop.current?.querySelector(".tower-frame")?.scrollIntoView?.({ behavior: "smooth", block: "nearest" });
-    fall.play();
+    stageTop.current?.querySelector(target)?.scrollIntoView?.({ behavior: "smooth", block: target === ".tower-frame" ? "nearest" : "start" });
+    run();
   };
+  const play = () => start(fall.play, ".tower-frame");
   // Cards and pulls act on the real tower, so touching a block first skips to it.
   const select = (id: string) => {
     fall.skip();
+    check.stop();
     setWholeTower(true);
     setSelected(id);
   };
@@ -114,7 +123,20 @@ export default function PaperView({
       {tower.error && !cardOpen && <p role="alert">{tower.error}</p>}
       <div className="paper-main" ref={stageTop}>
         <Stage
-          state={fall.view}
+          state={shown}
+          towerBar={
+            check.plan && check.phase !== "off" ? (
+              <div data-check-replay className="scroll-mt-3">
+                <CheckReplay
+                  plan={check.plan}
+                  phase={check.phase}
+                  onPlay={() => start(check.play, "[data-check-replay]")}
+                  onSkip={check.skip}
+                  onShowAll={checkFocus ? () => setWholeTower(true) : undefined}
+                />
+              </div>
+            ) : undefined
+          }
           tabs={tabs}
           caption={caption}
           headline={stageHeadline}
@@ -159,14 +181,16 @@ export default function PaperView({
           }
         >
           <Tower
-            state={fall.view}
+            state={shown}
             layoutResults={tower.results}
             selected={selected}
             highlight={highlight}
-            focus={focus}
+            focus={focus ?? checkFocus}
+            links={checkFocus ? check.plan!.links : undefined}
             onSelect={select}
             onPull={(id) => {
               fall.skip();
+              check.stop();
               tower.dispatch({ type: "pull", id });
             }}
           />
